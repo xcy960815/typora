@@ -17,7 +17,8 @@ import { fsBridge } from '../services/fsBridge';
 import { extractOutlineFromMarkdown } from '../markdown/outline';
 import { computeDocumentStats } from '../markdown/stats';
 
-const PREFS_KEY = 'typora_prefs_v1';
+const PREFS_KEY = 'typora_prefs_v2';
+const LEGACY_PREFS_KEY = 'typora_prefs_v1';
 
 interface StoredPrefs {
   theme: ThemeName;
@@ -32,9 +33,9 @@ interface StoredPrefs {
 const DEFAULT_PREFS: StoredPrefs = {
   theme: 'github',
   sidebarWidth: 260,
-  fileViewMode: 'tree',
-  fileSortBy: 'name',
-  fileSortOrder: 'asc',
+  fileViewMode: 'list',
+  fileSortBy: 'modified',
+  fileSortOrder: 'desc',
   recentFiles: [],
   locale: 'zh-CN',
 };
@@ -45,23 +46,26 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function loadPrefs(): StoredPrefs {
   const raw = localStorage.getItem(PREFS_KEY);
-  if (raw === null) return DEFAULT_PREFS;
+  const legacyRaw = raw === null ? localStorage.getItem(LEGACY_PREFS_KEY) : null;
+  const source = raw ?? legacyRaw;
+  if (source === null) return DEFAULT_PREFS;
   let parsed: unknown;
   try {
-    parsed = JSON.parse(raw);
+    parsed = JSON.parse(source);
   } catch {
     return DEFAULT_PREFS;
   }
   if (!isRecord(parsed)) return DEFAULT_PREFS;
   const width = parsed.sidebarWidth;
   const recent = parsed.recentFiles;
+  const fromV2 = raw !== null;
   return {
     theme: parsed.theme === 'night' ? 'night' : 'github',
     sidebarWidth:
       typeof width === 'number' && Number.isFinite(width) ? Math.min(480, Math.max(180, width)) : 260,
-    fileViewMode: parsed.fileViewMode === 'list' ? 'list' : 'tree',
-    fileSortBy: parsed.fileSortBy === 'modified' ? 'modified' : 'name',
-    fileSortOrder: parsed.fileSortOrder === 'desc' ? 'desc' : 'asc',
+    fileViewMode: fromV2 ? (parsed.fileViewMode === 'tree' ? 'tree' : 'list') : 'list',
+    fileSortBy: fromV2 ? (parsed.fileSortBy === 'name' ? 'name' : 'modified') : 'modified',
+    fileSortOrder: fromV2 ? (parsed.fileSortOrder === 'asc' ? 'asc' : 'desc') : 'desc',
     recentFiles: Array.isArray(recent)
       ? recent.filter((path): path is string => typeof path === 'string').slice(0, 15)
       : [],

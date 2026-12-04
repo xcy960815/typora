@@ -3,6 +3,7 @@ export interface FileEntry {
   path: string;
   isDir: boolean;
   modifiedMs: number;
+  excerpt?: string;
   children?: FileEntry[];
 }
 

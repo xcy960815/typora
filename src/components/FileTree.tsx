@@ -11,8 +11,43 @@ import {
   Trash2,
 } from 'lucide-react';
 import { getMessages } from '../i18n';
-import type { FileEntry, FileSortBy, SortOrder } from '../types';
+import type { FileEntry, FileSortBy, Locale, SortOrder } from '../types';
 import { useAppStore } from '../store/appStore';
+
+function formatArticleDate(ms: number, locale: Locale): string {
+  if (ms <= 0) return '';
+  const date = new Date(ms);
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const dayMs = 86_400_000;
+  if (ms >= startOfToday) return locale === 'en' ? 'Today' : '今天';
+  if (ms >= startOfToday - dayMs) return locale === 'en' ? 'Yesterday' : '昨天';
+  if (date.getFullYear() === now.getFullYear()) {
+    return date.toLocaleDateString(locale === 'en' ? 'en-US' : 'zh-CN', {
+      month: locale === 'en' ? 'short' : 'numeric',
+      day: 'numeric',
+    });
+  }
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function splitFileName(name: string): { stem: string; ext: string } {
+  const dot = name.lastIndexOf('.');
+  if (dot <= 0) return { stem: name, ext: '' };
+  return { stem: name.slice(0, dot), ext: name.slice(dot) };
+}
+
+function parentFolderName(entryPath: string, rootPath: string | null): string {
+  const slash = entryPath.lastIndexOf('/');
+  if (slash <= 0) return '';
+  const dirPath = entryPath.slice(0, slash);
+  const dirName = dirPath.slice(dirPath.lastIndexOf('/') + 1);
+  if (dirName) return dirName;
+  return rootPath ? rootPath.slice(rootPath.lastIndexOf('/') + 1) : '';
+}
 
 function compareEntries(a: FileEntry, b: FileEntry, by: FileSortBy, order: SortOrder): number {
   const raw = by === 'name' ? a.name.localeCompare(b.name) : a.modifiedMs - b.modifiedMs;
@@ -206,16 +241,76 @@ export function FileTree() {
     ));
 
   if (fileViewMode === 'list') {
+    const files = flattenFiles(fileTree).sort((a, b) => compareEntries(a, b, fileSortBy, fileSortOrder));
     return (
-      <>
-        {flattenFiles(fileTree)
-          .sort((a, b) => compareEntries(a, b, fileSortBy, fileSortOrder))
-          .map((entry) => (
-            <div key={entry.path} className="file-tree-item">
-              {renderRow(entry)}
+      <div className="article-list">
+        {files.map((entry) => {
+          const renaming = renamingPath === entry.path;
+          const active = filePath === entry.path;
+          const { stem, ext } = splitFileName(entry.name);
+          const folder = parentFolderName(entry.path, folderPath);
+          const date = formatArticleDate(entry.modifiedMs, locale);
+          return (
+            <div
+              key={entry.path}
+              className={`article-card${active ? ' active' : ''}`}
+              onClick={() => {
+                if (!renaming) void openFile(entry.path);
+              }}
+            >
+              <div className="article-card-meta">
+                <span className="article-card-folder">{folder}</span>
+                <span className="article-card-date">{date}</span>
+              </div>
+              {renaming ? (
+                <input
+                  className="inline-rename-input"
+                  value={renameValue}
+                  autoFocus
+                  onClick={(e) => e.stopPropagation()}
+                  onChange={(e) => setRenameValue(e.target.value)}
+                  onBlur={() => setRenamingPath(null)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') commitRename(entry.path);
+                    else if (e.key === 'Escape') setRenamingPath(null);
+                  }}
+                />
+              ) : (
+                <div className="article-card-title">
+                  <span>{stem}</span>
+                  {ext ? <span className="article-card-ext">{ext}</span> : null}
+                </div>
+              )}
+              {entry.excerpt ? <div className="article-card-excerpt">{entry.excerpt}</div> : null}
+              {!renaming ? (
+                <span className="article-card-actions">
+                  <button
+                    type="button"
+                    title={m.rename}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      startRename(entry);
+                    }}
+                  >
+                    <Pencil size={13} />
+                  </button>
+                  <button
+                    type="button"
+                    title={m.delete}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (!window.confirm(m.confirmDelete(entry.name))) return;
+                      void deleteWorkspacePath(entry.path);
+                    }}
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                </span>
+              ) : null}
             </div>
-          ))}
-      </>
+          );
+        })}
+      </div>
     );
   }
 

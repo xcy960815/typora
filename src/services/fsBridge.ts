@@ -152,13 +152,25 @@ function repath(node: VirtualNode, parentPath: string): void {
   for (const child of node.children) repath(child, node.path);
 }
 
+function virtualExcerpt(path: string): string | undefined {
+  const raw = virtualFiles.get(path);
+  if (!raw) return undefined;
+  const lines = raw
+    .split(/\r?\n/)
+    .map((l) => l.replace(/^\s*(?:#+|>|- \[[ xX]\]|[-*+]|\d+\.)\s*/, '').trim())
+    .filter((l) => l.length > 0 && l !== '---')
+    .slice(0, 2)
+    .map((l) => l.slice(0, 80));
+  return lines.length > 0 ? lines.join('\n') : undefined;
+}
+
 function cloneTree(nodes: VirtualNode[]): FileEntry[] {
   return nodes.map((node) => ({
     name: node.name,
     path: node.path,
     isDir: node.isDir,
     modifiedMs: node.modifiedMs,
-    ...(node.isDir ? { children: cloneTree(node.children) } : {}),
+    ...(node.isDir ? { children: cloneTree(node.children) } : { excerpt: virtualExcerpt(node.path) }),
   }));
 }
 

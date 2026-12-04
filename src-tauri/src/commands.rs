@@ -1,6 +1,7 @@
 use regex::RegexBuilder;
 use serde::{Deserialize, Serialize};
 use std::fs;
+use std::io::Read;
 use std::path::Path;
 use std::time::UNIX_EPOCH;
 use walkdir::WalkDir;
@@ -23,6 +24,8 @@ pub struct FileEntry {
     pub path: String,
     pub is_dir: bool,
     pub modified_ms: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub excerpt: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub children: Option<Vec<FileEntry>>,
 }
@@ -225,6 +228,50 @@ fn modified_ms(path: &Path) -> u64 {
         .unwrap_or(0)
 }
 
+fn strip_md_prefix(line: &str) -> &str {
+    let s = line.trim_start();
+    if let Some(rest) = s.strip_prefix('#') {
+        return rest.trim_start_matches('#').trim_start();
+    }
+    if let Some(rest) = s.strip_prefix('>') {
+        return rest.trim_start();
+    }
+    for prefix in ["- [ ] ", "- [x] ", "- [X] ", "- ", "* ", "+ "] {
+        if let Some(rest) = s.strip_prefix(prefix) {
+            return rest.trim_start();
+        }
+    }
+    let digits = s.bytes().take_while(|b| b.is_ascii_digit()).count();
+    if digits > 0 && s.as_bytes().get(digits) == Some(&b'.') && s.as_bytes().get(digits + 1) == Some(&b' ') {
+        return s[digits + 2..].trim_start();
+    }
+    s
+}
+
+fn read_excerpt(path: &Path) -> Option<String> {
+    let file = fs::File::open(path).ok()?;
+    let mut buf = Vec::with_capacity(512);
+    file.take(512).read_to_end(&mut buf).ok()?;
+    let text = String::from_utf8_lossy(&buf);
+    let mut lines = Vec::with_capacity(2);
+    for raw in text.lines() {
+        let cleaned = strip_md_prefix(raw).trim();
+        if cleaned.is_empty() || cleaned == "---" {
+            continue;
+        }
+        let truncated: String = cleaned.chars().take(80).collect();
+        lines.push(truncated);
+        if lines.len() == 2 {
+            break;
+        }
+    }
+    if lines.is_empty() {
+        None
+    } else {
+        Some(lines.join("\n"))
+    }
+}
+
 fn new_entry(path: &Path, is_dir: bool, children: Option<Vec<FileEntry>>) -> FileEntry {
     FileEntry {
         name: path
@@ -233,6 +280,7 @@ fn new_entry(path: &Path, is_dir: bool, children: Option<Vec<FileEntry>>) -> Fil
         path: path.to_string_lossy().into_owned(),
         is_dir,
         modified_ms: modified_ms(path),
+        excerpt: if is_dir { None } else { read_excerpt(path) },
         children,
     }
 }
@@ -376,7 +424,7 @@ mod tests {
         fs::create_dir_all(root.join("sub")).unwrap();
         fs::create_dir_all(root.join("node_modules")).unwrap();
         fs::create_dir_all(root.join(".hidden_dir")).unwrap();
-        write(root, "b.md", "b");
+        write(root, "b.md", "# Title\n\n- item one\nline two");
         write(root, "a.txt", "a");
         write(root, "c.rs", "c");
         write(root, ".secret.md", "s");
@@ -387,11 +435,13 @@ mod tests {
         assert_eq!(tree.len(), 3);
         assert_eq!(tree[0].name, "sub");
         assert!(tree[0].is_dir);
+        assert_eq!(tree[0].excerpt, None);
         let children = tree[0].children.as_ref().unwrap();
         assert_eq!(children.len(), 1);
         assert_eq!(children[0].name, "inner.md");
         assert_eq!(tree[1].name, "a.txt");
         assert_eq!(tree[2].name, "b.md");
+        assert_eq!(tree[2].excerpt.as_deref(), Some("Title\nitem one"));
         assert!(tree[1].children.is_none());
         assert!(tree.iter().all(|e| e.name != "c.rs"));
         assert!(tree.iter().all(|e| e.name != ".secret.md"));
