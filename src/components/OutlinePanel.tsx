@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { getMessages } from '../i18n';
 import type { OutlineHeading } from '../types';
@@ -10,9 +10,18 @@ export function OutlinePanel({
   onSelectHeading: (heading: OutlineHeading) => void;
 }) {
   const outline = useAppStore((state) => state.outline);
+  const activeHeadingId = useAppStore((state) => state.activeHeadingId);
   const locale = useAppStore((state) => state.locale);
   const m = getMessages(locale);
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
+
+  useEffect(() => {
+    if (activeHeadingId === null) return;
+    const el = document.querySelector(
+      `.outline-item[data-heading-id="${CSS.escape(activeHeadingId)}"]`,
+    );
+    if (el instanceof HTMLElement) el.scrollIntoView({ block: 'nearest' });
+  }, [activeHeadingId]);
 
   if (outline.length === 0) {
     return <div className="sidebar-empty">{m.outlineEmpty}</div>;
@@ -36,7 +45,10 @@ export function OutlinePanel({
       {visible.map(({ heading, hasChildren }) => (
         <div
           key={heading.id}
-          className={`outline-item${hasChildren ? ' has-children' : ''}`}
+          data-heading-id={heading.id}
+          className={`outline-item${hasChildren ? ' has-children' : ''}${
+            heading.id === activeHeadingId ? ' active' : ''
+          }`}
           style={{ paddingLeft: (heading.level - 1) * 14 + 8 }}
         >
           <button

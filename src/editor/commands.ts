@@ -212,19 +212,46 @@ function insertHorizontalRule(state: EditorState, dispatch?: (tr: Transaction) =
   return true;
 }
 
-function insertLink(state: EditorState, dispatch?: (tr: Transaction) => void): boolean {
+function insertLink(
+  _state: EditorState,
+  dispatch?: (tr: Transaction) => void,
+  view?: EditorView,
+): boolean {
   if (!dispatch) return true;
-  const href = window.prompt(getMessages(useAppStore.getState().locale).promptLinkUrl);
-  if (!href) return false;
-  const link = marks.link.create({ href });
-  if (state.selection.empty) {
-    dispatch(
-      state.tr.replaceSelectionWith(state.schema.text(href, [link]), false).scrollIntoView(),
-    );
-    return true;
-  }
-  dispatch(state.tr.addMark(state.selection.from, state.selection.to, link).scrollIntoView());
+  view?.dom.dispatchEvent(new CustomEvent('ty-open-link-popover'));
   return true;
+}
+
+export function findLinkMark(
+  doc: Node,
+  pos: number,
+): { from: number; to: number; href: string; title: string | null } | null {
+  const type = marks.link;
+  const $pos = doc.resolve(Math.max(0, Math.min(pos, doc.content.size)));
+  if (!$pos.parent.isTextblock) return null;
+  const start = $pos.start();
+  // inclusive:false，光标停在链接末尾时 marks() 不含该 mark
+  const before = $pos.pos > start ? type.isInSet(doc.resolve($pos.pos - 1).marks()) : undefined;
+  const mark = type.isInSet($pos.marks()) ?? before;
+  if (!mark) return null;
+  const href = String(mark.attrs.href);
+  const titleAttr = mark.attrs.title;
+  const title = typeof titleAttr === 'string' ? titleAttr : null;
+  let from = $pos.pos;
+  let to = $pos.pos;
+  while (from > start) {
+    const left = type.isInSet(doc.resolve(from - 1).marks());
+    if (!left || String(left.attrs.href) !== href) break;
+    from -= 1;
+  }
+  const end = $pos.end();
+  while (to < end) {
+    const right = type.isInSet(doc.resolve(to).marks());
+    if (!right || String(right.attrs.href) !== href) break;
+    to += 1;
+  }
+  if (from === to) return null;
+  return { from, to, href, title };
 }
 
 function insertImage(

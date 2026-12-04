@@ -1,8 +1,10 @@
+import { DOMParser as PMDOMParser, Slice, type Node } from 'prosemirror-model';
 import { Plugin, PluginKey, TextSelection } from 'prosemirror-state';
 import { Decoration, DecorationSet } from 'prosemirror-view';
 import type { EditorView } from 'prosemirror-view';
-import type { Node } from 'prosemirror-model';
 import { getMessages } from '../i18n';
+import { parseMarkdown } from '../markdown/parser';
+import { cleanPastedHtml, looksLikeMarkdown } from '../markdown/paste';
 import { markdownSchema } from '../markdown/schema';
 import { fsBridge } from '../services/fsBridge';
 import { useAppStore } from '../store/appStore';
@@ -272,23 +274,114 @@ function insertImageFiles(view: EditorView, files: File[], dropPos?: number): vo
   })();
 }
 
+let nextPastePlain = false;
+
+function hasHtmlTags(html: string): boolean {
+  return /<[a-z!/]/i.test(html);
+}
+
+function insertClipboardText(
+  view: EditorView,
+  plain: string,
+  html: string,
+  forcePlain: boolean,
+): void {
+  if (!forcePlain && plain !== '' && !hasHtmlTags(html) && looksLikeMarkdown(plain)) {
+    const parsed = parseMarkdown(plain);
+    const only = parsed.childCount === 1 ? parsed.firstChild : null;
+    const content = only !== null && only.type.name === 'paragraph' ? only.content : parsed.content;
+    view.dispatch(view.state.tr.replaceSelection(new Slice(content, 0, 0)).scrollIntoView());
+    return;
+  }
+  if (!forcePlain && hasHtmlTags(html)) {
+    const body = new DOMParser().parseFromString(cleanPastedHtml(html), 'text/html').body;
+    const slice = PMDOMParser.fromSchema(markdownSchema).parseSlice(body);
+    view.dispatch(view.state.tr.replaceSelection(slice).scrollIntoView());
+    return;
+  }
+  if (plain === '') return;
+  view.dispatch(view.state.tr.insertText(plain).scrollIntoView());
+}
+
+async function readClipboard(forcePlain: boolean): Promise<{ plain: string; html: string }> {
+  if (forcePlain) return { plain: await navigator.clipboard.readText(), html: '' };
+  try {
+    const items = await navigator.clipboard.read();
+    let plain = '';
+    let html = '';
+    for (const item of items) {
+      if (item.types.includes('text/plain')) {
+        plain = await (await item.getType('text/plain')).text();
+      }
+      if (item.types.includes('text/html')) {
+        html = await (await item.getType('text/html')).text();
+      }
+    }
+    return { plain, html };
+  } catch {
+    return { plain: await navigator.clipboard.readText(), html: '' };
+  }
+}
+
 export function createEditorInteractionPlugin(): Plugin {
   return new Plugin({
+    view(editorView) {
+      const onPaste = (event: Event) => {
+        const forcePlain = event.type === 'ty-paste-plain';
+        void readClipboard(forcePlain).then(({ plain, html }) => {
+          insertClipboardText(editorView, plain, html, forcePlain);
+          editorView.focus();
+        });
+      };
+      editorView.dom.addEventListener('ty-paste-plain', onPaste);
+      editorView.dom.addEventListener('ty-paste', onPaste);
+      return {
+        destroy() {
+          editorView.dom.removeEventListener('ty-paste-plain', onPaste);
+          editorView.dom.removeEventListener('ty-paste', onPaste);
+        },
+      };
+    },
     props: {
-      handlePaste(view, event) {
-        const items = event.clipboardData?.items;
-        if (!items) return false;
-        const files: File[] = [];
-        for (let i = 0; i < items.length; i += 1) {
-          const item = items[i];
-          if (!item || !item.type.startsWith('image/')) continue;
-          const file = item.getAsFile();
-          if (file) files.push(file);
+      transformPastedHTML: cleanPastedHtml,
+      handleKeyDown(_view, event) {
+        if (event.key.toLowerCase() === 'v' && (event.metaKey || event.ctrlKey) && event.shiftKey) {
+          nextPastePlain = true;
         }
-        if (files.length === 0) return false;
-        event.preventDefault();
-        insertImageFiles(view, files);
-        return true;
+        return false;
+      },
+      handlePaste(view, event) {
+        const data = event.clipboardData;
+        const items = data?.items;
+        if (items) {
+          const files: File[] = [];
+          for (let i = 0; i < items.length; i += 1) {
+            const item = items[i];
+            if (!item || !item.type.startsWith('image/')) continue;
+            const file = item.getAsFile();
+            if (file) files.push(file);
+          }
+          if (files.length > 0) {
+            nextPastePlain = false;
+            event.preventDefault();
+            insertImageFiles(view, files);
+            return true;
+          }
+        }
+        const plain = data?.getData('text/plain') ?? '';
+        if (nextPastePlain) {
+          nextPastePlain = false;
+          event.preventDefault();
+          insertClipboardText(view, plain, '', true);
+          return true;
+        }
+        const html = data?.getData('text/html') ?? '';
+        if (plain !== '' && !hasHtmlTags(html) && looksLikeMarkdown(plain)) {
+          event.preventDefault();
+          insertClipboardText(view, plain, '', false);
+          return true;
+        }
+        return false;
       },
       handleDrop(view, event) {
         const dropped = event.dataTransfer?.files;

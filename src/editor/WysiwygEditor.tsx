@@ -22,6 +22,8 @@ import { computeDocumentStats } from '../markdown/stats';
 import { useAppStore } from '../store/appStore';
 import type { EditorHandle } from '../types';
 import { CodeBlockView } from './CodeBlockView';
+import { ContextMenu } from './ContextMenu';
+import { FloatingPopover } from './FloatingPopover';
 import { ImageNodeView } from './ImageNodeView';
 import { executeMenuAction, getActiveTableInfo, type ActiveTableInfo } from './commands';
 import { buildInputRules } from './inputRules';
@@ -74,6 +76,7 @@ export const WysiwygEditor = forwardRef<
   const skipDocSync = useRef(true);
   const [viewState, setViewState] = useState<EditorView | null>(null);
   const [activeTable, setActiveTable] = useState<ActiveTableInfo | null>(null);
+  const [selectionTick, setSelectionTick] = useState(0);
   paneLive.current = paneRef;
   themeRef.current = theme;
   typewriterRef.current = typewriterMode;
@@ -113,6 +116,7 @@ export const WysiwygEditor = forwardRef<
         const nextState = this.state.apply(tr);
         this.updateState(nextState);
         if (!tr.docChanged && !tr.selectionSet) return;
+        setSelectionTick((tick) => tick + 1);
         const { from, to } = nextState.selection;
         const selectionText = from === to ? '' : nextState.doc.textBetween(from, to, '\n');
         if (tr.docChanged) {
@@ -168,6 +172,7 @@ export const WysiwygEditor = forwardRef<
       }),
     );
     setActiveTable(null);
+    setSelectionTick((tick) => tick + 1);
   }, [docVersion]);
 
   useEffect(() => {
@@ -188,6 +193,41 @@ export const WysiwygEditor = forwardRef<
   useEffect(() => {
     for (const image of imageViews.current) image.refreshSrc(filePath);
   }, [filePath]);
+
+  useEffect(() => {
+    const pane = paneRef.current;
+    if (!pane) return;
+    let frame = 0;
+    let current: string | null | undefined;
+    const sync = () => {
+      frame = 0;
+      const paneRect = pane.getBoundingClientRect();
+      const nodes = pane.querySelectorAll(
+        '#write h1, #write h2, #write h3, #write h4, #write h5, #write h6',
+      );
+      let index = -1;
+      let ordinal = 0;
+      for (const node of nodes) {
+        if (node.getBoundingClientRect().top <= paneRect.top + 60) index = ordinal;
+        ordinal += 1;
+      }
+      if (index < 0 && nodes.length > 0) index = 0;
+      const id = index < 0 ? null : (useAppStore.getState().outline[index]?.id ?? null);
+      if (id === current) return;
+      current = id;
+      useAppStore.getState().setActiveHeadingId(id);
+    };
+    const onScroll = () => {
+      if (frame !== 0) return;
+      frame = window.requestAnimationFrame(sync);
+    };
+    pane.addEventListener('scroll', onScroll);
+    sync();
+    return () => {
+      pane.removeEventListener('scroll', onScroll);
+      window.cancelAnimationFrame(frame);
+    };
+  }, [paneRef, docVersion]);
 
   useImperativeHandle(
     ref,
@@ -266,6 +306,8 @@ export const WysiwygEditor = forwardRef<
     <>
       <div id="write" ref={mountRef} className={writeClass === '' ? undefined : writeClass} />
       <TableToolbar view={viewState} tableInfo={activeTable} />
+      <FloatingPopover view={viewState} paneRef={paneRef} selectionTick={selectionTick} />
+      <ContextMenu view={viewState} />
     </>
   );
 });

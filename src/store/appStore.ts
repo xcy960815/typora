@@ -240,12 +240,14 @@ interface AppState {
   findInitialQuery: string;
   quickOpenVisible: boolean;
   outline: OutlineHeading[];
+  activeHeadingId: string | null;
   stats: DocumentStats;
   toast: string | null;
   preferences: AppPreferences;
   preferencesOpen: boolean;
   updateDocumentContent: (content: string, outline: OutlineHeading[], stats: DocumentStats) => void;
   updateSelectionStats: (selectionText: string) => void;
+  setActiveHeadingId: (id: string | null) => void;
   openFile: (path: string, opts?: { inNewTab?: boolean }) => Promise<void>;
   openFileDialog: () => Promise<void>;
   openFolder: (path: string) => Promise<void>;
@@ -315,6 +317,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   findInitialQuery: '',
   quickOpenVisible: false,
   outline: extractOutlineFromMarkdown(welcome),
+  activeHeadingId: null,
   stats: computeDocumentStats(welcome),
   toast: null,
   preferences: prefs.preferences,
@@ -342,6 +345,8 @@ export const useAppStore = create<AppState>((set, get) => ({
       }),
     );
   },
+
+  setActiveHeadingId: (id) => set({ activeHeadingId: id }),
 
   openFile: async (path, opts) => {
     const opened = get().tabs.find((tab) => tab.filePath === path);
@@ -379,12 +384,14 @@ export const useAppStore = create<AppState>((set, get) => ({
         activeTabId: tab.id,
         recentFiles,
         docVersion: state.docVersion + 1,
+        activeHeadingId: null,
       }));
     } else {
       set((state) => ({
         ...syncActiveTab(state, loaded),
         recentFiles,
         docVersion: state.docVersion + 1,
+        activeHeadingId: null,
       }));
     }
     persistPrefs(get());
@@ -419,6 +426,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     const fileName = getMessages(get().locale).untitled;
     set((state) => ({
       docVersion: state.docVersion + 1,
+      activeHeadingId: null,
       ...syncActiveTab(state, {
         filePath: null,
         fileName,
@@ -448,6 +456,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       lastKnownMtime: tab.lastKnownMtime,
       externalChangePending: tab.externalChangePending,
       docVersion: state.docVersion + 1,
+      activeHeadingId: null,
     }));
   },
 
@@ -466,6 +475,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       lastKnownMtime: tab.lastKnownMtime,
       externalChangePending: tab.externalChangePending,
       docVersion: state.docVersion + 1,
+      activeHeadingId: null,
     }));
   },
 
@@ -479,6 +489,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       const fileName = getMessages(state.locale).untitled;
       set((current) => ({
         docVersion: current.docVersion + 1,
+        activeHeadingId: null,
         ...syncActiveTab(current, {
           filePath: null,
           fileName,
@@ -512,6 +523,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       lastKnownMtime: next.lastKnownMtime,
       externalChangePending: next.externalChangePending,
       docVersion: current.docVersion + 1,
+      activeHeadingId: null,
     }));
   },
 
@@ -579,6 +591,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     const lastKnownMtime = await fsBridge.getFileMtime(filePath);
     set((state) => ({
       docVersion: state.docVersion + 1,
+      activeHeadingId: null,
       ...syncActiveTab(state, {
         content,
         savedContent: content,

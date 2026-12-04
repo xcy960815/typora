@@ -399,6 +399,13 @@ input {
   background: var(--hover-bg-color);
 }
 
+.outline-item.active {
+  background: var(--active-file-bg-color);
+  color: var(--accent-color);
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--accent-color);
+}
+
 .outline-item > button:last-child {
   flex: 1;
   min-width: 0;
@@ -1013,6 +1020,62 @@ input {
   border: 1px solid var(--border-color);
 }
 
+.ty-context-menu {
+  position: fixed;
+  z-index: 80;
+  min-width: 188px;
+  padding: 4px;
+  background: var(--panel-bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: var(--panel-shadow);
+}
+
+.ty-context-sub-menu {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 100%;
+  min-width: 168px;
+  padding: 4px;
+  background: var(--panel-bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: var(--panel-shadow);
+}
+
+.ty-context-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: 5px;
+  font-size: 13px;
+  text-align: left;
+  color: var(--text-color);
+}
+
+.ty-context-item:hover,
+.ty-context-sub:hover > .ty-context-item {
+  background: var(--hover-bg-color);
+}
+
+.ty-context-sep {
+  height: 1px;
+  margin: 4px 2px;
+  background: var(--border-color);
+}
+
+.ty-context-sub {
+  position: relative;
+}
+
+.ty-context-sub:hover > .ty-context-sub-menu {
+  display: block;
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -1038,6 +1101,8 @@ input {
   #ty-status-bar,
   .ty-external-banner,
   .ty-table-toolbar,
+  .ty-floating-popover,
+  .ty-context-menu,
   .ty-code-lang-input,
   .ty-toast,
   #searchpanel-search-group,
