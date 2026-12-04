@@ -1,0 +1,294 @@
+import { Fragment, type Node } from 'prosemirror-model';
+import { lift, setBlockType, toggleMark, wrapIn } from 'prosemirror-commands';
+import { redo, undo } from 'prosemirror-history';
+import { liftListItem, wrapInList } from 'prosemirror-schema-list';
+import { EditorState, TextSelection, type Command, type Transaction } from 'prosemirror-state';
+import {
+  TableMap,
+  addColumnAfter,
+  addRowAfter,
+  cellAround,
+  deleteColumn,
+  deleteRow,
+  deleteTable,
+  findTable,
+} from 'prosemirror-tables';
+import type { EditorView } from 'prosemirror-view';
+import { markdownSchema } from '../markdown/schema';
+import type { MenuAction } from '../types';
+
+const nodes = markdownSchema.nodes;
+const marks = markdownSchema.marks;
+
+export {
+  addRowAfter as addTableRowAfter,
+  deleteRow as deleteTableRow,
+  addColumnAfter as addTableColAfter,
+  deleteColumn as deleteTableCol,
+  deleteTable as deleteTableCmd,
+};
+
+export interface ActiveTableInfo {
+  pos: number;
+  align: 'left' | 'center' | 'right' | null;
+}
+
+export function getActiveTableInfo(state: EditorState): ActiveTableInfo | null {
+  const table = findTable(state.selection.$from);
+  if (!table) return null;
+  const align: unknown = cellAround(state.selection.$from)?.nodeAfter?.attrs.align;
+  return {
+    pos: table.pos,
+    align: align === 'left' || align === 'center' || align === 'right' ? align : null,
+  };
+}
+
+export function setTableColAlign(align: 'left' | 'center' | 'right' | null): Command {
+  return (state, dispatch) => {
+    const table = findTable(state.selection.$from);
+    const $cell = cellAround(state.selection.$from);
+    if (!table || !$cell?.nodeAfter) return false;
+    const map = TableMap.get(table.node);
+    const column = map.findCell($cell.pos - table.start).left;
+    if (!dispatch) return true;
+    const tr = state.tr;
+    for (const rel of map.cellsInRect({ left: column, right: column + 1, top: 0, bottom: map.height })) {
+      const cell = table.node.nodeAt(rel);
+      if (!cell || cell.attrs.align === align) continue;
+      tr.setNodeMarkup(table.start + rel, undefined, { ...cell.attrs, align });
+    }
+    if (!tr.docChanged) return false;
+    dispatch(tr);
+    return true;
+  };
+}
+
+export function toggleTaskList(state: EditorState, dispatch?: (tr: Transaction) => void): boolean {
+  const taskList = nodes.task_list;
+  const taskItem = nodes.task_item;
+  const { $from } = state.selection;
+  for (let depth = $from.depth; depth > 0; depth -= 1) {
+    const node = $from.node(depth);
+    if (node.type === taskItem || node.type === taskList) return liftListItem(taskItem)(state, dispatch);
+    if (node.type !== nodes.bullet_list && node.type !== nodes.ordered_list) continue;
+    if (!dispatch) return true;
+    const items: Node[] = [];
+    node.forEach((child) => {
+      items.push(taskItem.create({ checked: false }, child.content));
+    });
+    dispatch(state.tr.replaceWith($from.before(depth), $from.after(depth), taskList.create(null, items)).scrollIntoView());
+    return true;
+  }
+  return wrapInList(taskList)(state, dispatch);
+}
+
+function togglePlainList(listName: 'bullet_list' | 'ordered_list'): Command {
+  return (state, dispatch) => {
+    const listType = listName === 'ordered_list' ? nodes.ordered_list : nodes.bullet_list;
+    const listItem = nodes.list_item;
+    const { $from } = state.selection;
+    for (let depth = $from.depth; depth > 0; depth -= 1) {
+      const node = $from.node(depth);
+      if (node.type === listType) return liftListItem(listItem)(state, dispatch);
+      if (node.type !== nodes.bullet_list && node.type !== nodes.ordered_list) continue;
+      if (!dispatch) return true;
+      const attrs = listName === 'ordered_list' ? { order: 1 } : null;
+      dispatch(state.tr.setNodeMarkup($from.before(depth), listType, attrs).scrollIntoView());
+      return true;
+    }
+    return wrapInList(listType)(state, dispatch);
+  };
+}
+
+export function adjustHeadingLevel(delta: 1 | -1): Command {
+  return (state, dispatch) => {
+    const heading = nodes.heading;
+    const paragraph = nodes.paragraph;
+    const tr = state.tr;
+    let applicable = false;
+    state.doc.nodesBetween(state.selection.from, state.selection.to, (node, pos) => {
+      if (node.type !== heading && node.type !== paragraph) return;
+      const $pos = state.doc.resolve(pos);
+      const index = $pos.index();
+      if (node.type === paragraph) {
+        if (delta < 0 && $pos.parent.canReplaceWith(index, index + 1, heading)) {
+          applicable = true;
+          if (dispatch) tr.setNodeMarkup(pos, heading, { level: 1 });
+        } else if (delta > 0) {
+          applicable = true;
+        }
+        return false;
+      }
+      const level = Number(node.attrs.level);
+      const next = level + delta;
+      if (next < 1) applicable = true;
+      else if (next <= 6) {
+        applicable = true;
+        if (dispatch && next !== level) tr.setNodeMarkup(pos, heading, { level: next });
+      } else if ($pos.parent.canReplaceWith(index, index + 1, paragraph)) {
+        applicable = true;
+        if (dispatch) tr.setNodeMarkup(pos, paragraph);
+      }
+      return false;
+    });
+    if (!applicable) return false;
+    if (dispatch && tr.docChanged) dispatch(tr.scrollIntoView());
+    return true;
+  };
+}
+
+function toggleBlockquote(state: EditorState, dispatch?: (tr: Transaction) => void): boolean {
+  const blockquote = nodes.blockquote;
+  const { $from } = state.selection;
+  for (let depth = $from.depth; depth > 0; depth -= 1) {
+    if ($from.node(depth).type === blockquote) return lift(state, dispatch);
+  }
+  return wrapIn(blockquote)(state, dispatch);
+}
+
+function toggleCodeBlock(state: EditorState, dispatch?: (tr: Transaction) => void): boolean {
+  const code = nodes.code_block;
+  if (state.selection.$from.parent.type === code) return setBlockType(nodes.paragraph)(state, dispatch);
+  return setBlockType(code, { language: '' })(state, dispatch);
+}
+
+function insertTable(state: EditorState, dispatch?: (tr: Transaction) => void): boolean {
+  const { $from } = state.selection;
+  if ($from.depth === 0) return false;
+  const paragraph = () => nodes.paragraph.create();
+  const cell = (header: boolean) => (header ? nodes.table_header : nodes.table_cell).create(null, paragraph());
+  const row = (header: boolean) => nodes.table_row.create(null, [cell(header), cell(header), cell(header)]);
+  const table = nodes.table.create(null, [row(true), row(false), row(false)]);
+  const parent = $from.node(-1);
+  const index = $from.index(-1);
+  const start = $from.before();
+  const end = $from.after();
+  const replace = $from.parent.content.size === 0 && parent.canReplaceWith(index, index + 1, table.type);
+  if (!replace && !parent.canReplace(index + 1, index + 1, Fragment.from(table))) return false;
+  if (!dispatch) return true;
+  const at = replace ? start : end;
+  const tr = state.tr;
+  if (replace) tr.replaceWith(start, end, table);
+  else tr.insert(end, table);
+  tr.setSelection(TextSelection.near(tr.doc.resolve(at + 1), 1));
+  dispatch(tr.scrollIntoView());
+  return true;
+}
+
+function insertHorizontalRule(state: EditorState, dispatch?: (tr: Transaction) => void): boolean {
+  const { $from } = state.selection;
+  if ($from.depth === 0) return false;
+  const block = Fragment.from([nodes.horizontal_rule.create(), nodes.paragraph.create()]);
+  const parent = $from.node(-1);
+  const index = $from.index(-1);
+  const start = $from.before();
+  const end = $from.after();
+  const replace = $from.parent.content.size === 0 && parent.canReplace(index, index + 1, block);
+  if (!replace && !parent.canReplace(index + 1, index + 1, block)) return false;
+  if (!dispatch) return true;
+  const at = replace ? start : end;
+  const tr = state.tr;
+  if (replace) tr.replaceWith(start, end, block);
+  else tr.insert(end, block);
+  tr.setSelection(TextSelection.near(tr.doc.resolve(at + 1), 1));
+  dispatch(tr.scrollIntoView());
+  return true;
+}
+
+function insertLink(state: EditorState, dispatch?: (tr: Transaction) => void): boolean {
+  if (!dispatch) return true;
+  const href = window.prompt('URL');
+  if (!href) return false;
+  const link = marks.link.create({ href });
+  if (state.selection.empty) {
+    dispatch(state.tr.replaceSelectionWith(state.schema.text(href, [link]), false).scrollIntoView());
+    return true;
+  }
+  dispatch(state.tr.addMark(state.selection.from, state.selection.to, link).scrollIntoView());
+  return true;
+}
+
+function insertImage(state: EditorState, dispatch?: (tr: Transaction) => void): boolean {
+  if (!dispatch) return true;
+  const src = window.prompt('Image URL');
+  if (!src) return false;
+  const alt = window.prompt('Alt text');
+  const image = nodes.image.create({ src, alt: alt ? alt : null });
+  dispatch(state.tr.replaceSelectionWith(image).scrollIntoView());
+  return true;
+}
+
+function clearMarks(state: EditorState, dispatch?: (tr: Transaction) => void): boolean {
+  if (!dispatch) return true;
+  const tr = state.tr;
+  if (!state.selection.empty) tr.removeMark(state.selection.from, state.selection.to);
+  tr.setStoredMarks([]);
+  dispatch(tr.scrollIntoView());
+  return true;
+}
+
+function menuCommand(action: MenuAction): Command | null {
+  switch (action) {
+    case 'edit:undo':
+      return undo;
+    case 'edit:redo':
+      return redo;
+    case 'para:h1':
+      return setBlockType(nodes.heading, { level: 1 });
+    case 'para:h2':
+      return setBlockType(nodes.heading, { level: 2 });
+    case 'para:h3':
+      return setBlockType(nodes.heading, { level: 3 });
+    case 'para:h4':
+      return setBlockType(nodes.heading, { level: 4 });
+    case 'para:h5':
+      return setBlockType(nodes.heading, { level: 5 });
+    case 'para:h6':
+      return setBlockType(nodes.heading, { level: 6 });
+    case 'para:paragraph':
+      return setBlockType(nodes.paragraph);
+    case 'para:heading-up':
+      return adjustHeadingLevel(-1);
+    case 'para:heading-down':
+      return adjustHeadingLevel(1);
+    case 'para:blockquote':
+      return toggleBlockquote;
+    case 'para:bullet-list':
+      return togglePlainList('bullet_list');
+    case 'para:ordered-list':
+      return togglePlainList('ordered_list');
+    case 'para:task-list':
+      return toggleTaskList;
+    case 'para:code-block':
+      return toggleCodeBlock;
+    case 'para:table':
+      return insertTable;
+    case 'para:hr':
+      return insertHorizontalRule;
+    case 'fmt:strong':
+      return toggleMark(marks.strong);
+    case 'fmt:em':
+      return toggleMark(marks.em);
+    case 'fmt:underline':
+      return toggleMark(marks.underline);
+    case 'fmt:code':
+      return toggleMark(marks.code);
+    case 'fmt:strike':
+      return toggleMark(marks.strike);
+    case 'fmt:highlight':
+      return toggleMark(marks.highlight);
+    case 'fmt:link':
+      return insertLink;
+    case 'fmt:image':
+      return insertImage;
+    case 'fmt:clear':
+      return clearMarks;
+    default:
+      return null;
+  }
+}
+
+export function executeMenuAction(view: EditorView, action: MenuAction): boolean {
+  const command = menuCommand(action);
+  return command ? command(view.state, view.dispatch, view) : false;
+}

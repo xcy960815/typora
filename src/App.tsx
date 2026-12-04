@@ -1,0 +1,54 @@
+import { useEffect, useRef } from 'react';
+import { FindReplaceBar } from './components/FindReplaceBar';
+import { QuickOpenModal } from './components/QuickOpenModal';
+import { Sidebar } from './components/Sidebar';
+import { StatusBar } from './components/StatusBar';
+import { SourceEditor } from './editor/SourceEditor';
+import { WysiwygEditor } from './editor/WysiwygEditor';
+import { useMenuBridge } from './hooks/useMenuBridge';
+import { useAppStore } from './store/appStore';
+import type { EditorHandle } from './types';
+
+export function App() {
+  const theme = useAppStore((state) => state.theme);
+  const fileName = useAppStore((state) => state.fileName);
+  const isDirty = useAppStore((state) => state.isDirty);
+  const editorMode = useAppStore((state) => state.editorMode);
+  const zoom = useAppStore((state) => state.zoom);
+  const toast = useAppStore((state) => state.toast);
+  const editorRef = useRef<EditorHandle>(null);
+  const paneRef = useRef<HTMLDivElement>(null);
+
+  useMenuBridge(editorRef);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  useEffect(() => {
+    document.title = `${fileName}${isDirty ? ' •' : ''} — Typora`;
+  }, [fileName, isDirty]);
+
+  return (
+    <div className="app-shell">
+      <div className="app-workspace">
+        <Sidebar onSelectHeading={(heading) => editorRef.current?.scrollToHeading(heading)} />
+        <main
+          id="editor-pane"
+          ref={paneRef}
+          style={zoom === 100 ? undefined : { zoom: zoom / 100 }}
+        >
+          <FindReplaceBar editorRef={editorRef} />
+          {editorMode === 'wysiwyg' ? (
+            <WysiwygEditor ref={editorRef} paneRef={paneRef} />
+          ) : (
+            <SourceEditor ref={editorRef} />
+          )}
+        </main>
+      </div>
+      <StatusBar />
+      <QuickOpenModal />
+      {toast !== null ? <div className="ty-toast">{toast}</div> : null}
+    </div>
+  );
+}

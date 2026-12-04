@@ -1,0 +1,147 @@
+#write .ProseMirror {
+  outline: none;
+  min-height: calc(100vh - 180px);
+}
+
+#write ul.task-list {
+  list-style: none;
+  padding-left: 1.5em;
+}
+
+li.task-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5em;
+}
+
+li.task-item > input[type="checkbox"] {
+  margin-top: 0.38em;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+li.task-item > .task-item-content {
+  flex: 1;
+  min-width: 0;
+}
+
+li.task-item[data-checked="true"] > .task-item-content {
+  color: var(--muted-text-color);
+  text-decoration: line-through;
+}
+
+.ty-code-block {
+  position: relative;
+  margin: 1em 0;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--code-bg-color);
+  overflow: hidden;
+}
+
+.ty-code-block .cm-editor {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  background: transparent;
+}
+
+.ty-code-lang-input {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted-text-color);
+  background: var(--bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 2px 6px;
+  width: 96px;
+  text-align: right;
+  opacity: 0.72;
+}
+
+.ty-code-lang-input:hover,
+.ty-code-lang-input:focus {
+  opacity: 1;
+}
+
+.ty-table-toolbar {
+  position: absolute;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  background: var(--panel-bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: var(--panel-shadow);
+}
+
+.ty-table-toolbar button {
+  display: flex;
+  padding: 4px;
+  border-radius: 5px;
+  color: var(--muted-text-color);
+}
+
+.ty-table-toolbar button:hover {
+  color: var(--text-color);
+  background: var(--hover-bg-color);
+}
+
+.ty-table-toolbar button.active {
+  color: var(--accent-color);
+  background: var(--active-file-bg-color);
+}
+
+.ty-table-toolbar .toolbar-divider {
+  width: 1px;
+  height: 16px;
+  margin: 0 3px;
+  background: var(--border-color);
+}
+
+.ProseMirror-selectedcell {
+  background: var(--active-file-bg-color);
+  outline: 1px solid var(--accent-color);
+}
+
+.ty-focus-mode .ty-focus-dim {
+  opacity: 0.28;
+  transition: opacity 0.16s ease;
+}
+
+#write.ty-typewriter-mode {
+  padding-top: 42vh;
+  padding-bottom: 48vh;
+}
+
+.ty-find-match {
+  background: var(--find-match-bg);
+  border-radius: 2px;
+}
+
+.ty-find-match-active {
+  background: var(--find-active-bg);
+  outline: 1px solid var(--accent-color);
+}
+
+#typora-source {
+  height: 100%;
+  padding: 16px 24px;
+  background: var(--bg-color);
+}
+
+#typora-source .cm-editor {
+  height: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+
+#typora-source .cm-scroller {
+  overflow-y: auto;
+}

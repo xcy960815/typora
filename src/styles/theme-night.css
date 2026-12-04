@@ -1,0 +1,46 @@
+[data-theme="night"] {
+  --bg-color: #282c34;
+  --text-color: #d8dee9;
+  --muted-text-color: #8b95a7;
+  --side-bar-bg-color: #21252b;
+  --border-color: #3a404c;
+  --accent-color: #61afef;
+  --active-file-bg-color: #323842;
+  --hover-bg-color: rgba(255, 255, 255, 0.06);
+  --code-bg-color: #21252b;
+  --blockquote-color: #9da5b4;
+  --blockquote-border: #4b5263;
+  --table-border-color: #3e4451;
+  --table-stripe-bg: #2c313a;
+  --highlight-bg: rgba(229, 192, 123, 0.28);
+  --find-match-bg: rgba(229, 192, 123, 0.35);
+  --find-active-bg: rgba(224, 108, 117, 0.55);
+  --panel-bg-color: #21252b;
+  --panel-shadow: 0 10px 32px rgba(0, 0, 0, 0.48);
+}
+
+[data-theme="night"] body {
+  -webkit-font-smoothing: auto;
+}
+
+[data-theme="night"] #write img {
+  opacity: 0.85;
+}
+
+[data-theme="night"] #write img:hover {
+  opacity: 1;
+}
+
+[data-theme="night"] #write th {
+  border-bottom-width: 2px;
+}
+
+[data-theme="night"] #write a {
+  text-decoration: underline;
+  text-decoration-color: rgba(97, 175, 239, 0.4);
+  text-underline-offset: 2px;
+}
+
+[data-theme="night"] #write a:hover {
+  text-decoration-color: var(--accent-color);
+}

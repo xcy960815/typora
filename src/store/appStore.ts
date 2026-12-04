@@ -1,0 +1,380 @@
+import { create } from 'zustand';
+import type {
+  DocumentStats,
+  EditorMode,
+  FileEntry,
+  FileSortBy,
+  FileViewMode,
+  OutlineHeading,
+  SidebarTab,
+  SortOrder,
+  ThemeName,
+} from '../types';
+import { fsBridge } from '../services/fsBridge';
+import { extractOutlineFromMarkdown } from '../markdown/outline';
+import { computeDocumentStats } from '../markdown/stats';
+
+const PREFS_KEY = 'typora_prefs_v1';
+
+const WELCOME_MARKDOWN = `# Welcome to Typora
+
+Write **Markdown** and see it rendered.
+
+- [x] Task done
+- [ ] Task todo
+
+\`\`\`js
+console.log('hello');
+\`\`\`
+
+| Col A | Col B |
+| --- | --- |
+| 1 | 2 |
+
+This is ==highlight== and <u>underline</u>.
+`;
+
+interface StoredPrefs {
+  theme: ThemeName;
+  sidebarWidth: number;
+  fileViewMode: FileViewMode;
+  fileSortBy: FileSortBy;
+  fileSortOrder: SortOrder;
+  recentFiles: string[];
+}
+
+const DEFAULT_PREFS: StoredPrefs = {
+  theme: 'github',
+  sidebarWidth: 260,
+  fileViewMode: 'tree',
+  fileSortBy: 'name',
+  fileSortOrder: 'asc',
+  recentFiles: [],
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function loadPrefs(): StoredPrefs {
+  const raw = localStorage.getItem(PREFS_KEY);
+  if (raw === null) return DEFAULT_PREFS;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return DEFAULT_PREFS;
+  }
+  if (!isRecord(parsed)) return DEFAULT_PREFS;
+  const width = parsed.sidebarWidth;
+  const recent = parsed.recentFiles;
+  return {
+    theme: parsed.theme === 'night' ? 'night' : 'github',
+    sidebarWidth:
+      typeof width === 'number' && Number.isFinite(width) ? Math.min(480, Math.max(180, width)) : 260,
+    fileViewMode: parsed.fileViewMode === 'list' ? 'list' : 'tree',
+    fileSortBy: parsed.fileSortBy === 'modified' ? 'modified' : 'name',
+    fileSortOrder: parsed.fileSortOrder === 'desc' ? 'desc' : 'asc',
+    recentFiles: Array.isArray(recent)
+      ? recent.filter((path): path is string => typeof path === 'string').slice(0, 15)
+      : [],
+  };
+}
+
+function persistPrefs(state: StoredPrefs): void {
+  localStorage.setItem(
+    PREFS_KEY,
+    JSON.stringify({
+      theme: state.theme,
+      sidebarWidth: state.sidebarWidth,
+      fileViewMode: state.fileViewMode,
+      fileSortBy: state.fileSortBy,
+      fileSortOrder: state.fileSortOrder,
+      recentFiles: state.recentFiles,
+    }),
+  );
+}
+
+function fileNameOf(path: string): string {
+  return path.slice(path.lastIndexOf('/') + 1);
+}
+
+function joinUnder(dirPath: string, name: string): string {
+  return dirPath === '/' ? `/${name}` : `${dirPath}/${name}`;
+}
+
+const prefs = loadPrefs();
+
+let toastTimer: ReturnType<typeof setTimeout> | undefined;
+
+interface AppState {
+  filePath: string | null;
+  fileName: string;
+  content: string;
+  savedContent: string;
+  isDirty: boolean;
+  docVersion: number;
+  folderPath: string | null;
+  fileTree: FileEntry[];
+  recentFiles: string[];
+  editorMode: EditorMode;
+  sidebarOpen: boolean;
+  sidebarTab: SidebarTab;
+  sidebarWidth: number;
+  fileViewMode: FileViewMode;
+  fileSortBy: FileSortBy;
+  fileSortOrder: SortOrder;
+  focusMode: boolean;
+  typewriterMode: boolean;
+  theme: ThemeName;
+  zoom: number;
+  findOpen: boolean;
+  findReplaceMode: boolean;
+  findInitialQuery: string;
+  quickOpenVisible: boolean;
+  outline: OutlineHeading[];
+  stats: DocumentStats;
+  toast: string | null;
+  updateDocumentContent: (content: string, outline: OutlineHeading[], stats: DocumentStats) => void;
+  updateSelectionStats: (selectionText: string) => void;
+  openFile: (path: string) => Promise<void>;
+  openFileDialog: () => Promise<void>;
+  openFolder: (path: string) => Promise<void>;
+  openFolderDialog: () => Promise<void>;
+  newFile: () => void;
+  saveFile: () => Promise<void>;
+  saveFileAs: () => Promise<void>;
+  refreshFolder: () => Promise<void>;
+  createWorkspaceFile: (dirPath: string, name: string) => Promise<void>;
+  createWorkspaceDir: (dirPath: string, name: string) => Promise<void>;
+  renameWorkspacePath: (oldPath: string, newName: string) => Promise<void>;
+  deleteWorkspacePath: (path: string) => Promise<void>;
+  setEditorMode: (mode: EditorMode) => void;
+  toggleSidebar: () => void;
+  setSidebarTab: (tab: SidebarTab) => void;
+  setSidebarWidth: (width: number) => void;
+  setFileViewMode: (mode: FileViewMode) => void;
+  setFileSort: (by: FileSortBy, order: SortOrder) => void;
+  toggleFocusMode: () => void;
+  toggleTypewriterMode: () => void;
+  setTheme: (theme: ThemeName) => void;
+  setZoom: (zoom: number) => void;
+  openFind: (replaceMode: boolean, initialQuery?: string) => void;
+  closeFind: () => void;
+  setQuickOpenVisible: (visible: boolean) => void;
+  showToast: (message: string) => void;
+}
+
+export const useAppStore = create<AppState>((set, get) => ({
+  filePath: null,
+  fileName: 'Untitled',
+  content: WELCOME_MARKDOWN,
+  savedContent: WELCOME_MARKDOWN,
+  isDirty: false,
+  docVersion: 0,
+  folderPath: null,
+  fileTree: [],
+  recentFiles: prefs.recentFiles,
+  editorMode: 'wysiwyg',
+  sidebarOpen: true,
+  sidebarTab: 'files',
+  sidebarWidth: prefs.sidebarWidth,
+  fileViewMode: prefs.fileViewMode,
+  fileSortBy: prefs.fileSortBy,
+  fileSortOrder: prefs.fileSortOrder,
+  focusMode: false,
+  typewriterMode: false,
+  theme: prefs.theme,
+  zoom: 100,
+  findOpen: false,
+  findReplaceMode: false,
+  findInitialQuery: '',
+  quickOpenVisible: false,
+  outline: extractOutlineFromMarkdown(WELCOME_MARKDOWN),
+  stats: computeDocumentStats(WELCOME_MARKDOWN),
+  toast: null,
+
+  updateDocumentContent: (content, outline, stats) =>
+    set((state) => ({
+      content,
+      outline,
+      stats,
+      isDirty: content !== state.savedContent,
+    })),
+
+  updateSelectionStats: (selectionText) => {
+    const counted = computeDocumentStats(selectionText);
+    set((state) => ({
+      stats: {
+        ...state.stats,
+        selectionWords: counted.words,
+        selectionChars: counted.chars,
+      },
+    }));
+  },
+
+  openFile: async (path) => {
+    if (get().isDirty && !window.confirm('Discard unsaved changes?')) return;
+    const content = await fsBridge.readTextFile(path);
+    const recentFiles = [path, ...get().recentFiles.filter((item) => item !== path)].slice(0, 15);
+    set((state) => ({
+      filePath: path,
+      fileName: fileNameOf(path),
+      content,
+      savedContent: content,
+      isDirty: false,
+      docVersion: state.docVersion + 1,
+      outline: extractOutlineFromMarkdown(content),
+      stats: computeDocumentStats(content),
+      recentFiles,
+    }));
+    persistPrefs(get());
+  },
+
+  openFileDialog: async () => {
+    const path = await fsBridge.openFileDialog();
+    if (path === null) return;
+    await get().openFile(path);
+  },
+
+  openFolder: async (path) => {
+    const fileTree = await fsBridge.listDirectoryTree(path);
+    set({ folderPath: path, fileTree, sidebarOpen: true, sidebarTab: 'files' });
+  },
+
+  openFolderDialog: async () => {
+    const path = await fsBridge.openFolderDialog();
+    if (path === null) return;
+    await get().openFolder(path);
+  },
+
+  newFile: () => {
+    if (get().isDirty && !window.confirm('Discard unsaved changes?')) return;
+    set((state) => ({
+      filePath: null,
+      fileName: 'Untitled',
+      content: '',
+      savedContent: '',
+      isDirty: false,
+      docVersion: state.docVersion + 1,
+      outline: [],
+      stats: computeDocumentStats(''),
+    }));
+  },
+
+  saveFile: async () => {
+    const { filePath, content, fileName } = get();
+    if (filePath !== null) {
+      await fsBridge.writeTextFile(filePath, content);
+      set({ savedContent: content, isDirty: false });
+      get().showToast('Saved');
+      return;
+    }
+    if (fsBridge.isTauri()) {
+      await get().saveFileAs();
+      return;
+    }
+    const name = fileName.endsWith('.md') ? fileName : `${fileName}.md`;
+    const path = `/${name}`;
+    await fsBridge.writeTextFile(path, content);
+    set({ filePath: path, fileName: name, savedContent: content, isDirty: false });
+    get().showToast('Saved');
+    await get().refreshFolder();
+  },
+
+  saveFileAs: async () => {
+    const { content, fileName } = get();
+    const defaultName = fileName.endsWith('.md') ? fileName : `${fileName}.md`;
+    const path = fsBridge.isTauri()
+      ? await fsBridge.saveFileDialog(defaultName)
+      : window.prompt('Save as', defaultName);
+    if (path === null) return;
+    await fsBridge.writeTextFile(path, content);
+    set({
+      filePath: path,
+      fileName: fileNameOf(path),
+      savedContent: content,
+      isDirty: false,
+    });
+    get().showToast('Saved');
+    await get().refreshFolder();
+  },
+
+  refreshFolder: async () => {
+    const { folderPath } = get();
+    if (folderPath === null) return;
+    set({ fileTree: await fsBridge.listDirectoryTree(folderPath) });
+  },
+
+  createWorkspaceFile: async (dirPath, name) => {
+    await fsBridge.createFile(joinUnder(dirPath, name));
+    await get().refreshFolder();
+  },
+
+  createWorkspaceDir: async (dirPath, name) => {
+    await fsBridge.createDirectory(joinUnder(dirPath, name));
+    await get().refreshFolder();
+  },
+
+  renameWorkspacePath: async (oldPath, newName) => {
+    const slash = oldPath.lastIndexOf('/');
+    const newPath = joinUnder(slash <= 0 ? '/' : oldPath.slice(0, slash), newName);
+    await fsBridge.renamePath(oldPath, newPath);
+    const { filePath } = get();
+    if (filePath === oldPath) set({ filePath: newPath, fileName: newName });
+    else if (filePath !== null && filePath.startsWith(oldPath + '/')) {
+      set({ filePath: newPath + filePath.slice(oldPath.length) });
+    }
+    await get().refreshFolder();
+  },
+
+  deleteWorkspacePath: async (path) => {
+    await fsBridge.deletePath(path);
+    const { filePath } = get();
+    if (filePath === path || (filePath !== null && filePath.startsWith(path + '/'))) {
+      set({ filePath: null, fileName: 'Untitled' });
+    }
+    await get().refreshFolder();
+  },
+
+  setEditorMode: (mode) =>
+    set((state) => ({
+      editorMode: mode,
+      docVersion: state.docVersion + 1,
+      outline: extractOutlineFromMarkdown(state.content),
+    })),
+
+  toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
+  setSidebarTab: (tab) => set({ sidebarTab: tab }),
+  setSidebarWidth: (width) => {
+    set({ sidebarWidth: Math.min(480, Math.max(180, width)) });
+    persistPrefs(get());
+  },
+  setFileViewMode: (mode) => {
+    set({ fileViewMode: mode });
+    persistPrefs(get());
+  },
+  setFileSort: (by, order) => {
+    set({ fileSortBy: by, fileSortOrder: order });
+    persistPrefs(get());
+  },
+  toggleFocusMode: () => set((state) => ({ focusMode: !state.focusMode })),
+  toggleTypewriterMode: () => set((state) => ({ typewriterMode: !state.typewriterMode })),
+  setTheme: (theme) => {
+    set({ theme });
+    persistPrefs(get());
+  },
+  setZoom: (zoom) => set({ zoom: Math.min(200, Math.max(60, zoom)) }),
+  openFind: (replaceMode, initialQuery = '') =>
+    set({ findOpen: true, findReplaceMode: replaceMode, findInitialQuery: initialQuery }),
+  closeFind: () => set({ findOpen: false, findReplaceMode: false, findInitialQuery: '' }),
+  setQuickOpenVisible: (visible) => set({ quickOpenVisible: visible }),
+  showToast: (message) => {
+    if (toastTimer !== undefined) clearTimeout(toastTimer);
+    set({ toast: message });
+    toastTimer = setTimeout(() => {
+      set({ toast: null });
+      toastTimer = undefined;
+    }, 2500);
+  },
+}));

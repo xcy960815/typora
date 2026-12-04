@@ -23,6 +23,6 @@
 - Rust checks: `cd src-tauri && cargo test && cargo check`
 
 ## Git Rules
-- Local commits on `main` only; no remote pushes.
+- Remote origin is `https://github.com/xcy960815/typora.git` (branch `main`); push only after full verification passes.
 - Use conventional commit messages (`chore:`, `feat:`, `fix:`).
 - Never stage or commit scratch/temporary files.
