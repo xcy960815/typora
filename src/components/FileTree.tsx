@@ -140,9 +140,10 @@ export function FileTree() {
 
   if (folderPath === null && fileTree.length === 0) {
     return (
-      <div className="sidebar-empty">
-        <p>{m.noFolderOpened}</p>
-        <button type="button" onClick={() => void openFolderDialog()}>
+      <div className="sidebar-empty sidebar-empty-folder">
+        <FolderOpen size={28} strokeWidth={1.5} className="sidebar-empty-icon" />
+        <p className="sidebar-empty-text">{m.noFolderOpened}</p>
+        <button type="button" className="sidebar-open-btn" onClick={() => void openFolderDialog()}>
           {m.openFolderEllipsis}
         </button>
         {recentFolders.length > 0 || recentFiles.length > 0 ? (
@@ -155,9 +156,11 @@ export function FileTree() {
                 key={path}
                 type="button"
                 className="recent-item"
+                title={path}
                 onClick={() => void openFolder(path)}
               >
-                {path.slice(path.lastIndexOf('/') + 1)}/
+                <Folder size={13} />
+                <span>{path.slice(path.lastIndexOf('/') + 1)}/</span>
               </button>
             ))}
             {recentFiles.length > 0 ? <div className="recent-label">{m.recentFiles}</div> : null}
@@ -166,9 +169,11 @@ export function FileTree() {
                 key={path}
                 type="button"
                 className="recent-item"
+                title={path}
                 onClick={() => void openFile(path)}
               >
-                {path.slice(path.lastIndexOf('/') + 1)}
+                <File size={13} />
+                <span>{path.slice(path.lastIndexOf('/') + 1)}</span>
               </button>
             ))}
           </div>

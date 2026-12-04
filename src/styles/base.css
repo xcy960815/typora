@@ -438,25 +438,88 @@ input {
   text-align: center;
 }
 
+.sidebar-empty-folder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 16px 20px;
+  gap: 10px;
+}
+
+.sidebar-empty-icon {
+  color: var(--muted-text-color);
+  opacity: 0.45;
+}
+
+.sidebar-empty-text {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted-text-color);
+}
+
+.sidebar-open-btn {
+  margin-top: 4px;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-color);
+  background: var(--panel-bg-color);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background 0.15s ease;
+}
+
+.sidebar-open-btn:hover {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+}
+
+.sidebar-open-btn:active {
+  background: var(--hover-bg-color);
+}
+
 .recent-section {
-  margin-top: 16px;
+  width: 100%;
+  margin-top: 22px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
   text-align: left;
 }
 
 .recent-label {
-  margin: 10px 0 4px;
+  margin: 8px 0 4px;
+  padding: 0 8px;
   font-size: 11px;
+  font-weight: 500;
   color: var(--muted-text-color);
 }
 
 .recent-item {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 7px;
   width: 100%;
-  padding: 3px 6px;
-  border-radius: 4px;
-  font-size: 12px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 12.5px;
   text-align: left;
   color: var(--text-color);
+}
+
+.recent-item > svg {
+  flex-shrink: 0;
+  color: var(--muted-text-color);
+}
+
+.recent-item > span {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
