@@ -87,11 +87,22 @@ export interface WebDavSyncSummary {
   conflicts: string[];
 }
 
+export interface UpdateInfo {
+  currentVersion: string;
+  latestVersion: string;
+  hasUpdate: boolean;
+  releaseUrl: string;
+  downloadUrl: string;
+  notes: string;
+  publishedAt: string;
+}
+
 export interface AppPreferences {
   fontSize: number; // 0 = theme default, otherwise 12..24
   editorMaxWidth: number; // 680..1200, default 860
   autoSave: boolean;
   autoReload: boolean;
+  checkUpdatesOnStartup: boolean;
   imageInsertAction: ImageInsertAction;
   imageCustomFolder: string;
   imageUseRelativePath: boolean;
@@ -172,6 +183,7 @@ export type MenuAction =
   | 'theme:pixyll'
   | 'theme:whitey'
   | 'app:preferences'
+  | 'app:check-update'
   | 'webdav:config'
   | 'webdav:sync'
   | 'lang:zh-CN'

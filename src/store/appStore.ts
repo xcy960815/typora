@@ -14,6 +14,7 @@ import type {
   SidebarTab,
   SortOrder,
   ThemeName,
+  UpdateInfo,
   WebDavConfig,
   WebDavSyncSummary,
 } from '../types';
@@ -42,6 +43,7 @@ interface StoredPrefs {
   lastFilePath: string | null;
   lastScrollTop: number;
   webdav: WebDavConfig;
+  ignoredUpdateVersion: string;
 }
 
 const DEFAULT_PREFS: StoredPrefs = {
@@ -60,6 +62,7 @@ const DEFAULT_PREFS: StoredPrefs = {
     editorMaxWidth: 860,
     autoSave: false,
     autoReload: true,
+    checkUpdatesOnStartup: true,
     imageInsertAction: 'copy-assets',
     imageCustomFolder: './${filename}.assets',
     imageUseRelativePath: true,
@@ -77,6 +80,7 @@ const DEFAULT_PREFS: StoredPrefs = {
     syncIntervalMinutes: 0,
     syncDailyTime: '',
   },
+  ignoredUpdateVersion: '',
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -143,6 +147,8 @@ function loadPrefs(): StoredPrefs {
           : 860,
       autoSave: typeof p.autoSave === 'boolean' ? p.autoSave : false,
       autoReload: typeof p.autoReload === 'boolean' ? p.autoReload : true,
+      checkUpdatesOnStartup:
+        typeof p.checkUpdatesOnStartup === 'boolean' ? p.checkUpdatesOnStartup : true,
       imageInsertAction:
         p.imageInsertAction === 'none' ||
         p.imageInsertAction === 'copy-current' ||
@@ -174,6 +180,8 @@ function loadPrefs(): StoredPrefs {
         ? Math.round(parsed.lastScrollTop)
         : 0,
     webdav: readWebdav(parsed.webdav),
+    ignoredUpdateVersion:
+      typeof parsed.ignoredUpdateVersion === 'string' ? parsed.ignoredUpdateVersion : '',
   };
 }
 
@@ -216,6 +224,7 @@ function persistPrefs(state: StoredPrefs): void {
       lastFilePath: state.lastFilePath,
       lastScrollTop: state.lastScrollTop,
       webdav: state.webdav,
+      ignoredUpdateVersion: state.ignoredUpdateVersion,
     }),
   );
 }
@@ -358,6 +367,15 @@ interface AppState {
   setWebdavModalOpen: (open: boolean) => void;
   updateWebdavConfig: (patch: Partial<WebDavConfig>) => void;
   syncWebdav: (opts?: { silent?: boolean }) => Promise<void>;
+  ignoredUpdateVersion: string;
+  updateInfo: UpdateInfo | null;
+  updateModalOpen: boolean;
+  updateChecking: boolean;
+  updateBannerDismissed: boolean;
+  checkForUpdates: (opts?: { silent?: boolean }) => Promise<void>;
+  setUpdateModalOpen: (open: boolean) => void;
+  dismissUpdateBanner: () => void;
+  ignoreUpdateVersion: (version: string) => void;
   showToast: (message: string) => void;
 }
 
@@ -404,6 +422,11 @@ export const useAppStore = create<AppState>((set, get) => ({
   webdavLastSyncAt: null,
   webdavLastSummary: null,
   webdavLastError: null,
+  ignoredUpdateVersion: prefs.ignoredUpdateVersion,
+  updateInfo: null,
+  updateModalOpen: false,
+  updateChecking: false,
+  updateBannerDismissed: false,
   lastFolderPath: prefs.lastFolderPath,
   lastFilePath: prefs.lastFilePath,
   lastScrollTop: prefs.lastScrollTop,
@@ -934,6 +957,50 @@ export const useAppStore = create<AppState>((set, get) => ({
       set({ webdavSyncing: false, webdavLastError: message });
       get().showToast(message);
     }
+  },
+  checkForUpdates: async (opts) => {
+    const silent = opts?.silent === true;
+    if (get().updateChecking) return;
+    if (!fsBridge.isTauri()) {
+      if (!silent) get().showToast(getMessages(get().locale).updateDesktopOnly);
+      return;
+    }
+    set({ updateChecking: true });
+    try {
+      const info = await fsBridge.checkGithubUpdate();
+      if (info.hasUpdate) {
+        if (silent && get().ignoredUpdateVersion === info.latestVersion) {
+          set({ updateChecking: false });
+          return;
+        }
+        set({
+          updateChecking: false,
+          updateInfo: info,
+          updateBannerDismissed: false,
+          ...(silent ? {} : { updateModalOpen: true }),
+        });
+      } else {
+        set({ updateChecking: false, updateInfo: info });
+        if (!silent) get().showToast(getMessages(get().locale).updateUpToDate(info.currentVersion));
+      }
+    } catch (error: unknown) {
+      set({ updateChecking: false });
+      if (!silent) {
+        const message =
+          error instanceof Error
+            ? error.message
+            : typeof error === 'string'
+              ? error
+              : String(error);
+        get().showToast(getMessages(get().locale).updateCheckFailed(message));
+      }
+    }
+  },
+  setUpdateModalOpen: (open) => set({ updateModalOpen: open }),
+  dismissUpdateBanner: () => set({ updateBannerDismissed: true, updateModalOpen: false }),
+  ignoreUpdateVersion: (version) => {
+    set({ ignoredUpdateVersion: version, updateBannerDismissed: true, updateModalOpen: false });
+    persistPrefs(get());
   },
   showToast: (message) => {
     if (toastTimer !== undefined) clearTimeout(toastTimer);

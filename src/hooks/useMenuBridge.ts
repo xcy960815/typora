@@ -67,6 +67,7 @@ function isMenuAction(value: string): value is MenuAction {
     case 'theme:pixyll':
     case 'theme:whitey':
     case 'app:preferences':
+    case 'app:check-update':
     case 'webdav:config':
     case 'webdav:sync':
     case 'lang:zh-CN':
@@ -189,6 +190,9 @@ export function useMenuBridge(editorRef: RefObject<EditorHandle | null>): void {
           return;
         case 'app:preferences':
           store.setPreferencesOpen(true);
+          return;
+        case 'app:check-update':
+          void store.checkForUpdates({ silent: false });
           return;
         case 'webdav:config':
           store.setWebdavModalOpen(true);

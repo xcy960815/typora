@@ -32,11 +32,18 @@ pub fn build_menu<R: tauri::Runtime>(
         add_items(
             &app_submenu,
             app,
-            &[(
-                "app:preferences",
-                if zh { "偏好设置…" } else { "Preferences..." },
-                Some("CmdOrCtrl+,"),
-            )],
+            &[
+                (
+                    "app:preferences",
+                    if zh { "偏好设置…" } else { "Preferences..." },
+                    Some("CmdOrCtrl+,"),
+                ),
+                (
+                    "app:check-update",
+                    if zh { "检查更新…" } else { "Check for Updates..." },
+                    None,
+                ),
+            ],
         )?;
         app_submenu.append(&PredefinedMenuItem::separator(app)?)?;
         app_submenu.append(&PredefinedMenuItem::quit(app, None)?)?;

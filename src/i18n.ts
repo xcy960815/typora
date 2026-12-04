@@ -215,6 +215,21 @@ const zhCN = {
   webdavOpenFolderFirst: '请先打开文件夹后再同步',
   webdavShowPassword: '显示密码',
   webdavHidePassword: '隐藏密码',
+  checkForUpdates: '检查更新',
+  checkingUpdates: '检查中…',
+  checkUpdatesOnStartup: '启动时自动检查更新',
+  updateAvailableBanner: (latest: string, current: string) =>
+    `发现新版本 v${latest}（当前 v${current}）`,
+  updateTitle: '发现新版本',
+  updateDownload: '下载安装包',
+  updateViewRelease: '查看发布页',
+  updateDetails: '查看详情',
+  updateIgnore: '忽略此版本',
+  updateLater: '稍后提醒',
+  updateUpToDate: (version: string) => `当前已是最新版本（v${version}）`,
+  updateCheckFailed: (message: string) => `检查更新失败：${message}`,
+  updateDesktopOnly: '检查更新仅在桌面端可用',
+  updateNoNotes: '此版本未附带更新说明。',
 };
 
 export type Messages = typeof zhCN;
@@ -397,6 +412,21 @@ const en: Messages = {
   webdavOpenFolderFirst: 'Open a folder before syncing',
   webdavShowPassword: 'Show password',
   webdavHidePassword: 'Hide password',
+  checkForUpdates: 'Check for Updates',
+  checkingUpdates: 'Checking…',
+  checkUpdatesOnStartup: 'Check for updates on startup',
+  updateAvailableBanner: (latest: string, current: string) =>
+    `Update available: v${latest} (current v${current})`,
+  updateTitle: 'Update Available',
+  updateDownload: 'Download Installer',
+  updateViewRelease: 'View Release',
+  updateDetails: 'Details',
+  updateIgnore: 'Ignore This Version',
+  updateLater: 'Later',
+  updateUpToDate: (version: string) => `You're up to date (v${version})`,
+  updateCheckFailed: (message: string) => `Update check failed: ${message}`,
+  updateDesktopOnly: 'Update checks are only available in the desktop app',
+  updateNoNotes: 'No release notes provided.',
 };
 
 export const getMessages = (locale: Locale): Messages => (locale === 'en' ? en : zhCN);

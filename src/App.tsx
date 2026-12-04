@@ -7,6 +7,7 @@ import { QuickOpenModal } from './components/QuickOpenModal';
 import { Sidebar } from './components/Sidebar';
 import { StatusBar } from './components/StatusBar';
 import { TabBar } from './components/TabBar';
+import { UpdateModal } from './components/UpdateModal';
 import { WebDavModal } from './components/WebDavModal';
 import { SourceEditor } from './editor/SourceEditor';
 import { WysiwygEditor } from './editor/WysiwygEditor';
@@ -42,6 +43,11 @@ export function App() {
   const externalChangePending = useAppStore((state) => state.externalChangePending);
   const reloadCurrentFile = useAppStore((state) => state.reloadCurrentFile);
   const dismissExternalChange = useAppStore((state) => state.dismissExternalChange);
+  const updateInfo = useAppStore((state) => state.updateInfo);
+  const updateBannerDismissed = useAppStore((state) => state.updateBannerDismissed);
+  const dismissUpdateBanner = useAppStore((state) => state.dismissUpdateBanner);
+  const setUpdateModalOpen = useAppStore((state) => state.setUpdateModalOpen);
+  const ignoreUpdateVersion = useAppStore((state) => state.ignoreUpdateVersion);
   const editorRef = useRef<EditorHandle>(null);
   const paneRef = useRef<HTMLDivElement>(null);
   const m = getMessages(locale);
@@ -76,6 +82,15 @@ export function App() {
     if (!fsBridge.isTauri() || getCurrentWindow().label === 'main') {
       void useAppStore.getState().restoreSession();
     }
+  }, []);
+
+  useEffect(() => {
+    if (!fsBridge.isTauri() || getCurrentWindow().label !== 'main') return;
+    if (!useAppStore.getState().preferences.checkUpdatesOnStartup) return;
+    const timer = setTimeout(() => {
+      void useAppStore.getState().checkForUpdates({ silent: true });
+    }, 3000);
+    return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -141,6 +156,43 @@ export function App() {
         <Sidebar onSelectHeading={(heading) => editorRef.current?.scrollToHeading(heading)} />
         <div className="flex flex-col flex-1 min-w-0 min-h-0 print:block print:h-auto print:overflow-visible print:bg-white">
           <TabBar />
+          {updateInfo !== null && updateInfo.hasUpdate && !updateBannerDismissed ? (
+            <div className="flex items-center justify-between gap-2.5 h-7 px-3 text-xs bg-active-bg border-b border-border text-fg shrink-0 print:hidden">
+              <span>
+                {m.updateAvailableBanner(updateInfo.latestVersion, updateInfo.currentVersion)}
+              </span>
+              <span className="flex items-center gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  className="text-accent text-xs hover:underline"
+                  onClick={() => void fsBridge.openExternalUrl(updateInfo.downloadUrl)}
+                >
+                  {m.updateDownload}
+                </button>
+                <button
+                  type="button"
+                  className="text-accent text-xs hover:underline"
+                  onClick={() => setUpdateModalOpen(true)}
+                >
+                  {m.updateDetails}
+                </button>
+                <button
+                  type="button"
+                  className="text-accent text-xs hover:underline"
+                  onClick={() => ignoreUpdateVersion(updateInfo.latestVersion)}
+                >
+                  {m.updateIgnore}
+                </button>
+                <button
+                  type="button"
+                  className="text-accent text-xs hover:underline"
+                  onClick={dismissUpdateBanner}
+                >
+                  {m.dismiss}
+                </button>
+              </span>
+            </div>
+          ) : null}
           {externalChangePending ? (
             <div className="flex items-center gap-2.5 h-7 px-3 text-xs bg-highlight text-fg shrink-0 print:hidden">
               <span>{m.externalChangeNotice}</span>
@@ -179,6 +231,7 @@ export function App() {
       <QuickOpenModal />
       <PreferencesModal />
       <WebDavModal />
+      <UpdateModal />
       {toast !== null ? (
         <div className="fixed bottom-11 left-1/2 -translate-x-1/2 z-70 py-[7px] px-4 bg-panel border border-border rounded-full shadow-panel text-xs text-fg pointer-events-none print:hidden">
           {toast}

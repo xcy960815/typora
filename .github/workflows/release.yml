@@ -59,6 +59,8 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - run: pnpm format:check && pnpm typecheck && pnpm lint && pnpm test
+
       - name: Sync version from git tag
         shell: bash
         run: |
@@ -77,8 +79,6 @@ jobs:
               fs.writeFileSync("src-tauri/Cargo.toml", cargo.replace(/^version = ".*"$/m, `version = "${v}"`));
             ' "$TAG_VER"
           fi
-
-      - run: pnpm format:check && pnpm typecheck && pnpm lint && pnpm test
 
       - name: Generate changelog
         id: changelog

@@ -27,6 +27,8 @@ export function PreferencesModal() {
   const toggleFocusMode = useAppStore((state) => state.toggleFocusMode);
   const typewriterMode = useAppStore((state) => state.typewriterMode);
   const toggleTypewriterMode = useAppStore((state) => state.toggleTypewriterMode);
+  const updateChecking = useAppStore((state) => state.updateChecking);
+  const checkForUpdates = useAppStore((state) => state.checkForUpdates);
   const m = getMessages(locale);
   const [section, setSection] = useState<'general' | 'appearance' | 'editor' | 'image'>('general');
   const themeNames: Record<ThemeName, string> = {
@@ -123,6 +125,25 @@ export function PreferencesModal() {
                   onChange={(e) => updatePreferences({ autoReload: e.target.checked })}
                 />
               </label>
+              <label className="flex items-center justify-between gap-4 text-[13px]">
+                <span>{m.checkUpdatesOnStartup}</span>
+                <input
+                  type="checkbox"
+                  checked={preferences.checkUpdatesOnStartup}
+                  onChange={(e) => updatePreferences({ checkUpdatesOnStartup: e.target.checked })}
+                />
+              </label>
+              <div className="flex items-center justify-between gap-4 text-[13px]">
+                <span>{m.checkForUpdates}</span>
+                <button
+                  type="button"
+                  className="py-[5px] px-3 border border-border rounded-md text-xs whitespace-nowrap hover:enabled:bg-hover disabled:opacity-50 disabled:cursor-default"
+                  disabled={updateChecking}
+                  onClick={() => void checkForUpdates({ silent: false })}
+                >
+                  {updateChecking ? m.checkingUpdates : m.checkForUpdates}
+                </button>
+              </div>
             </>
           ) : null}
           {section === 'appearance' ? (
