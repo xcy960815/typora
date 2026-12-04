@@ -1,11 +1,11 @@
 [package]
-name = "typora_clone"
+name = "typora"
 version = "0.1.0"
-description = "Clean-room Typora-inspired Markdown editor"
+description = "Minimalist Markdown editor"
 edition = "2021"
 
 [lib]
-name = "typora_clone_lib"
+name = "typora_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
