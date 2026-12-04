@@ -98,13 +98,13 @@ pub fn get_file_mtime(path: String) -> Result<u64, String> {
 pub fn create_new_window(app: tauri::AppHandle) -> Result<(), String> {
     let id = NEXT_WINDOW_ID.fetch_add(1, Ordering::Relaxed);
     let label = format!("win-{id}");
-    tauri::WebviewWindowBuilder::new(&app, label, tauri::WebviewUrl::App("index.html".into()))
+    let builder = tauri::WebviewWindowBuilder::new(&app, label, tauri::WebviewUrl::App("index.html".into()))
         .title("Typora")
         .inner_size(1180.0, 780.0)
-        .min_inner_size(640.0, 420.0)
-        .build()
-        .map(|_| ())
-        .map_err(|e| e.to_string())
+        .min_inner_size(640.0, 420.0);
+    #[cfg(target_os = "macos")]
+    let builder = builder.title_bar_style(tauri::TitleBarStyle::Transparent);
+    builder.build().map(|_| ()).map_err(|e| e.to_string())
 }
 
 #[tauri::command]

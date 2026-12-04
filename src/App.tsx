@@ -14,7 +14,16 @@ import { useMenuBridge } from './hooks/useMenuBridge';
 import { getMessages } from './i18n';
 import { fsBridge } from './services/fsBridge';
 import { useAppStore } from './store/appStore';
-import type { EditorHandle } from './types';
+import type { EditorHandle, ThemeName } from './types';
+
+const THEME_BG: Record<ThemeName, string> = {
+  github: '#ffffff',
+  night: '#282c34',
+  newsprint: '#f3f2ee',
+  gothic: '#fcfcfc',
+  pixyll: '#ffffff',
+  whitey: '#fafaf8',
+};
 
 export function App() {
   const theme = useAppStore((state) => state.theme);
@@ -37,6 +46,11 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    if (fsBridge.isTauri()) {
+      const win = getCurrentWindow();
+      void win.setTheme(theme === 'night' ? 'dark' : 'light');
+      void win.setBackgroundColor(THEME_BG[theme]);
+    }
   }, [theme]);
 
   useEffect(() => {
