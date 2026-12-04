@@ -94,13 +94,13 @@ export function useMenuBridge(editorRef: RefObject<EditorHandle | null>): void {
       }
       switch (action) {
         case 'file:new':
-          store.newFile();
+          void store.newFile();
           return;
         case 'file:new-tab':
           store.newTab();
           return;
         case 'file:close-tab':
-          store.closeTab(store.activeTabId);
+          void store.closeTab(store.activeTabId);
           return;
         case 'file:new-window':
           void fsBridge.createNewWindow();

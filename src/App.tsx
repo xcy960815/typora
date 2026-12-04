@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
+import { AppDialog } from './components/AppDialog';
 import { FindReplaceBar } from './components/FindReplaceBar';
 import { PreferencesModal } from './components/PreferencesModal';
 import { QuickOpenModal } from './components/QuickOpenModal';
@@ -234,6 +235,7 @@ export function App() {
       <PreferencesModal />
       <WebDavModal />
       <UpdateModal />
+      <AppDialog />
       {toast !== null ? (
         <div className="fixed bottom-11 left-1/2 -translate-x-1/2 z-70 py-[7px] px-4 bg-panel border border-border rounded-full shadow-panel text-xs text-fg pointer-events-none print:hidden">
           {toast}

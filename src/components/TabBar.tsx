@@ -23,7 +23,7 @@ export function TabBar() {
           }}
           onAuxClick={(e) => {
             if (e.button !== 1) return;
-            closeTab(tab.id);
+            void closeTab(tab.id);
           }}
         >
           <span className="truncate">{tab.fileName}</span>
@@ -34,7 +34,7 @@ export function TabBar() {
             title={m.closeTab}
             onClick={(e) => {
               e.stopPropagation();
-              closeTab(tab.id);
+              void closeTab(tab.id);
             }}
           >
             <X size={12} />

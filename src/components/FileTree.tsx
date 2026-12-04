@@ -13,6 +13,7 @@ import {
 import { getMessages } from '../i18n';
 import type { FileEntry, FileSortBy, Locale, SortOrder } from '../types';
 import { useAppStore } from '../store/appStore';
+import { openConfirmDialog, openPromptDialog } from './AppDialog';
 
 function formatArticleDate(ms: number, locale: Locale): string {
   if (ms <= 0) return '';
@@ -221,9 +222,11 @@ export function FileTree() {
             title={m.newFile}
             onClick={(e) => {
               e.stopPropagation();
-              const name = window.prompt(m.promptFileName)?.trim();
-              if (!name) return;
-              void createWorkspaceFile(entry.path, name);
+              void (async () => {
+                const name = (await openPromptDialog(m.promptFileName))?.trim();
+                if (!name) return;
+                void createWorkspaceFile(entry.path, name);
+              })();
             }}
           >
             <FilePlus size={14} />
@@ -234,9 +237,11 @@ export function FileTree() {
             title={m.newFolder}
             onClick={(e) => {
               e.stopPropagation();
-              const name = window.prompt(m.promptFolderName)?.trim();
-              if (!name) return;
-              void createWorkspaceDir(entry.path, name);
+              void (async () => {
+                const name = (await openPromptDialog(m.promptFolderName))?.trim();
+                if (!name) return;
+                void createWorkspaceDir(entry.path, name);
+              })();
             }}
           >
             <FolderPlus size={14} />
@@ -260,8 +265,10 @@ export function FileTree() {
         title={m.delete}
         onClick={(e) => {
           e.stopPropagation();
-          if (!window.confirm(m.confirmDelete(entry.name))) return;
-          void deleteWorkspacePath(entry.path);
+          void (async () => {
+            if (!(await openConfirmDialog(m.confirmDelete(entry.name)))) return;
+            void deleteWorkspacePath(entry.path);
+          })();
         }}
       >
         <Trash2 size={14} />
@@ -421,8 +428,10 @@ export function FileTree() {
                     title={m.delete}
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (!window.confirm(m.confirmDelete(entry.name))) return;
-                      void deleteWorkspacePath(entry.path);
+                      void (async () => {
+                        if (!(await openConfirmDialog(m.confirmDelete(entry.name)))) return;
+                        void deleteWorkspacePath(entry.path);
+                      })();
                     }}
                   >
                     <Trash2 size={13} />

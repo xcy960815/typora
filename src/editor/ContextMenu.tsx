@@ -29,6 +29,7 @@ import {
 type MenuModel = {
   x: number;
   y: number;
+  flipSubmenu: boolean;
   link: { href: string; from: number; to: number } | null;
   image: { pos: number; src: string } | null;
   table: boolean;
@@ -110,6 +111,7 @@ export function ContextMenu({ view }: { view: EditorView | null }) {
       setMenu({
         x: event.clientX,
         y: event.clientY,
+        flipSubmenu: false,
         link: linkContext(view, clickPos),
         image,
         table:
@@ -128,7 +130,9 @@ export function ContextMenu({ view }: { view: EditorView | null }) {
     const rect = el.getBoundingClientRect();
     const x = Math.max(4, Math.min(menu.x, window.innerWidth - rect.width - 4));
     const y = Math.max(4, Math.min(menu.y, window.innerHeight - rect.height - 4));
-    if (x !== menu.x || y !== menu.y) setMenu({ ...menu, x, y });
+    const flipSubmenu = x + rect.width + 176 > window.innerWidth;
+    if (x !== menu.x || y !== menu.y || flipSubmenu !== menu.flipSubmenu)
+      setMenu({ ...menu, x, y, flipSubmenu });
   }, [menu]);
 
   useEffect(() => {
@@ -192,7 +196,9 @@ export function ContextMenu({ view }: { view: EditorView | null }) {
         {label}
         <ChevronRight size={14} />
       </div>
-      <div className="hidden group-hover:block absolute top-0 left-full min-w-[168px] p-1 bg-panel border border-border rounded-lg shadow-panel">
+      <div
+        className={`hidden group-hover:block absolute top-0 ${menu.flipSubmenu ? 'right-full' : 'left-full'} max-h-[70vh] overflow-y-auto min-w-[168px] p-1 bg-panel border border-border rounded-lg shadow-panel`}
+      >
         {entries.map((entry) => (
           <button
             key={entry.action}

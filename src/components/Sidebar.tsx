@@ -1,19 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import {
-  ChevronDown,
-  FilePlus,
-  Files,
-  FolderOpen,
-  List,
-  ListTree,
-  RefreshCw,
-  Search,
-} from 'lucide-react';
+import { FilePlus, Files, FolderOpen, List, ListTree, RefreshCw, Search } from 'lucide-react';
 import { getMessages } from '../i18n';
 import type { OutlineHeading } from '../types';
 import { useAppStore } from '../store/appStore';
+import { openPromptDialog } from './AppDialog';
 import { FileTree } from './FileTree';
 import { OutlinePanel } from './OutlinePanel';
+import { Select } from './ui/Select';
 import { WorkspaceSearch } from './WorkspaceSearch';
 
 export function Sidebar({
@@ -152,9 +145,11 @@ export function Sidebar({
                 title={m.newFile}
                 onClick={() => {
                   if (folderPath === null) return;
-                  const name = window.prompt(m.promptFileName)?.trim();
-                  if (!name) return;
-                  void createWorkspaceFile(folderPath, name);
+                  void (async () => {
+                    const name = (await openPromptDialog(m.promptFileName))?.trim();
+                    if (!name) return;
+                    void createWorkspaceFile(folderPath, name);
+                  })();
                 }}
               >
                 <FilePlus size={14} />
@@ -176,28 +171,22 @@ export function Sidebar({
                 {fileViewMode === 'tree' ? <ListTree size={14} /> : <List size={14} />}
               </button>
             </div>
-            <div className="relative inline-flex items-center min-w-0 rounded-[5px] hover:bg-hover">
-              <select
-                className="appearance-none h-6 max-w-[124px] py-0 pr-[18px] pl-1.5 text-[11.5px] leading-6 text-muted bg-transparent border border-transparent rounded-[5px] cursor-pointer outline-none text-right truncate hover:text-fg hover:border-border focus:text-fg focus:border-border"
-                value={`${fileSortBy}:${fileSortOrder}`}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  if (value === 'name:asc') setFileSort('name', 'asc');
-                  else if (value === 'name:desc') setFileSort('name', 'desc');
-                  else if (value === 'modified:desc') setFileSort('modified', 'desc');
-                  else if (value === 'modified:asc') setFileSort('modified', 'asc');
-                }}
-              >
-                <option value="name:asc">{m.sortNameAsc}</option>
-                <option value="name:desc">{m.sortNameDesc}</option>
-                <option value="modified:desc">{m.sortModDesc}</option>
-                <option value="modified:asc">{m.sortModAsc}</option>
-              </select>
-              <ChevronDown
-                size={12}
-                className="absolute right-[5px] text-muted pointer-events-none"
-              />
-            </div>
+            <Select
+              compact
+              value={`${fileSortBy}:${fileSortOrder}`}
+              onValueChange={(value) => {
+                if (value === 'name:asc') setFileSort('name', 'asc');
+                else if (value === 'name:desc') setFileSort('name', 'desc');
+                else if (value === 'modified:desc') setFileSort('modified', 'desc');
+                else if (value === 'modified:asc') setFileSort('modified', 'asc');
+              }}
+              options={[
+                { value: 'name:asc', label: m.sortNameAsc },
+                { value: 'name:desc', label: m.sortNameDesc },
+                { value: 'modified:desc', label: m.sortModDesc },
+                { value: 'modified:asc', label: m.sortModAsc },
+              ]}
+            />
           </div>
         ) : null}
       </aside>

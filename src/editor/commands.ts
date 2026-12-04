@@ -14,6 +14,7 @@ import {
   findTable,
 } from 'prosemirror-tables';
 import type { EditorView } from 'prosemirror-view';
+import { openPromptDialog } from '../components/AppDialog';
 import { getMessages } from '../i18n';
 import { markdownSchema } from '../markdown/schema';
 import { fsBridge } from '../services/fsBridge';
@@ -255,7 +256,7 @@ export function findLinkMark(
 }
 
 function insertImage(
-  state: EditorState,
+  _state: EditorState,
   dispatch?: (tr: Transaction) => void,
   view?: EditorView,
 ): boolean {
@@ -289,13 +290,15 @@ function insertImage(
     })();
     return true;
   }
-  if (!dispatch) return true;
-  const m = getMessages(useAppStore.getState().locale);
-  const src = window.prompt(m.promptImageUrl);
-  if (!src) return false;
-  const alt = window.prompt(m.promptImageAlt);
-  const image = nodes.image.create({ src, alt: alt ? alt : null });
-  dispatch(state.tr.replaceSelectionWith(image).scrollIntoView());
+  if (!dispatch || !view) return true;
+  void (async () => {
+    const m = getMessages(useAppStore.getState().locale);
+    const src = await openPromptDialog(m.promptImageUrl);
+    if (!src?.trim()) return;
+    const alt = await openPromptDialog(m.promptImageAlt);
+    const image = nodes.image.create({ src: src.trim(), alt: alt ? alt : null });
+    view.dispatch(view.state.tr.replaceSelectionWith(image).scrollIntoView());
+  })();
   return true;
 }
 

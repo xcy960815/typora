@@ -21,6 +21,7 @@ import type {
 import { fsBridge } from '../services/fsBridge';
 import { extractOutlineFromMarkdown } from '../markdown/outline';
 import { computeDocumentStats } from '../markdown/stats';
+import { openConfirmDialog, openPromptDialog } from '../components/AppDialog';
 
 const PREFS_KEY = 'typora_prefs_v2';
 const LEGACY_PREFS_KEY = 'typora_prefs_v1';
@@ -328,10 +329,10 @@ interface AppState {
   openFileDialog: () => Promise<void>;
   openFolder: (path: string) => Promise<void>;
   openFolderDialog: () => Promise<void>;
-  newFile: () => void;
+  newFile: () => Promise<void>;
   newTab: () => void;
   switchTab: (id: string) => void;
-  closeTab: (id: string) => void;
+  closeTab: (id: string) => Promise<void>;
   saveFile: (opts?: { silent?: boolean }) => Promise<void>;
   saveFileAs: (opts?: { silent?: boolean }) => Promise<void>;
   reloadCurrentFile: () => Promise<void>;
@@ -466,7 +467,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (
       opts?.inNewTab !== true &&
       get().isDirty &&
-      !window.confirm(getMessages(get().locale).discardChanges)
+      !(await openConfirmDialog(getMessages(get().locale).discardChanges))
     ) {
       return;
     }
@@ -541,8 +542,9 @@ export const useAppStore = create<AppState>((set, get) => ({
     await get().openFolder(path);
   },
 
-  newFile: () => {
-    if (get().isDirty && !window.confirm(getMessages(get().locale).discardChanges)) return;
+  newFile: async () => {
+    if (get().isDirty && !(await openConfirmDialog(getMessages(get().locale).discardChanges)))
+      return;
     const fileName = getMessages(get().locale).untitled;
     set((state) => ({
       docVersion: state.docVersion + 1,
@@ -608,12 +610,13 @@ export const useAppStore = create<AppState>((set, get) => ({
     persistPrefs(get());
   },
 
-  closeTab: (id) => {
+  closeTab: async (id) => {
     const state = get();
     const index = state.tabs.findIndex((tab) => tab.id === id);
     const target = state.tabs[index];
     if (target === undefined) return;
-    if (target.isDirty && !window.confirm(getMessages(state.locale).discardChanges)) return;
+    if (target.isDirty && !(await openConfirmDialog(getMessages(state.locale).discardChanges)))
+      return;
     if (state.tabs.length === 1) {
       const fileName = getMessages(state.locale).untitled;
       set((current) => ({
@@ -706,7 +709,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     const defaultName = fileName.endsWith('.md') ? fileName : `${fileName}.md`;
     const path = fsBridge.isTauri()
       ? await fsBridge.saveFileDialog(defaultName)
-      : window.prompt(getMessages(get().locale).saveAs, defaultName);
+      : await openPromptDialog(getMessages(get().locale).saveAs, defaultName);
     if (path === null) return;
     await fsBridge.writeTextFile(path, content);
     const lastKnownMtime = await fsBridge.getFileMtime(path);

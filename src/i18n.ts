@@ -230,6 +230,8 @@ const zhCN = {
   updateCheckFailed: (message: string) => `检查更新失败：${message}`,
   updateDesktopOnly: '检查更新仅在桌面端可用',
   updateNoNotes: '此版本未附带更新说明。',
+  confirm: '确定',
+  cancel: '取消',
 };
 
 export type Messages = typeof zhCN;
@@ -427,6 +429,8 @@ const en: Messages = {
   updateCheckFailed: (message: string) => `Update check failed: ${message}`,
   updateDesktopOnly: 'Update checks are only available in the desktop app',
   updateNoNotes: 'No release notes provided.',
+  confirm: 'Confirm',
+  cancel: 'Cancel',
 };
 
 export const getMessages = (locale: Locale): Messages => (locale === 'en' ? en : zhCN);
