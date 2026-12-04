@@ -34,6 +34,9 @@ interface StoredPrefs {
   focusMode: boolean;
   typewriterMode: boolean;
   preferences: AppPreferences;
+  lastFolderPath: string | null;
+  lastFilePath: string | null;
+  lastScrollTop: number;
 }
 
 const DEFAULT_PREFS: StoredPrefs = {
@@ -57,6 +60,9 @@ const DEFAULT_PREFS: StoredPrefs = {
     imageUseRelativePath: true,
     imageAddDotSlash: true,
   },
+  lastFolderPath: null,
+  lastFilePath: null,
+  lastScrollTop: 0,
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -139,6 +145,20 @@ function loadPrefs(): StoredPrefs {
         typeof p.imageUseRelativePath === 'boolean' ? p.imageUseRelativePath : true,
       imageAddDotSlash: typeof p.imageAddDotSlash === 'boolean' ? p.imageAddDotSlash : true,
     },
+    lastFolderPath:
+      typeof parsed.lastFolderPath === 'string' && parsed.lastFolderPath !== ''
+        ? parsed.lastFolderPath
+        : null,
+    lastFilePath:
+      typeof parsed.lastFilePath === 'string' && parsed.lastFilePath !== ''
+        ? parsed.lastFilePath
+        : null,
+    lastScrollTop:
+      typeof parsed.lastScrollTop === 'number' &&
+      Number.isFinite(parsed.lastScrollTop) &&
+      parsed.lastScrollTop > 0
+        ? Math.round(parsed.lastScrollTop)
+        : 0,
   };
 }
 
@@ -157,6 +177,9 @@ function persistPrefs(state: StoredPrefs): void {
       focusMode: state.focusMode,
       typewriterMode: state.typewriterMode,
       preferences: state.preferences,
+      lastFolderPath: state.lastFolderPath,
+      lastFilePath: state.lastFilePath,
+      lastScrollTop: state.lastScrollTop,
     }),
   );
 }
@@ -185,6 +208,7 @@ function syncMenu(locale: Locale, recentFiles: string[], recentFolders: string[]
 }
 
 let tabSeq = 0;
+let sessionRestored = false;
 
 function createTab(fileName: string, content: string): DocumentTab {
   tabSeq += 1;
@@ -245,6 +269,13 @@ interface AppState {
   toast: string | null;
   preferences: AppPreferences;
   preferencesOpen: boolean;
+  lastFolderPath: string | null;
+  lastFilePath: string | null;
+  lastScrollTop: number;
+  pendingScrollTop: number | null;
+  setLastScrollTop: (scrollTop: number) => void;
+  clearPendingScrollTop: () => void;
+  restoreSession: () => Promise<void>;
   updateDocumentContent: (content: string, outline: OutlineHeading[], stats: DocumentStats) => void;
   updateSelectionStats: (selectionText: string) => void;
   setActiveHeadingId: (id: string | null) => void;
@@ -322,6 +353,10 @@ export const useAppStore = create<AppState>((set, get) => ({
   toast: null,
   preferences: prefs.preferences,
   preferencesOpen: false,
+  lastFolderPath: prefs.lastFolderPath,
+  lastFilePath: prefs.lastFilePath,
+  lastScrollTop: prefs.lastScrollTop,
+  pendingScrollTop: null,
 
   updateDocumentContent: (content, outline, stats) =>
     set((state) =>
@@ -385,6 +420,8 @@ export const useAppStore = create<AppState>((set, get) => ({
         recentFiles,
         docVersion: state.docVersion + 1,
         activeHeadingId: null,
+        lastFilePath: path,
+        lastScrollTop: 0,
       }));
     } else {
       set((state) => ({
@@ -392,6 +429,8 @@ export const useAppStore = create<AppState>((set, get) => ({
         recentFiles,
         docVersion: state.docVersion + 1,
         activeHeadingId: null,
+        lastFilePath: path,
+        lastScrollTop: 0,
       }));
     }
     persistPrefs(get());
@@ -410,7 +449,14 @@ export const useAppStore = create<AppState>((set, get) => ({
       0,
       6,
     );
-    set({ folderPath: path, fileTree, sidebarOpen: true, sidebarTab: 'files', recentFolders });
+    set({
+      folderPath: path,
+      fileTree,
+      sidebarOpen: true,
+      sidebarTab: 'files',
+      recentFolders,
+      lastFolderPath: path,
+    });
     persistPrefs(get());
     syncMenu(get().locale, get().recentFiles, recentFolders);
   },
@@ -427,6 +473,8 @@ export const useAppStore = create<AppState>((set, get) => ({
     set((state) => ({
       docVersion: state.docVersion + 1,
       activeHeadingId: null,
+      lastFilePath: null,
+      lastScrollTop: 0,
       ...syncActiveTab(state, {
         filePath: null,
         fileName,
@@ -439,6 +487,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         externalChangePending: false,
       }),
     }));
+    persistPrefs(get());
   },
 
   newTab: () => {
@@ -457,7 +506,10 @@ export const useAppStore = create<AppState>((set, get) => ({
       externalChangePending: tab.externalChangePending,
       docVersion: state.docVersion + 1,
       activeHeadingId: null,
+      lastFilePath: tab.filePath,
+      lastScrollTop: 0,
     }));
+    persistPrefs(get());
   },
 
   switchTab: (id) => {
@@ -476,7 +528,10 @@ export const useAppStore = create<AppState>((set, get) => ({
       externalChangePending: tab.externalChangePending,
       docVersion: state.docVersion + 1,
       activeHeadingId: null,
+      lastFilePath: tab.filePath,
+      lastScrollTop: 0,
     }));
+    persistPrefs(get());
   },
 
   closeTab: (id) => {
@@ -490,6 +545,8 @@ export const useAppStore = create<AppState>((set, get) => ({
       set((current) => ({
         docVersion: current.docVersion + 1,
         activeHeadingId: null,
+        lastFilePath: null,
+        lastScrollTop: 0,
         ...syncActiveTab(current, {
           filePath: null,
           fileName,
@@ -502,6 +559,7 @@ export const useAppStore = create<AppState>((set, get) => ({
           externalChangePending: false,
         }),
       }));
+      persistPrefs(get());
       return;
     }
     const tabs = state.tabs.filter((tab) => tab.id !== id);
@@ -510,6 +568,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         ? tabs[Math.min(index, tabs.length - 1)]
         : tabs.find((tab) => tab.id === state.activeTabId);
     if (next === undefined) return;
+    const activeChanged = id === state.activeTabId;
     set((current) => ({
       tabs,
       activeTabId: next.id,
@@ -524,7 +583,9 @@ export const useAppStore = create<AppState>((set, get) => ({
       externalChangePending: next.externalChangePending,
       docVersion: current.docVersion + 1,
       activeHeadingId: null,
+      ...(activeChanged ? { lastFilePath: next.filePath, lastScrollTop: 0 } : {}),
     }));
+    if (activeChanged) persistPrefs(get());
   },
 
   saveFile: async (opts) => {
@@ -532,8 +593,9 @@ export const useAppStore = create<AppState>((set, get) => ({
     const silent = opts?.silent === true;
     const commit = async (path: string, name: string) => {
       const lastKnownMtime = await fsBridge.getFileMtime(path);
-      set((state) =>
-        syncActiveTab(state, {
+      const pathChanged = get().filePath !== path;
+      set((state) => ({
+        ...syncActiveTab(state, {
           filePath: path,
           fileName: name,
           savedContent: content,
@@ -541,7 +603,9 @@ export const useAppStore = create<AppState>((set, get) => ({
           lastKnownMtime,
           externalChangePending: false,
         }),
-      );
+        ...(pathChanged ? { lastFilePath: path, lastScrollTop: 0 } : {}),
+      }));
+      if (pathChanged) persistPrefs(get());
       if (!silent) get().showToast(getMessages(get().locale).saved);
     };
     if (filePath !== null) {
@@ -570,8 +634,8 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (path === null) return;
     await fsBridge.writeTextFile(path, content);
     const lastKnownMtime = await fsBridge.getFileMtime(path);
-    set((state) =>
-      syncActiveTab(state, {
+    set((state) => ({
+      ...syncActiveTab(state, {
         filePath: path,
         fileName: fileNameOf(path),
         savedContent: content,
@@ -579,7 +643,10 @@ export const useAppStore = create<AppState>((set, get) => ({
         lastKnownMtime,
         externalChangePending: false,
       }),
-    );
+      lastFilePath: path,
+      lastScrollTop: 0,
+    }));
+    persistPrefs(get());
     if (!silent) get().showToast(getMessages(get().locale).saved);
     await get().refreshFolder();
   },
@@ -641,6 +708,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     const slash = oldPath.lastIndexOf('/');
     const newPath = joinUnder(slash <= 0 ? '/' : oldPath.slice(0, slash), newName);
     await fsBridge.renamePath(oldPath, newPath);
+    const prevPath = get().filePath;
     set((state) => {
       const tabs = state.tabs.map((tab) => {
         if (tab.filePath === oldPath) return { ...tab, filePath: newPath, fileName: newName };
@@ -651,14 +719,22 @@ export const useAppStore = create<AppState>((set, get) => ({
       });
       const active = tabs.find((tab) => tab.id === state.activeTabId);
       if (active === undefined) return { tabs };
-      return { tabs, filePath: active.filePath, fileName: active.fileName };
+      const pathChanged = active.filePath !== state.filePath;
+      return {
+        tabs,
+        filePath: active.filePath,
+        fileName: active.fileName,
+        ...(pathChanged ? { lastFilePath: active.filePath, lastScrollTop: 0 } : {}),
+      };
     });
+    if (get().filePath !== prevPath) persistPrefs(get());
     await get().refreshFolder();
   },
 
   deleteWorkspacePath: async (path) => {
     await fsBridge.deletePath(path);
     const untitled = getMessages(get().locale).untitled;
+    const prevPath = get().filePath;
     set((state) => {
       const tabs = state.tabs.map((tab) => {
         if (
@@ -671,8 +747,15 @@ export const useAppStore = create<AppState>((set, get) => ({
       });
       const active = tabs.find((tab) => tab.id === state.activeTabId);
       if (active === undefined) return { tabs };
-      return { tabs, filePath: active.filePath, fileName: active.fileName };
+      const pathChanged = active.filePath !== state.filePath;
+      return {
+        tabs,
+        filePath: active.filePath,
+        fileName: active.fileName,
+        ...(pathChanged ? { lastFilePath: active.filePath, lastScrollTop: 0 } : {}),
+      };
     });
+    if (get().filePath !== prevPath) persistPrefs(get());
     await get().refreshFolder();
   },
 
@@ -752,5 +835,62 @@ export const useAppStore = create<AppState>((set, get) => ({
       set({ toast: null });
       toastTimer = undefined;
     }, 2500);
+  },
+
+  setLastScrollTop: (scrollTop) => {
+    if (get().filePath === null || get().pendingScrollTop !== null) return;
+    set({ lastScrollTop: Math.max(0, Math.round(scrollTop)) });
+    persistPrefs(get());
+  },
+
+  clearPendingScrollTop: () => set({ pendingScrollTop: null }),
+
+  restoreSession: async () => {
+    if (sessionRestored) return;
+    sessionRestored = true;
+    const { lastFolderPath, lastFilePath, lastScrollTop } = get();
+    if (lastFolderPath !== null) {
+      try {
+        await get().openFolder(lastFolderPath);
+      } catch {
+        set({ lastFolderPath: null });
+        persistPrefs(get());
+      }
+    }
+    if (lastFilePath !== null) {
+      try {
+        const content = await fsBridge.readTextFile(lastFilePath);
+        const lastKnownMtime = await fsBridge.getFileMtime(lastFilePath);
+        const recentFiles = [
+          lastFilePath,
+          ...get().recentFiles.filter((item) => item !== lastFilePath),
+        ].slice(0, 15);
+        const loaded = {
+          filePath: lastFilePath,
+          fileName: fileNameOf(lastFilePath),
+          content,
+          savedContent: content,
+          isDirty: false,
+          outline: extractOutlineFromMarkdown(content),
+          stats: computeDocumentStats(content),
+          lastKnownMtime,
+          externalChangePending: false,
+        };
+        set((state) => ({
+          ...syncActiveTab(state, loaded),
+          recentFiles,
+          docVersion: state.docVersion + 1,
+          activeHeadingId: null,
+          lastFilePath,
+          lastScrollTop,
+          pendingScrollTop: lastScrollTop > 0 ? lastScrollTop : null,
+        }));
+        persistPrefs(get());
+        syncMenu(get().locale, get().recentFiles, get().recentFolders);
+      } catch {
+        set({ lastFilePath: null, lastScrollTop: 0 });
+        persistPrefs(get());
+      }
+    }
   },
 }));

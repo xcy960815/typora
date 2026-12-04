@@ -8,33 +8,33 @@
   padding-left: 1.35em;
 }
 
-li.task-item {
+#write li.task-item {
   display: flex;
   align-items: flex-start;
   gap: 0.5em;
 }
 
-li.task-item > input[type='checkbox'] {
-  margin-top: 0.34em;
+#write li.task-item > input[type='checkbox'] {
+  margin: 0.36em 0 0;
   cursor: pointer;
   flex-shrink: 0;
   accent-color: var(--accent-color);
 }
 
-li.task-item > .task-item-content {
+#write li.task-item > .task-item-content {
   flex: 1;
   min-width: 0;
 }
 
-li.task-item > .task-item-content > p {
+#write li.task-item > .task-item-content > p {
   margin: 0;
 }
 
-li.task-item > .task-item-content > p + p {
+#write li.task-item > .task-item-content > p + p {
   margin-top: 0.45em;
 }
 
-li.task-item[data-checked='true'] > .task-item-content {
+#write li.task-item[data-checked='true'] > .task-item-content {
   color: var(--muted-text-color);
   text-decoration: line-through;
 }

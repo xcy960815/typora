@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ChevronDown,
   ChevronRight,
@@ -70,6 +70,21 @@ function flattenFiles(entries: FileEntry[]): FileEntry[] {
   return files;
 }
 
+function ancestorDirs(filePath: string | null, folderPath: string | null): string[] {
+  if (filePath === null || folderPath === null) return [];
+  const prefix = folderPath + '/';
+  if (!filePath.startsWith(prefix)) return [];
+  const dirs: string[] = [];
+  let cursor = folderPath.length;
+  while (true) {
+    const slash = filePath.indexOf('/', cursor + 1);
+    if (slash < 0) break;
+    dirs.push(filePath.slice(0, slash));
+    cursor = slash;
+  }
+  return dirs;
+}
+
 export function FileTree() {
   const {
     folderPath,
@@ -91,16 +106,37 @@ export function FileTree() {
   } = useAppStore();
   const m = getMessages(locale);
   const [expanded, setExpanded] = useState(
-    () => new Set(fileTree.filter((entry) => entry.isDir).map((entry) => entry.path)),
+    () =>
+      new Set([
+        ...fileTree.filter((entry) => entry.isDir).map((entry) => entry.path),
+        ...ancestorDirs(filePath, folderPath),
+      ]),
   );
   const [seededPath, setSeededPath] = useState(folderPath);
+  const [seededFile, setSeededFile] = useState(filePath);
   const [renamingPath, setRenamingPath] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
 
-  if (folderPath !== seededPath) {
+  if (folderPath !== seededPath || filePath !== seededFile) {
+    const folderChanged = folderPath !== seededPath;
     setSeededPath(folderPath);
-    setExpanded(new Set(fileTree.filter((entry) => entry.isDir).map((entry) => entry.path)));
+    setSeededFile(filePath);
+    setExpanded((prev) => {
+      const next = folderChanged
+        ? new Set(fileTree.filter((entry) => entry.isDir).map((entry) => entry.path))
+        : new Set(prev);
+      for (const dir of ancestorDirs(filePath, folderPath)) next.add(dir);
+      return next;
+    });
   }
+
+  useEffect(() => {
+    if (filePath === null) return;
+    const el = document.querySelector(
+      '#typora-sidebar .article-card.active, #typora-sidebar .file-tree-row.active',
+    );
+    if (el instanceof HTMLElement) el.scrollIntoView({ block: 'nearest' });
+  }, [filePath, fileTree, fileViewMode]);
 
   if (folderPath === null && fileTree.length === 0) {
     return (

@@ -31,6 +31,9 @@ export function App() {
   const fileName = useAppStore((state) => state.fileName);
   const isDirty = useAppStore((state) => state.isDirty);
   const editorMode = useAppStore((state) => state.editorMode);
+  const docVersion = useAppStore((state) => state.docVersion);
+  const pendingScrollTop = useAppStore((state) => state.pendingScrollTop);
+  const clearPendingScrollTop = useAppStore((state) => state.clearPendingScrollTop);
   const zoom = useAppStore((state) => state.zoom);
   const toast = useAppStore((state) => state.toast);
   const preferences = useAppStore((state) => state.preferences);
@@ -63,9 +66,13 @@ export function App() {
   }, [fileName, isDirty]);
 
   useEffect(() => {
-    if (!fsBridge.isTauri()) return;
-    const { locale: initialLocale, recentFiles, recentFolders } = useAppStore.getState();
-    void invoke('sync_menu', { locale: initialLocale, recentFiles, recentFolders });
+    if (fsBridge.isTauri()) {
+      const { locale: initialLocale, recentFiles, recentFolders } = useAppStore.getState();
+      void invoke('sync_menu', { locale: initialLocale, recentFiles, recentFolders });
+    }
+    if (!fsBridge.isTauri() || getCurrentWindow().label === 'main') {
+      void useAppStore.getState().restoreSession();
+    }
   }, []);
 
   useEffect(() => {
@@ -75,6 +82,55 @@ export function App() {
     if (preferences.fontSize === 0) pane.style.removeProperty('--editor-font-size');
     else pane.style.setProperty('--editor-font-size', `${preferences.fontSize}px`);
   }, [preferences.editorMaxWidth, preferences.fontSize]);
+
+  useEffect(() => {
+    const pane = paneRef.current;
+    if (pane === null) return;
+    const scroller = () =>
+      editorMode === 'source' ? (pane.querySelector('.cm-scroller') ?? pane) : pane;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onScroll = () => {
+      if (timer !== undefined) clearTimeout(timer);
+      timer = setTimeout(() => {
+        useAppStore.getState().setLastScrollTop(scroller().scrollTop);
+      }, 250);
+    };
+    const flush = () => {
+      if (timer !== undefined) {
+        clearTimeout(timer);
+        timer = undefined;
+      }
+      useAppStore.getState().setLastScrollTop(scroller().scrollTop);
+    };
+    pane.addEventListener('scroll', onScroll, true);
+    window.addEventListener('pagehide', flush);
+    window.addEventListener('beforeunload', flush);
+    return () => {
+      pane.removeEventListener('scroll', onScroll, true);
+      window.removeEventListener('pagehide', flush);
+      window.removeEventListener('beforeunload', flush);
+      if (timer !== undefined) clearTimeout(timer);
+    };
+  }, [editorMode, docVersion]);
+
+  useEffect(() => {
+    if (pendingScrollTop === null) return;
+    const pane = paneRef.current;
+    if (pane === null) return;
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => {
+        const scroller =
+          editorMode === 'source' ? (pane.querySelector('.cm-scroller') ?? pane) : pane;
+        scroller.scrollTop = pendingScrollTop;
+        clearPendingScrollTop();
+      });
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      cancelAnimationFrame(inner);
+    };
+  }, [docVersion, pendingScrollTop, editorMode, clearPendingScrollTop]);
 
   return (
     <div className="app-shell">
