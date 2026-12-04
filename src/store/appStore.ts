@@ -2,6 +2,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { create } from 'zustand';
 import { getMessages, WELCOME_MARKDOWN } from '../i18n';
 import type {
+  AppPreferences,
   DocumentStats,
   EditorMode,
   FileEntry,
@@ -28,6 +29,9 @@ interface StoredPrefs {
   fileSortOrder: SortOrder;
   recentFiles: string[];
   locale: Locale;
+  focusMode: boolean;
+  typewriterMode: boolean;
+  preferences: AppPreferences;
 }
 
 const DEFAULT_PREFS: StoredPrefs = {
@@ -38,6 +42,18 @@ const DEFAULT_PREFS: StoredPrefs = {
   fileSortOrder: 'desc',
   recentFiles: [],
   locale: 'zh-CN',
+  focusMode: false,
+  typewriterMode: false,
+  preferences: {
+    fontSize: 0,
+    editorMaxWidth: 860,
+    autoSave: false,
+    autoReload: true,
+    imageInsertAction: 'copy-assets',
+    imageCustomFolder: './${filename}.assets',
+    imageUseRelativePath: true,
+    imageAddDotSlash: true,
+  },
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -59,8 +75,21 @@ function loadPrefs(): StoredPrefs {
   const width = parsed.sidebarWidth;
   const recent = parsed.recentFiles;
   const fromV2 = raw !== null;
+  const nested = parsed.preferences;
+  const p = isRecord(nested) ? nested : {};
+  const fontSize = p.fontSize;
+  const editorMaxWidth = p.editorMaxWidth;
+  const imageCustomFolder = p.imageCustomFolder;
   return {
-    theme: parsed.theme === 'night' ? 'night' : 'github',
+    theme:
+      parsed.theme === 'github' ||
+      parsed.theme === 'night' ||
+      parsed.theme === 'newsprint' ||
+      parsed.theme === 'gothic' ||
+      parsed.theme === 'pixyll' ||
+      parsed.theme === 'whitey'
+        ? parsed.theme
+        : 'github',
     sidebarWidth:
       typeof width === 'number' && Number.isFinite(width)
         ? Math.min(480, Math.max(180, width))
@@ -72,6 +101,37 @@ function loadPrefs(): StoredPrefs {
       ? recent.filter((path): path is string => typeof path === 'string').slice(0, 15)
       : [],
     locale: parsed.locale === 'en' ? 'en' : 'zh-CN',
+    focusMode: typeof parsed.focusMode === 'boolean' ? parsed.focusMode : false,
+    typewriterMode: typeof parsed.typewriterMode === 'boolean' ? parsed.typewriterMode : false,
+    preferences: {
+      fontSize:
+        typeof fontSize === 'number' && Number.isFinite(fontSize)
+          ? fontSize === 0
+            ? 0
+            : Math.min(24, Math.max(12, Math.round(fontSize)))
+          : 0,
+      editorMaxWidth:
+        typeof editorMaxWidth === 'number' && Number.isFinite(editorMaxWidth)
+          ? Math.min(1200, Math.max(680, editorMaxWidth))
+          : 860,
+      autoSave: typeof p.autoSave === 'boolean' ? p.autoSave : false,
+      autoReload: typeof p.autoReload === 'boolean' ? p.autoReload : true,
+      imageInsertAction:
+        p.imageInsertAction === 'none' ||
+        p.imageInsertAction === 'copy-current' ||
+        p.imageInsertAction === 'copy-assets' ||
+        p.imageInsertAction === 'copy-filename-assets' ||
+        p.imageInsertAction === 'copy-custom'
+          ? p.imageInsertAction
+          : 'copy-assets',
+      imageCustomFolder:
+        typeof imageCustomFolder === 'string' && imageCustomFolder !== ''
+          ? imageCustomFolder
+          : './${filename}.assets',
+      imageUseRelativePath:
+        typeof p.imageUseRelativePath === 'boolean' ? p.imageUseRelativePath : true,
+      imageAddDotSlash: typeof p.imageAddDotSlash === 'boolean' ? p.imageAddDotSlash : true,
+    },
   };
 }
 
@@ -86,6 +146,9 @@ function persistPrefs(state: StoredPrefs): void {
       fileSortOrder: state.fileSortOrder,
       recentFiles: state.recentFiles,
       locale: state.locale,
+      focusMode: state.focusMode,
+      typewriterMode: state.typewriterMode,
+      preferences: state.preferences,
     }),
   );
 }
@@ -132,6 +195,8 @@ interface AppState {
   outline: OutlineHeading[];
   stats: DocumentStats;
   toast: string | null;
+  preferences: AppPreferences;
+  preferencesOpen: boolean;
   updateDocumentContent: (content: string, outline: OutlineHeading[], stats: DocumentStats) => void;
   updateSelectionStats: (selectionText: string) => void;
   openFile: (path: string) => Promise<void>;
@@ -160,6 +225,8 @@ interface AppState {
   openFind: (replaceMode: boolean, initialQuery?: string) => void;
   closeFind: () => void;
   setQuickOpenVisible: (visible: boolean) => void;
+  setPreferencesOpen: (open: boolean) => void;
+  updatePreferences: (patch: Partial<AppPreferences>) => void;
   showToast: (message: string) => void;
 }
 
@@ -180,8 +247,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   fileViewMode: prefs.fileViewMode,
   fileSortBy: prefs.fileSortBy,
   fileSortOrder: prefs.fileSortOrder,
-  focusMode: false,
-  typewriterMode: false,
+  focusMode: prefs.focusMode,
+  typewriterMode: prefs.typewriterMode,
   theme: prefs.theme,
   locale: prefs.locale,
   zoom: 100,
@@ -192,6 +259,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   outline: extractOutlineFromMarkdown(welcome),
   stats: computeDocumentStats(welcome),
   toast: null,
+  preferences: prefs.preferences,
+  preferencesOpen: false,
 
   updateDocumentContent: (content, outline, stats) =>
     set((state) => ({
@@ -357,8 +426,14 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ fileSortBy: by, fileSortOrder: order });
     persistPrefs(get());
   },
-  toggleFocusMode: () => set((state) => ({ focusMode: !state.focusMode })),
-  toggleTypewriterMode: () => set((state) => ({ typewriterMode: !state.typewriterMode })),
+  toggleFocusMode: () => {
+    set((state) => ({ focusMode: !state.focusMode }));
+    persistPrefs(get());
+  },
+  toggleTypewriterMode: () => {
+    set((state) => ({ typewriterMode: !state.typewriterMode }));
+    persistPrefs(get());
+  },
   setTheme: (theme) => {
     set({ theme });
     persistPrefs(get());
@@ -387,6 +462,11 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ findOpen: true, findReplaceMode: replaceMode, findInitialQuery: initialQuery }),
   closeFind: () => set({ findOpen: false, findReplaceMode: false, findInitialQuery: '' }),
   setQuickOpenVisible: (visible) => set({ quickOpenVisible: visible }),
+  setPreferencesOpen: (open) => set({ preferencesOpen: open }),
+  updatePreferences: (patch) => {
+    set((state) => ({ preferences: { ...state.preferences, ...patch } }));
+    persistPrefs(get());
+  },
   showToast: (message) => {
     if (toastTimer !== undefined) clearTimeout(toastTimer);
     set({ toast: message });

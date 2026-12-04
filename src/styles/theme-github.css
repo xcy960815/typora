@@ -25,11 +25,11 @@
 }
 
 #write {
-  max-width: 860px;
+  max-width: var(--editor-max-width, 860px);
   margin: 0 auto;
   padding: 36px 52px 120px;
   line-height: 1.68;
-  font-size: 15.5px;
+  font-size: var(--editor-font-size, 15.5px);
   color: var(--text-color);
 }
 

@@ -1,0 +1,48 @@
+[data-theme='newsprint'] {
+  --bg-color: #f3f2ee;
+  --text-color: #1f1d1a;
+  --muted-text-color: #6e675f;
+  --side-bar-bg-color: #ebe9e2;
+  --border-color: #d8d4ca;
+  --accent-color: #9a3412;
+  --active-file-bg-color: #e2ddd4;
+  --hover-bg-color: rgba(154, 52, 18, 0.08);
+  --code-bg-color: #eae6dc;
+  --blockquote-color: #6e675f;
+  --blockquote-border: #9a3412;
+  --table-border-color: #d8d4ca;
+  --table-stripe-bg: #ebe9e2;
+  --highlight-bg: #f3e3c3;
+  --find-match-bg: rgba(154, 52, 18, 0.18);
+  --find-active-bg: rgba(154, 52, 18, 0.35);
+  --panel-bg-color: #f7f6f2;
+  --panel-shadow: 0 8px 28px rgba(31, 29, 26, 0.14);
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', sans-serif;
+  --font-mono: 'SFMono-Regular', Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+}
+
+[data-theme='newsprint'] #write {
+  font-family: Georgia, 'Songti SC', 'Noto Serif SC', serif;
+  font-size: var(--editor-font-size, 16px);
+}
+
+[data-theme='newsprint'] #write a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(154, 52, 18, 0.45);
+}
+
+[data-theme='newsprint'] #write a:hover {
+  text-decoration-color: var(--accent-color);
+}
+
+[data-theme='newsprint'] #write blockquote {
+  border-left-width: 3px;
+}
+
+[data-theme='newsprint'] #write hr {
+  height: 1px;
+  background: var(--border-color);
+}

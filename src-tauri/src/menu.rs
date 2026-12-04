@@ -25,6 +25,16 @@ pub fn build_menu<R: tauri::Runtime>(
         let app_submenu = Submenu::new(app, "App", true)?;
         app_submenu.append(&PredefinedMenuItem::about(app, None, None)?)?;
         app_submenu.append(&PredefinedMenuItem::separator(app)?)?;
+        add_items(
+            &app_submenu,
+            app,
+            &[(
+                "app:preferences",
+                if zh { "偏好设置…" } else { "Preferences..." },
+                Some("CmdOrCtrl+,"),
+            )],
+        )?;
+        app_submenu.append(&PredefinedMenuItem::separator(app)?)?;
         app_submenu.append(&PredefinedMenuItem::quit(app, None)?)?;
         menu.append(&app_submenu)?;
     }
@@ -65,6 +75,19 @@ pub fn build_menu<R: tauri::Runtime>(
             ),
         ],
     )?;
+    #[cfg(not(target_os = "macos"))]
+    {
+        file.append(&PredefinedMenuItem::separator(app)?)?;
+        add_items(
+            &file,
+            app,
+            &[(
+                "app:preferences",
+                if zh { "偏好设置…" } else { "Preferences..." },
+                Some("CmdOrCtrl+,"),
+            )],
+        )?;
+    }
     menu.append(&file)?;
 
     let edit = Submenu::new(app, if zh { "编辑" } else { "Edit" }, true)?;
@@ -366,6 +389,18 @@ pub fn build_menu<R: tauri::Runtime>(
                 if zh { "夜间" } else { "Night" },
                 None,
             ),
+            (
+                "theme:newsprint",
+                if zh { "新闻纸" } else { "Newsprint" },
+                None,
+            ),
+            (
+                "theme:gothic",
+                if zh { "哥特" } else { "Gothic" },
+                None,
+            ),
+            ("theme:pixyll", "Pixyll", None),
+            ("theme:whitey", "Whitey", None),
         ],
     )?;
     menu.append(&themes)?;

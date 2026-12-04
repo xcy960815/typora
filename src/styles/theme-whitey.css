@@ -1,0 +1,39 @@
+[data-theme='whitey'] {
+  --bg-color: #fafaf8;
+  --text-color: #2e2e2e;
+  --muted-text-color: #73736e;
+  --side-bar-bg-color: #f2f2ef;
+  --border-color: #e2e2dc;
+  --accent-color: #4a6fa5;
+  --active-file-bg-color: #e8e8e2;
+  --hover-bg-color: rgba(74, 111, 165, 0.08);
+  --code-bg-color: #f2f2ef;
+  --blockquote-color: #6a6a64;
+  --blockquote-border: #cfcfc8;
+  --table-border-color: #e2e2dc;
+  --table-stripe-bg: #f2f2ef;
+  --highlight-bg: #eceae3;
+  --find-match-bg: rgba(74, 111, 165, 0.16);
+  --find-active-bg: rgba(74, 111, 165, 0.34);
+  --panel-bg-color: #fffcf8;
+  --panel-shadow: 0 8px 28px rgba(46, 46, 46, 0.1);
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', sans-serif;
+  --font-mono: 'SFMono-Regular', Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+}
+
+[data-theme='whitey'] #write {
+  font-size: var(--editor-font-size, 15.5px);
+  line-height: 1.8;
+}
+
+[data-theme='whitey'] #write h1,
+[data-theme='whitey'] #write h2 {
+  font-weight: 500;
+}
+
+[data-theme='whitey'] #write hr {
+  height: 1px;
+  opacity: 0.7;
+}

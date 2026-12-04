@@ -43,8 +43,21 @@ export type SidebarTab = 'files' | 'outline' | 'search';
 export type FileViewMode = 'tree' | 'list';
 export type FileSortBy = 'name' | 'modified';
 export type SortOrder = 'asc' | 'desc';
-export type ThemeName = 'github' | 'night';
+export type ThemeName = 'github' | 'night' | 'newsprint' | 'gothic' | 'pixyll' | 'whitey';
 export type Locale = 'zh-CN' | 'en';
+export type ImageInsertAction =
+  'none' | 'copy-current' | 'copy-assets' | 'copy-filename-assets' | 'copy-custom';
+
+export interface AppPreferences {
+  fontSize: number; // 0 = theme default, otherwise 12..24
+  editorMaxWidth: number; // 680..1200, default 860
+  autoSave: boolean;
+  autoReload: boolean;
+  imageInsertAction: ImageInsertAction;
+  imageCustomFolder: string;
+  imageUseRelativePath: boolean;
+  imageAddDotSlash: boolean;
+}
 
 export interface FindOptions {
   query: string;
@@ -107,6 +120,11 @@ export type MenuAction =
   | 'view:zoom-reset'
   | 'theme:github'
   | 'theme:night'
+  | 'theme:newsprint'
+  | 'theme:gothic'
+  | 'theme:pixyll'
+  | 'theme:whitey'
+  | 'app:preferences'
   | 'lang:zh-CN'
   | 'lang:en';
 

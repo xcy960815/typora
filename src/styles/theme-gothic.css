@@ -1,0 +1,48 @@
+[data-theme='gothic'] {
+  --bg-color: #fcfcfc;
+  --text-color: #2c3338;
+  --muted-text-color: #6d767e;
+  --side-bar-bg-color: #f3f5f7;
+  --border-color: #dde2e7;
+  --accent-color: #2f6f8f;
+  --active-file-bg-color: #e8eef2;
+  --hover-bg-color: rgba(47, 111, 143, 0.08);
+  --code-bg-color: #f3f5f7;
+  --blockquote-color: #5c656c;
+  --blockquote-border: #c5ced6;
+  --table-border-color: #dde2e7;
+  --table-stripe-bg: #f3f5f7;
+  --highlight-bg: #e8f0f4;
+  --find-match-bg: rgba(47, 111, 143, 0.18);
+  --find-active-bg: rgba(47, 111, 143, 0.38);
+  --panel-bg-color: #ffffff;
+  --panel-shadow: 0 8px 28px rgba(44, 51, 56, 0.12);
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', sans-serif;
+  --font-mono: 'SFMono-Regular', Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+}
+
+[data-theme='gothic'] #write {
+  font-size: var(--editor-font-size, 15.5px);
+}
+
+[data-theme='gothic'] #write h1,
+[data-theme='gothic'] #write h2,
+[data-theme='gothic'] #write h3,
+[data-theme='gothic'] #write h4,
+[data-theme='gothic'] #write h5,
+[data-theme='gothic'] #write h6 {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+[data-theme='gothic'] #write h1,
+[data-theme='gothic'] #write h2 {
+  border-bottom-width: 1px;
+}
+
+[data-theme='gothic'] #write hr {
+  height: 1px;
+  background: var(--border-color);
+}

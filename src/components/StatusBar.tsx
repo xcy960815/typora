@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { PanelLeft } from 'lucide-react';
+import { PanelLeft, Settings } from 'lucide-react';
 import { getMessages } from '../i18n';
 import { useAppStore } from '../store/appStore';
+import type { ThemeName } from '../types';
 
 export function StatusBar() {
   const sidebarOpen = useAppStore((state) => state.sidebarOpen);
@@ -17,8 +18,17 @@ export function StatusBar() {
   const setTheme = useAppStore((state) => state.setTheme);
   const setLocale = useAppStore((state) => state.setLocale);
   const setZoom = useAppStore((state) => state.setZoom);
+  const setPreferencesOpen = useAppStore((state) => state.setPreferencesOpen);
   const m = getMessages(locale);
   const [statsOpen, setStatsOpen] = useState(false);
+  const themeNames: Record<ThemeName, string> = {
+    github: m.themeGithub,
+    night: m.themeNight,
+    newsprint: m.themeNewsprint,
+    gothic: m.themeGothic,
+    pixyll: m.themePixyll,
+    whitey: m.themeWhitey,
+  };
 
   return (
     <footer id="ty-status-bar" style={{ position: 'relative' }}>
@@ -42,14 +52,36 @@ export function StatusBar() {
         </button>
         {focusMode ? <span className="mode-pill">{m.focusMode}</span> : null}
         {typewriterMode ? <span className="mode-pill">{m.typewriterMode}</span> : null}
+        <button
+          type="button"
+          className="status-btn"
+          title={m.preferences}
+          onClick={() => setPreferencesOpen(true)}
+        >
+          <Settings size={14} />
+        </button>
       </div>
       <div className="status-group">
         <button
           type="button"
           className="status-btn"
-          onClick={() => setTheme(theme === 'github' ? 'night' : 'github')}
+          onClick={() =>
+            setTheme(
+              theme === 'github'
+                ? 'night'
+                : theme === 'night'
+                  ? 'newsprint'
+                  : theme === 'newsprint'
+                    ? 'gothic'
+                    : theme === 'gothic'
+                      ? 'pixyll'
+                      : theme === 'pixyll'
+                        ? 'whitey'
+                        : 'github',
+            )
+          }
         >
-          {theme === 'github' ? m.themeGithub : m.themeNight}
+          {themeNames[theme]}
         </button>
         <button
           type="button"

@@ -53,6 +53,11 @@ function isMenuAction(value: string): value is MenuAction {
     case 'view:zoom-reset':
     case 'theme:github':
     case 'theme:night':
+    case 'theme:newsprint':
+    case 'theme:gothic':
+    case 'theme:pixyll':
+    case 'theme:whitey':
+    case 'app:preferences':
     case 'lang:zh-CN':
     case 'lang:en':
       return true;
@@ -129,6 +134,21 @@ export function useMenuBridge(editorRef: RefObject<EditorHandle | null>): void {
         case 'theme:night':
           store.setTheme('night');
           return;
+        case 'theme:newsprint':
+          store.setTheme('newsprint');
+          return;
+        case 'theme:gothic':
+          store.setTheme('gothic');
+          return;
+        case 'theme:pixyll':
+          store.setTheme('pixyll');
+          return;
+        case 'theme:whitey':
+          store.setTheme('whitey');
+          return;
+        case 'app:preferences':
+          store.setPreferencesOpen(true);
+          return;
         case 'lang:zh-CN':
           store.setLocale('zh-CN');
           return;
@@ -197,6 +217,7 @@ export function useMenuBridge(editorRef: RefObject<EditorHandle | null>): void {
       else if (e.code === 'KeyF') action = e.altKey ? 'edit:find-replace' : 'edit:find';
       else if (e.code === 'KeyL' && e.shiftKey) action = 'view:toggle-sidebar';
       else if (e.key === '/') action = 'view:source-mode';
+      else if (e.key === ',') action = 'app:preferences';
       if (action === undefined) return;
       e.preventDefault();
       dispatchMenuAction(action);

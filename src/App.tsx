@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { FindReplaceBar } from './components/FindReplaceBar';
+import { PreferencesModal } from './components/PreferencesModal';
 import { QuickOpenModal } from './components/QuickOpenModal';
 import { Sidebar } from './components/Sidebar';
 import { StatusBar } from './components/StatusBar';
@@ -20,6 +21,7 @@ export function App() {
   const editorMode = useAppStore((state) => state.editorMode);
   const zoom = useAppStore((state) => state.zoom);
   const toast = useAppStore((state) => state.toast);
+  const preferences = useAppStore((state) => state.preferences);
   const editorRef = useRef<EditorHandle>(null);
   const paneRef = useRef<HTMLDivElement>(null);
 
@@ -44,6 +46,14 @@ export function App() {
     }
   }, []);
 
+  useEffect(() => {
+    const pane = paneRef.current;
+    if (pane === null) return;
+    pane.style.setProperty('--editor-max-width', `${preferences.editorMaxWidth}px`);
+    if (preferences.fontSize === 0) pane.style.removeProperty('--editor-font-size');
+    else pane.style.setProperty('--editor-font-size', `${preferences.fontSize}px`);
+  }, [preferences.editorMaxWidth, preferences.fontSize]);
+
   return (
     <div className="app-shell">
       <div className="app-workspace">
@@ -63,6 +73,7 @@ export function App() {
       </div>
       <StatusBar />
       <QuickOpenModal />
+      <PreferencesModal />
       {toast !== null ? <div className="ty-toast">{toast}</div> : null}
     </div>
   );
