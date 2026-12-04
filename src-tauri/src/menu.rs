@@ -148,6 +148,23 @@ pub fn build_menu<R: tauri::Runtime>(
         ],
     )?;
     file.append(&export)?;
+    file.append(&PredefinedMenuItem::separator(app)?)?;
+    add_items(
+        &file,
+        app,
+        &[
+            (
+                "webdav:config",
+                if zh { "配置 WebDAV…" } else { "Configure WebDAV..." },
+                None,
+            ),
+            (
+                "webdav:sync",
+                if zh { "立即同步 WebDAV" } else { "Sync WebDAV Now" },
+                None,
+            ),
+        ],
+    )?;
     add_items(
         &file,
         app,

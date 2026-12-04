@@ -867,6 +867,20 @@ input {
   color: var(--text-color);
 }
 
+#ty-status-bar .status-btn.is-syncing {
+  color: var(--accent-color);
+}
+
+#ty-status-bar .status-btn.is-syncing svg {
+  animation: webdav-spin 0.9s linear infinite;
+}
+
+@keyframes webdav-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .mode-pill {
   padding: 1px 8px;
   border: 1px solid var(--border-color);
@@ -1083,6 +1097,147 @@ input {
   border: 1px solid var(--border-color);
 }
 
+#typora-webdav-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.32);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#typora-webdav {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 460px;
+  max-width: calc(100vw - 48px);
+  max-height: calc(100vh - 72px);
+  overflow: auto;
+  padding: 18px 22px 16px;
+  background: var(--panel-bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  box-shadow: var(--panel-shadow);
+}
+
+.webdav-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.webdav-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.webdav-field input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text-color);
+  background: var(--bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 5px 8px;
+  outline: none;
+}
+
+.webdav-field input:focus {
+  border-color: var(--accent-color);
+}
+
+.webdav-password {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.webdav-password input {
+  flex: 1;
+  min-width: 0;
+}
+
+.webdav-eye {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  color: var(--muted-text-color);
+}
+
+.webdav-eye:hover {
+  background: var(--hover-bg-color);
+  color: var(--text-color);
+}
+
+.webdav-check {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+}
+
+.webdav-meta {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted-text-color);
+  line-height: 1.5;
+  word-break: break-all;
+}
+
+.webdav-error {
+  color: #c2410c;
+}
+
+.webdav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.webdav-actions button {
+  padding: 5px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.webdav-actions button:hover:not(:disabled) {
+  background: var(--hover-bg-color);
+}
+
+.webdav-actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.webdav-feedback {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--muted-text-color);
+  word-break: break-all;
+}
+
+.webdav-feedback.ok {
+  color: var(--accent-color);
+}
+
+.webdav-feedback.fail {
+  color: #c2410c;
+}
+
 .ty-context-menu {
   position: fixed;
   z-index: 80;
@@ -1171,6 +1326,7 @@ input {
   #searchpanel-search-group,
   #typora-quick-open-backdrop,
   #typora-prefs-backdrop,
+  #typora-webdav-backdrop,
   .word-count-popover {
     display: none !important;
   }

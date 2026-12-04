@@ -69,6 +69,22 @@ export interface ImageAssetOptions {
   addDotSlash: boolean;
 }
 
+export interface WebDavConfig {
+  url: string;
+  username: string;
+  password: string;
+  remotePath: string;
+  autoSyncOnSave: boolean;
+}
+
+export interface WebDavSyncSummary {
+  uploaded: number;
+  downloaded: number;
+  deletedRemote: number;
+  deletedLocal: number;
+  conflicts: string[];
+}
+
 export interface AppPreferences {
   fontSize: number; // 0 = theme default, otherwise 12..24
   editorMaxWidth: number; // 680..1200, default 860
@@ -154,6 +170,8 @@ export type MenuAction =
   | 'theme:pixyll'
   | 'theme:whitey'
   | 'app:preferences'
+  | 'webdav:config'
+  | 'webdav:sync'
   | 'lang:zh-CN'
   | 'lang:en';
 

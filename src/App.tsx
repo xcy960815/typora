@@ -7,6 +7,7 @@ import { QuickOpenModal } from './components/QuickOpenModal';
 import { Sidebar } from './components/Sidebar';
 import { StatusBar } from './components/StatusBar';
 import { TabBar } from './components/TabBar';
+import { WebDavModal } from './components/WebDavModal';
 import { SourceEditor } from './editor/SourceEditor';
 import { WysiwygEditor } from './editor/WysiwygEditor';
 import { useFileWatcher } from './hooks/useFileWatcher';
@@ -166,6 +167,7 @@ export function App() {
       <StatusBar />
       <QuickOpenModal />
       <PreferencesModal />
+      <WebDavModal />
       {toast !== null ? <div className="ty-toast">{toast}</div> : null}
     </div>
   );

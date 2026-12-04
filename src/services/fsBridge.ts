@@ -4,6 +4,8 @@ import { openUrl } from '@tauri-apps/plugin-opener';
 import type {
   FileEntry,
   ImageAssetOptions,
+  WebDavConfig,
+  WebDavSyncSummary,
   WorkspaceSearchMatch,
   WorkspaceSearchResult,
 } from '../types';
@@ -123,6 +125,21 @@ export const copyImageAsset = (options: ImageAssetOptions, sourcePath: string): 
     ? invoke<string>('copy_image_asset', { options, sourcePath })
     : Promise.resolve(sourcePath);
 
+const WEBDAV_DESKTOP_ONLY = 'WebDAV sync is only available in the desktop app';
+
+export const testWebdavConnection = (config: WebDavConfig): Promise<void> =>
+  isTauri()
+    ? invoke<void>('webdav_test_connection', { config })
+    : Promise.reject(new Error(WEBDAV_DESKTOP_ONLY));
+
+export const syncWebdavFolder = (
+  config: WebDavConfig,
+  localRoot: string,
+): Promise<WebDavSyncSummary> =>
+  isTauri()
+    ? invoke<WebDavSyncSummary>('webdav_sync_folder', { config, localRoot })
+    : Promise.reject(new Error(WEBDAV_DESKTOP_ONLY));
+
 export const resolveImageSrc = (src: string, docPath: string | null): string => {
   if (/^(?:https?:|data:|blob:|asset:)/i.test(src)) return src;
   if (!isTauri()) return virtualImages.get(src) ?? src;
@@ -170,6 +187,8 @@ export const fsBridge = {
   openImageDialog,
   saveImageAsset,
   copyImageAsset,
+  testWebdavConnection,
+  syncWebdavFolder,
   resolveImageSrc,
 };
 

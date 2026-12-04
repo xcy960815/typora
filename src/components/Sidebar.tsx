@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   ChevronDown,
   FilePlus,
@@ -37,15 +37,61 @@ export function Sidebar({
     setFileViewMode,
     setFileSort,
     locale,
+    webdav,
+    setWebdavModalOpen,
+    syncWebdav,
   } = useAppStore();
   const m = getMessages(locale);
   const [dragging, setDragging] = useState(false);
+  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const el = menuRef.current;
+    if (!el || !menu) return;
+    const rect = el.getBoundingClientRect();
+    const x = Math.max(4, Math.min(menu.x, window.innerWidth - rect.width - 4));
+    const y = Math.max(4, Math.min(menu.y, window.innerHeight - rect.height - 4));
+    if (x !== menu.x || y !== menu.y) setMenu({ x, y });
+  }, [menu]);
+
+  useEffect(() => {
+    if (!sidebarOpen) setMenu(null);
+  }, [sidebarOpen]);
+
+  useEffect(() => {
+    if (!menu) return;
+    const close = () => setMenu(null);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') close();
+    };
+    const onPointer = (event: MouseEvent) => {
+      const root = menuRef.current;
+      if (root && event.target instanceof Node && root.contains(event.target)) return;
+      close();
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onPointer);
+    document.addEventListener('scroll', close, true);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onPointer);
+      document.removeEventListener('scroll', close, true);
+    };
+  }, [menu]);
 
   if (!sidebarOpen) return null;
 
   return (
     <>
-      <aside id="typora-sidebar" style={{ width: sidebarWidth }}>
+      <aside
+        id="typora-sidebar"
+        style={{ width: sidebarWidth }}
+        onContextMenu={(event) => {
+          event.preventDefault();
+          setMenu({ x: event.clientX, y: event.clientY });
+        }}
+      >
         <div className="sidebar-tabs">
           <button
             type="button"
@@ -148,6 +194,39 @@ export function Sidebar({
           window.addEventListener('mouseup', onUp);
         }}
       />
+      {menu ? (
+        <div
+          ref={menuRef}
+          className="ty-context-menu"
+          style={{ left: menu.x, top: menu.y }}
+          onMouseDown={(event) => event.stopPropagation()}
+        >
+          <button
+            type="button"
+            className="ty-context-item"
+            onMouseDown={(event) => {
+              event.preventDefault();
+              setMenu(null);
+              setWebdavModalOpen(true);
+            }}
+          >
+            {m.webdavConfig}
+          </button>
+          {webdav.url.trim() !== '' ? (
+            <button
+              type="button"
+              className="ty-context-item"
+              onMouseDown={(event) => {
+                event.preventDefault();
+                setMenu(null);
+                void syncWebdav();
+              }}
+            >
+              {m.webdavSyncNow}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
     </>
   );
 }

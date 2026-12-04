@@ -77,6 +77,9 @@ function depthHasTable(doc: ProseMirrorNode, pos: number): boolean {
 
 export function ContextMenu({ view }: { view: EditorView | null }) {
   const locale = useAppStore((state) => state.locale);
+  const webdavUrl = useAppStore((state) => state.webdav.url);
+  const setWebdavModalOpen = useAppStore((state) => state.setWebdavModalOpen);
+  const syncWebdav = useAppStore((state) => state.syncWebdav);
   const m = getMessages(locale);
   const menuRef = useRef<HTMLDivElement>(null);
   const [menu, setMenu] = useState<MenuModel | null>(null);
@@ -432,6 +435,23 @@ export function ContextMenu({ view }: { view: EditorView | null }) {
             {m.deleteTable}
           </button>
         </>
+      ) : null}
+      <div className="ty-context-sep" />
+      <button
+        type="button"
+        className="ty-context-item"
+        onMouseDown={run(() => setWebdavModalOpen(true))}
+      >
+        {m.webdavConfig}
+      </button>
+      {webdavUrl.trim() !== '' ? (
+        <button
+          type="button"
+          className="ty-context-item"
+          onMouseDown={run(() => void syncWebdav())}
+        >
+          {m.webdavSyncNow}
+        </button>
       ) : null}
     </div>
   );

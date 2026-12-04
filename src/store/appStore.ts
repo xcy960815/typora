@@ -14,6 +14,8 @@ import type {
   SidebarTab,
   SortOrder,
   ThemeName,
+  WebDavConfig,
+  WebDavSyncSummary,
 } from '../types';
 import { fsBridge } from '../services/fsBridge';
 import { extractOutlineFromMarkdown } from '../markdown/outline';
@@ -37,6 +39,7 @@ interface StoredPrefs {
   lastFolderPath: string | null;
   lastFilePath: string | null;
   lastScrollTop: number;
+  webdav: WebDavConfig;
 }
 
 const DEFAULT_PREFS: StoredPrefs = {
@@ -63,6 +66,13 @@ const DEFAULT_PREFS: StoredPrefs = {
   lastFolderPath: null,
   lastFilePath: null,
   lastScrollTop: 0,
+  webdav: {
+    url: '',
+    username: '',
+    password: '',
+    remotePath: '/Typora',
+    autoSyncOnSave: false,
+  },
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -159,6 +169,19 @@ function loadPrefs(): StoredPrefs {
       parsed.lastScrollTop > 0
         ? Math.round(parsed.lastScrollTop)
         : 0,
+    webdav: readWebdav(parsed.webdav),
+  };
+}
+
+function readWebdav(value: unknown): WebDavConfig {
+  const raw = isRecord(value) ? value : {};
+  const remotePath = raw.remotePath;
+  return {
+    url: typeof raw.url === 'string' ? raw.url : '',
+    username: typeof raw.username === 'string' ? raw.username : '',
+    password: typeof raw.password === 'string' ? raw.password : '',
+    remotePath: typeof remotePath === 'string' && remotePath.trim() !== '' ? remotePath : '/Typora',
+    autoSyncOnSave: raw.autoSyncOnSave === true,
   };
 }
 
@@ -180,6 +203,7 @@ function persistPrefs(state: StoredPrefs): void {
       lastFolderPath: state.lastFolderPath,
       lastFilePath: state.lastFilePath,
       lastScrollTop: state.lastScrollTop,
+      webdav: state.webdav,
     }),
   );
 }
@@ -313,6 +337,15 @@ interface AppState {
   setQuickOpenVisible: (visible: boolean) => void;
   setPreferencesOpen: (open: boolean) => void;
   updatePreferences: (patch: Partial<AppPreferences>) => void;
+  webdav: WebDavConfig;
+  webdavModalOpen: boolean;
+  webdavSyncing: boolean;
+  webdavLastSyncAt: number | null;
+  webdavLastSummary: WebDavSyncSummary | null;
+  webdavLastError: string | null;
+  setWebdavModalOpen: (open: boolean) => void;
+  updateWebdavConfig: (patch: Partial<WebDavConfig>) => void;
+  syncWebdav: () => Promise<void>;
   showToast: (message: string) => void;
 }
 
@@ -353,6 +386,12 @@ export const useAppStore = create<AppState>((set, get) => ({
   toast: null,
   preferences: prefs.preferences,
   preferencesOpen: false,
+  webdav: prefs.webdav,
+  webdavModalOpen: false,
+  webdavSyncing: false,
+  webdavLastSyncAt: null,
+  webdavLastSummary: null,
+  webdavLastError: null,
   lastFolderPath: prefs.lastFolderPath,
   lastFilePath: prefs.lastFilePath,
   lastScrollTop: prefs.lastScrollTop,
@@ -611,6 +650,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (filePath !== null) {
       await fsBridge.writeTextFile(filePath, content);
       await commit(filePath, fileName);
+      syncWebdavAfterSave();
       return;
     }
     if (fsBridge.isTauri()) {
@@ -622,6 +662,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     await fsBridge.writeTextFile(path, content);
     await commit(path, name);
     await get().refreshFolder();
+    syncWebdavAfterSave();
   },
 
   saveFileAs: async (opts) => {
@@ -649,6 +690,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     persistPrefs(get());
     if (!silent) get().showToast(getMessages(get().locale).saved);
     await get().refreshFolder();
+    syncWebdavAfterSave();
   },
 
   reloadCurrentFile: async () => {
@@ -828,6 +870,53 @@ export const useAppStore = create<AppState>((set, get) => ({
     set((state) => ({ preferences: { ...state.preferences, ...patch } }));
     persistPrefs(get());
   },
+  setWebdavModalOpen: (open) => set({ webdavModalOpen: open }),
+  updateWebdavConfig: (patch) => {
+    set((state) => ({ webdav: { ...state.webdav, ...patch } }));
+    persistPrefs(get());
+  },
+  syncWebdav: async () => {
+    if (get().webdavSyncing) return;
+    if (get().webdav.url.trim() === '') {
+      set({ webdavModalOpen: true });
+      return;
+    }
+    const folderPath = get().folderPath;
+    if (folderPath === null) {
+      get().showToast(getMessages(get().locale).webdavOpenFolderFirst);
+      return;
+    }
+    set({ webdavSyncing: true, webdavLastError: null });
+    try {
+      const summary = await fsBridge.syncWebdavFolder(get().webdav, folderPath);
+      await get().refreshFolder();
+      const filePath = get().filePath;
+      if (filePath !== null && !get().isDirty) {
+        const mtime = await fsBridge.getFileMtime(filePath);
+        if (mtime !== null && mtime !== get().lastKnownMtime) await get().reloadCurrentFile();
+      }
+      const messages = getMessages(get().locale);
+      set({
+        webdavSyncing: false,
+        webdavLastSyncAt: Date.now(),
+        webdavLastSummary: summary,
+      });
+      get().showToast(
+        summary.conflicts.length > 0
+          ? messages.webdavConflicts(summary.conflicts)
+          : messages.webdavSummary(summary),
+      );
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : typeof error === 'string'
+            ? error
+            : getMessages(get().locale).webdavTestFail;
+      set({ webdavSyncing: false, webdavLastError: message });
+      get().showToast(message);
+    }
+  },
   showToast: (message) => {
     if (toastTimer !== undefined) clearTimeout(toastTimer);
     set({ toast: message });
@@ -894,3 +983,15 @@ export const useAppStore = create<AppState>((set, get) => ({
     }
   },
 }));
+
+function syncWebdavAfterSave(): void {
+  const state = useAppStore.getState();
+  if (
+    state.webdav.autoSyncOnSave &&
+    state.webdav.url.trim() !== '' &&
+    state.folderPath !== null &&
+    !state.webdavSyncing
+  ) {
+    void state.syncWebdav();
+  }
+}

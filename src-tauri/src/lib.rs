@@ -1,5 +1,6 @@
 mod commands;
 mod menu;
+mod webdav;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -22,6 +23,8 @@ pub fn run() {
             commands::get_file_mtime,
             commands::create_new_window,
             menu::sync_menu,
+            webdav::webdav_test_connection,
+            webdav::webdav_sync_folder,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

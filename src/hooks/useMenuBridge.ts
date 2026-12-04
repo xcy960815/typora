@@ -67,6 +67,8 @@ function isMenuAction(value: string): value is MenuAction {
     case 'theme:pixyll':
     case 'theme:whitey':
     case 'app:preferences':
+    case 'webdav:config':
+    case 'webdav:sync':
     case 'lang:zh-CN':
     case 'lang:en':
       return true;
@@ -187,6 +189,12 @@ export function useMenuBridge(editorRef: RefObject<EditorHandle | null>): void {
           return;
         case 'app:preferences':
           store.setPreferencesOpen(true);
+          return;
+        case 'webdav:config':
+          store.setWebdavModalOpen(true);
+          return;
+        case 'webdav:sync':
+          void store.syncWebdav();
           return;
         case 'lang:zh-CN':
           store.setLocale('zh-CN');

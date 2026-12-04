@@ -1,4 +1,4 @@
-import type { Locale } from './types';
+import type { Locale, WebDavSyncSummary } from './types';
 
 export const WELCOME_MARKDOWN: Record<Locale, string> = {
   'zh-CN': `# 欢迎使用 Typora
@@ -187,6 +187,30 @@ const zhCN = {
   imageAddDotSlash: '为相对路径添加 ./',
   imageBroken: '图片无法加载',
   imageSaveDocFirst: '请先保存文档后再插入相对路径图片',
+  webdavConfig: '配置 WebDAV…',
+  webdavSyncNow: '立即同步 WebDAV',
+  webdavTitle: '配置 WebDAV',
+  webdavServerUrl: '服务器地址',
+  webdavUsername: '账号',
+  webdavPassword: '密码 / 应用密码',
+  webdavRemotePath: '远端目录',
+  webdavAutoSync: '保存文件后自动同步',
+  webdavTest: '测试连接',
+  webdavTesting: '测试中…',
+  webdavTestOk: '连接成功',
+  webdavTestFail: '连接失败',
+  webdavWorkspace: '当前工作区',
+  webdavSync: '立即同步',
+  webdavSyncing: '同步中…',
+  webdavLastSummary: '最近同步',
+  webdavSummary: (summary: WebDavSyncSummary) =>
+    `上传 ${summary.uploaded}，下载 ${summary.downloaded}，` +
+    `删除远端 ${summary.deletedRemote}，删除本地 ${summary.deletedLocal}`,
+  webdavConflicts: (paths: string[]) =>
+    `冲突 ${paths.length} 个，已保留本地并写入副本：${paths.join('、')}`,
+  webdavOpenFolderFirst: '请先打开文件夹后再同步',
+  webdavShowPassword: '显示密码',
+  webdavHidePassword: '隐藏密码',
 };
 
 export type Messages = typeof zhCN;
@@ -341,6 +365,30 @@ const en: Messages = {
   imageAddDotSlash: 'Prefix relative paths with ./',
   imageBroken: 'Failed to load image',
   imageSaveDocFirst: 'Please save the document first',
+  webdavConfig: 'Configure WebDAV...',
+  webdavSyncNow: 'Sync WebDAV Now',
+  webdavTitle: 'Configure WebDAV',
+  webdavServerUrl: 'Server URL',
+  webdavUsername: 'Username',
+  webdavPassword: 'Password / app password',
+  webdavRemotePath: 'Remote folder',
+  webdavAutoSync: 'Sync automatically after saving',
+  webdavTest: 'Test Connection',
+  webdavTesting: 'Testing…',
+  webdavTestOk: 'Connected',
+  webdavTestFail: 'Connection failed',
+  webdavWorkspace: 'Current workspace',
+  webdavSync: 'Sync Now',
+  webdavSyncing: 'Syncing…',
+  webdavLastSummary: 'Last sync',
+  webdavSummary: (summary: WebDavSyncSummary) =>
+    `Uploaded ${summary.uploaded}, downloaded ${summary.downloaded}, ` +
+    `deleted remote ${summary.deletedRemote}, deleted local ${summary.deletedLocal}`,
+  webdavConflicts: (paths: string[]) =>
+    `Conflicts (${paths.length}), kept local copies: ${paths.join(', ')}`,
+  webdavOpenFolderFirst: 'Open a folder before syncing',
+  webdavShowPassword: 'Show password',
+  webdavHidePassword: 'Hide password',
 };
 
 export const getMessages = (locale: Locale): Messages => (locale === 'en' ? en : zhCN);

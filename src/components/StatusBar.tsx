@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PanelLeft, Settings } from 'lucide-react';
+import { Cloud, PanelLeft, Settings } from 'lucide-react';
 import { getMessages } from '../i18n';
 import { useAppStore } from '../store/appStore';
 import type { ThemeName } from '../types';
@@ -19,6 +19,8 @@ export function StatusBar() {
   const setLocale = useAppStore((state) => state.setLocale);
   const setZoom = useAppStore((state) => state.setZoom);
   const setPreferencesOpen = useAppStore((state) => state.setPreferencesOpen);
+  const webdavSyncing = useAppStore((state) => state.webdavSyncing);
+  const setWebdavModalOpen = useAppStore((state) => state.setWebdavModalOpen);
   const m = getMessages(locale);
   const [statsOpen, setStatsOpen] = useState(false);
   const themeNames: Record<ThemeName, string> = {
@@ -59,6 +61,14 @@ export function StatusBar() {
           onClick={() => setPreferencesOpen(true)}
         >
           <Settings size={14} />
+        </button>
+        <button
+          type="button"
+          className={`status-btn${webdavSyncing ? ' is-syncing' : ''}`}
+          title={m.webdavConfig}
+          onClick={() => setWebdavModalOpen(true)}
+        >
+          <Cloud size={14} />
         </button>
       </div>
       <div className="status-group">
