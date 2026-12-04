@@ -31,6 +31,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: pnpm/action-setup@v4
         with:
@@ -78,13 +80,32 @@ jobs:
 
       - run: pnpm tsc --noEmit && pnpm lint && pnpm test
 
+      - name: Generate changelog
+        id: changelog
+        shell: bash
+        run: |
+          PREV_TAG=$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)
+          RANGE="${PREV_TAG:+${PREV_TAG}..}${GITHUB_REF_NAME}"
+          NOTES=$(git log "$RANGE" --pretty=format:"- %s (%h)" --no-merges)
+          {
+            echo "notes<<EOF_NOTES"
+            echo "## Changes"
+            echo ""
+            if [ -n "$NOTES" ]; then
+              echo "$NOTES"
+            else
+              echo "- Initial release ${GITHUB_REF_NAME}"
+            fi
+            echo "EOF_NOTES"
+          } >> "$GITHUB_OUTPUT"
+
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: ${{ github.ref_name }}
           releaseName: 'Typora ${{ github.ref_name }}'
-          releaseBody: 'See the assets below to download and install Typora.'
+          releaseBody: ${{ steps.changelog.outputs.notes }}
           releaseDraft: false
           prerelease: ${{ contains(github.ref_name, '-') }}
           args: ${{ matrix.args }}
