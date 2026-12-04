@@ -48,6 +48,14 @@ export type Locale = 'zh-CN' | 'en';
 export type ImageInsertAction =
   'none' | 'copy-current' | 'copy-assets' | 'copy-filename-assets' | 'copy-custom';
 
+export interface ImageAssetOptions {
+  docPath: string | null;
+  action: ImageInsertAction;
+  customFolder: string;
+  useRelativePath: boolean;
+  addDotSlash: boolean;
+}
+
 export interface AppPreferences {
   fontSize: number; // 0 = theme default, otherwise 12..24
   editorMaxWidth: number; // 680..1200, default 860

@@ -2,7 +2,7 @@ use regex::RegexBuilder;
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::io::Read;
-use std::path::Path;
+use std::path::{Component, Path, PathBuf};
 use std::time::UNIX_EPOCH;
 use walkdir::WalkDir;
 
@@ -45,6 +45,16 @@ pub struct WorkspaceSearchResult {
     pub path: String,
     pub name: String,
     pub matches: Vec<WorkspaceSearchMatch>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ImageAssetOptions {
+    pub doc_path: Option<String>,
+    pub action: String,
+    pub custom_folder: String,
+    pub use_relative_path: bool,
+    pub add_dot_slash: bool,
 }
 
 #[tauri::command]
@@ -206,6 +216,176 @@ pub fn search_workspace(
         }
     }
     Ok(results)
+}
+
+fn normalize_lexical(path: &Path) -> PathBuf {
+    let mut out = PathBuf::new();
+    for component in path.components() {
+        match component {
+            Component::CurDir => {}
+            Component::ParentDir => {
+                if matches!(out.components().next_back(), Some(Component::Normal(_))) {
+                    out.pop();
+                } else if !out.has_root() {
+                    out.push(component);
+                }
+            }
+            rest => out.push(rest),
+        }
+    }
+    out
+}
+
+fn relative_path(from_dir: &Path, to_file: &Path) -> Option<PathBuf> {
+    let from = normalize_lexical(from_dir);
+    let to = normalize_lexical(to_file);
+    let from_comps: Vec<_> = from.components().collect();
+    let to_comps: Vec<_> = to.components().collect();
+    match (from_comps.first(), to_comps.first()) {
+        (Some(Component::Prefix(a)), Some(Component::Prefix(b))) if a.as_os_str() == b.as_os_str() => {}
+        (Some(Component::Prefix(_)), _) | (_, Some(Component::Prefix(_))) => return None,
+        (Some(Component::RootDir), Some(Component::RootDir)) => {}
+        (Some(Component::RootDir), _) | (_, Some(Component::RootDir)) => return None,
+        _ => {}
+    }
+    let mut i = 0;
+    while i < from_comps.len() && i < to_comps.len() && from_comps[i] == to_comps[i] {
+        i += 1;
+    }
+    if from_comps[i..]
+        .iter()
+        .any(|c| matches!(c, Component::Prefix(_) | Component::RootDir))
+        || to_comps[i..]
+            .iter()
+            .any(|c| matches!(c, Component::Prefix(_) | Component::RootDir))
+    {
+        return None;
+    }
+    let mut rel = PathBuf::new();
+    for _ in i..from_comps.len() {
+        rel.push("..");
+    }
+    for component in &to_comps[i..] {
+        rel.push(component.as_os_str());
+    }
+    Some(rel)
+}
+
+fn resolve_target_dir(
+    options: &ImageAssetOptions,
+    fallback_temp_on_untitled: bool,
+) -> Result<PathBuf, String> {
+    let doc_path = options.doc_path.as_deref().map(Path::new);
+    let doc_dir = doc_path.and_then(Path::parent).filter(|p| !p.as_os_str().is_empty());
+    let file_stem = doc_path
+        .and_then(Path::file_stem)
+        .and_then(|s| s.to_str())
+        .unwrap_or("untitled");
+    match options.action.as_str() {
+        "none" if fallback_temp_on_untitled => Ok(match doc_dir {
+            Some(dir) => dir.join("assets"),
+            None => std::env::temp_dir().join("typora-images"),
+        }),
+        "copy-current" => doc_dir
+            .map(Path::to_path_buf)
+            .ok_or_else(|| "Please save the document first.".into()),
+        "copy-assets" => doc_dir
+            .map(|dir| dir.join("assets"))
+            .ok_or_else(|| "Please save the document first.".into()),
+        "copy-filename-assets" => doc_dir
+            .map(|dir| dir.join(format!("{file_stem}.assets")))
+            .ok_or_else(|| "Please save the document first.".into()),
+        "copy-custom" => {
+            let custom = PathBuf::from(options.custom_folder.replace("${filename}", file_stem));
+            if custom.is_absolute() {
+                Ok(custom)
+            } else {
+                doc_dir
+                    .map(|dir| dir.join(custom))
+                    .ok_or_else(|| "Please save the document first.".into())
+            }
+        }
+        other => Err(format!("unknown image action: {other}")),
+    }
+}
+
+fn unique_file_path(dir: &Path, file_name: &str) -> PathBuf {
+    let base = Path::new(file_name)
+        .file_name()
+        .and_then(|name| name.to_str())
+        .filter(|name| !name.is_empty())
+        .unwrap_or("image.png");
+    let candidate = dir.join(base);
+    if !candidate.exists() {
+        return candidate;
+    }
+    let stem = Path::new(base)
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .unwrap_or("image");
+    let ext = Path::new(base).extension().and_then(|s| s.to_str());
+    let mut index = 1u32;
+    loop {
+        let name = match ext {
+            Some(ext) => format!("{stem}-{index}.{ext}"),
+            None => format!("{stem}-{index}"),
+        };
+        let candidate = dir.join(name);
+        if !candidate.exists() {
+            return candidate;
+        }
+        index += 1;
+    }
+}
+
+fn format_image_ref(target: &Path, options: &ImageAssetOptions) -> String {
+    let relative = if options.use_relative_path {
+        options
+            .doc_path
+            .as_ref()
+            .and_then(|doc| Path::new(doc).parent())
+            .and_then(|dir| relative_path(dir, target))
+    } else {
+        None
+    };
+    let is_relative = relative.is_some();
+    let mut text = relative
+        .unwrap_or_else(|| target.to_path_buf())
+        .to_string_lossy()
+        .replace('\\', "/");
+    if is_relative
+        && options.add_dot_slash
+        && !text.starts_with("./")
+        && !text.starts_with("../")
+    {
+        text.insert_str(0, "./");
+    }
+    text.replace(' ', "%20")
+}
+
+#[tauri::command]
+pub fn save_image_asset(
+    options: ImageAssetOptions,
+    file_name: String,
+    bytes: Vec<u8>,
+) -> Result<String, String> {
+    let dir = resolve_target_dir(&options, true)?;
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let target = unique_file_path(&dir, &file_name);
+    fs::write(&target, bytes).map_err(|e| e.to_string())?;
+    Ok(format_image_ref(&target, &options))
+}
+
+#[tauri::command]
+pub fn copy_image_asset(options: ImageAssetOptions, source_path: String) -> Result<String, String> {
+    if options.action == "none" {
+        return Ok(format_image_ref(Path::new(&source_path), &options));
+    }
+    let dir = resolve_target_dir(&options, false)?;
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let target = unique_file_path(&dir, &source_path);
+    fs::copy(&source_path, &target).map_err(|e| e.to_string())?;
+    Ok(format_image_ref(&target, &options))
 }
 
 fn is_ignored(name: &str) -> bool {
@@ -591,5 +771,120 @@ mod tests {
             false,
         )
         .is_err());
+    }
+
+    fn asset_options(
+        doc: Option<&Path>,
+        action: &str,
+        custom_folder: &str,
+        use_relative_path: bool,
+        add_dot_slash: bool,
+    ) -> ImageAssetOptions {
+        ImageAssetOptions {
+            doc_path: doc.map(|p| p.to_string_lossy().into_owned()),
+            action: action.into(),
+            custom_folder: custom_folder.into(),
+            use_relative_path,
+            add_dot_slash,
+        }
+    }
+
+    #[test]
+    fn save_image_asset_copy_strategies_and_unique_name() {
+        let dir = tempdir().unwrap();
+        let doc = dir.path().join("notes.md");
+        fs::write(&doc, "").unwrap();
+        let bytes = vec![1u8, 2, 3];
+
+        let assets = save_image_asset(
+            asset_options(Some(&doc), "copy-assets", "", true, false),
+            "pic.png".into(),
+            bytes.clone(),
+        )
+        .unwrap();
+        assert_eq!(assets, "assets/pic.png");
+        assert_eq!(fs::read(dir.path().join("assets/pic.png")).unwrap(), bytes);
+
+        let dup = save_image_asset(
+            asset_options(Some(&doc), "copy-assets", "", true, false),
+            "pic.png".into(),
+            bytes.clone(),
+        )
+        .unwrap();
+        assert_eq!(dup, "assets/pic-1.png");
+
+        let named = save_image_asset(
+            asset_options(Some(&doc), "copy-filename-assets", "", true, false),
+            "pic.png".into(),
+            bytes.clone(),
+        )
+        .unwrap();
+        assert_eq!(named, "notes.assets/pic.png");
+
+        let current = save_image_asset(
+            asset_options(Some(&doc), "copy-current", "", true, false),
+            "pic.png".into(),
+            bytes.clone(),
+        )
+        .unwrap();
+        assert_eq!(current, "pic.png");
+
+        let custom = save_image_asset(
+            asset_options(Some(&doc), "copy-custom", "media/${filename}", true, false),
+            "pic.png".into(),
+            bytes.clone(),
+        )
+        .unwrap();
+        assert_eq!(custom, "media/notes/pic.png");
+
+        let spaced = save_image_asset(
+            asset_options(Some(&doc), "copy-assets", "", true, false),
+            "my pic.png".into(),
+            bytes.clone(),
+        )
+        .unwrap();
+        assert_eq!(spaced, "assets/my%20pic.png");
+        assert!(dir.path().join("assets/my pic.png").is_file());
+    }
+
+    #[test]
+    fn copy_image_asset_none_and_copy_assets() {
+        let dir = tempdir().unwrap();
+        let doc = dir.path().join("notes.md");
+        let source = dir.path().join("photo.png");
+        fs::write(&doc, "").unwrap();
+        fs::write(&source, [9u8, 8, 7]).unwrap();
+
+        let none = copy_image_asset(
+            asset_options(Some(&doc), "none", "", true, false),
+            source.to_string_lossy().into_owned(),
+        )
+        .unwrap();
+        assert_eq!(none, "photo.png");
+        assert!(!dir.path().join("assets").exists());
+
+        let dotted = copy_image_asset(
+            asset_options(Some(&doc), "none", "", true, true),
+            source.to_string_lossy().into_owned(),
+        )
+        .unwrap();
+        assert_eq!(dotted, "./photo.png");
+
+        let copied = copy_image_asset(
+            asset_options(Some(&doc), "copy-assets", "", true, true),
+            source.to_string_lossy().into_owned(),
+        )
+        .unwrap();
+        assert_eq!(copied, "./assets/photo.png");
+        assert_eq!(
+            fs::read(dir.path().join("assets/photo.png")).unwrap(),
+            vec![9, 8, 7]
+        );
+
+        let err = copy_image_asset(
+            asset_options(None, "copy-assets", "", true, false),
+            source.to_string_lossy().into_owned(),
+        );
+        assert_eq!(err.unwrap_err(), "Please save the document first.");
     }
 }

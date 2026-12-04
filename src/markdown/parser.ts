@@ -27,6 +27,40 @@ const TASK_PREFIX = /^\[([ xX])\] /;
 const nodeType = (name: string): NodeType => markdownSchema.nodes[name]!;
 const markType = (name: string): MarkType => markdownSchema.marks[name]!;
 
+function parseImgTag(html: string): ProseMirrorNode | null {
+  const matched = /^<img\s([^>]*?)\s*\/?>$/i.exec(html.trim());
+  if (!matched) return null;
+  const raw = matched[1]!;
+  const attr = (name: string): string | null => {
+    const found = new RegExp(
+      `(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`,
+      'i',
+    ).exec(raw);
+    if (!found) return null;
+    return found[1] ?? found[2] ?? found[3] ?? null;
+  };
+  const src = attr('src');
+  if (!src) return null;
+  const style = attr('style');
+  const width = attr('width');
+  let zoom: number | null = null;
+  if (style) {
+    const zoomMatch = /zoom\s*:\s*([\d.]+)\s*(%)?/i.exec(style);
+    if (zoomMatch) {
+      const value = Number(zoomMatch[1]);
+      if (value > 0) zoom = zoomMatch[2] === '%' ? value : value * 100;
+    }
+  }
+  if (zoom === null && width) {
+    const widthMatch = /^([\d.]+)%$/.exec(width);
+    if (widthMatch) {
+      const value = Number(widthMatch[1]);
+      if (value > 0) zoom = value;
+    }
+  }
+  return nodeType('image').create({ src, alt: attr('alt'), title: attr('title'), zoom });
+}
+
 const alignFromAttr = (style: string | null): string | null => {
   if (!style) return null;
   if (style.includes('center')) return 'center';
@@ -111,7 +145,12 @@ const inlineChildren = (token: Token): ProseMirrorNode[] => {
           nodes.push(markdownSchema.text(' ', marks));
         }
         break;
-      case 'html_inline':
+      case 'html_inline': {
+        const img = parseImgTag(t.content);
+        if (img) {
+          nodes.push(img);
+          break;
+        }
         // 仅识别成对的 <u>...</u>，其余内联 HTML 当纯文本
         if (t.content === '<u>') {
           underlineDepth += 1;
@@ -125,6 +164,7 @@ const inlineChildren = (token: Token): ProseMirrorNode[] => {
           nodes.push(markdownSchema.text(t.content, marks));
         }
         break;
+      }
     }
   }
   return nodes;
@@ -275,6 +315,11 @@ class MarkdownTreeBuilder {
       case 'table_open': {
         this.pos += 1;
         return this.parseTable();
+      }
+      case 'html_block': {
+        this.pos += 1;
+        const img = parseImgTag(token.content);
+        return img ? nodeType('paragraph').create(null, [img]) : null;
       }
       default: {
         this.pos += 1;

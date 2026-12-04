@@ -17,6 +17,8 @@ pub fn run() {
             commands::rename_path,
             commands::delete_path,
             commands::search_workspace,
+            commands::save_image_asset,
+            commands::copy_image_asset,
             menu::set_menu_locale,
         ])
         .run(tauri::generate_context!())

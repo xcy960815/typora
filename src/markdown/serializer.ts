@@ -13,8 +13,16 @@ const alignSeparator = (align: unknown): string => {
 
 const imageMarkdown = (node: ProseMirrorNode): string => {
   const alt = node.attrs.alt === null ? '' : String(node.attrs.alt);
+  const src = String(node.attrs.src);
+  const zoom = node.attrs.zoom;
+  if (typeof zoom === 'number' && zoom > 0 && zoom !== 100) {
+    const title = node.attrs.title === null ? '' : String(node.attrs.title);
+    const altAttr = alt === '' ? '' : ` alt="${alt.replace(/"/g, '&quot;')}"`;
+    const titleAttr = title === '' ? '' : ` title="${title.replace(/"/g, '&quot;')}"`;
+    return `<img src="${src.replace(/"/g, '&quot;')}"${altAttr}${titleAttr} style="zoom:${zoom}%;" />`;
+  }
   const title = node.attrs.title === null ? '' : ` "${String(node.attrs.title)}"`;
-  return `![${alt}](${String(node.attrs.src)}${title})`;
+  return `![${alt}](${src}${title})`;
 };
 
 const applyMarks = (text: string, marks: readonly Mark[]): string => {

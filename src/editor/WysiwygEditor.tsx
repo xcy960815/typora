@@ -22,6 +22,7 @@ import { computeDocumentStats } from '../markdown/stats';
 import { useAppStore } from '../store/appStore';
 import type { EditorHandle } from '../types';
 import { CodeBlockView } from './CodeBlockView';
+import { ImageNodeView } from './ImageNodeView';
 import { executeMenuAction, getActiveTableInfo, type ActiveTableInfo } from './commands';
 import { buildInputRules } from './inputRules';
 import { buildKeymap } from './keymap';
@@ -62,12 +63,14 @@ export const WysiwygEditor = forwardRef<
   const typewriterMode = useAppStore((state) => state.typewriterMode);
   const theme = useAppStore((state) => state.theme);
   const locale = useAppStore((state) => state.locale);
+  const filePath = useAppStore((state) => state.filePath);
   const mountRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const paneLive = useRef(paneRef);
   const themeRef = useRef(theme);
   const typewriterRef = useRef(typewriterMode);
   const codeViews = useRef(new Set<CodeBlockView>());
+  const imageViews = useRef(new Set<ImageNodeView>());
   const skipDocSync = useRef(true);
   const [viewState, setViewState] = useState<EditorView | null>(null);
   const [activeTable, setActiveTable] = useState<ActiveTableInfo | null>(null);
@@ -94,6 +97,16 @@ export const WysiwygEditor = forwardRef<
             destroy();
           };
           return block;
+        },
+        image(node) {
+          const imageView = new ImageNodeView(node);
+          imageViews.current.add(imageView);
+          const destroy = imageView.destroy.bind(imageView);
+          imageView.destroy = () => {
+            imageViews.current.delete(imageView);
+            destroy();
+          };
+          return imageView;
         },
       },
       dispatchTransaction(this: EditorView, tr: Transaction) {
@@ -171,6 +184,10 @@ export const WysiwygEditor = forwardRef<
     for (const block of codeViews.current)
       block.setPlaceholder(getMessages(locale).codeLanguagePlaceholder);
   }, [locale]);
+
+  useEffect(() => {
+    for (const image of imageViews.current) image.refreshSrc(filePath);
+  }, [filePath]);
 
   useImperativeHandle(
     ref,

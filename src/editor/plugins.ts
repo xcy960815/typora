@@ -2,8 +2,10 @@ import { Plugin, PluginKey, TextSelection } from 'prosemirror-state';
 import { Decoration, DecorationSet } from 'prosemirror-view';
 import type { EditorView } from 'prosemirror-view';
 import type { Node } from 'prosemirror-model';
+import { getMessages } from '../i18n';
 import { markdownSchema } from '../markdown/schema';
 import { fsBridge } from '../services/fsBridge';
+import { useAppStore } from '../store/appStore';
 import type { FindOptions, FindStatus } from '../types';
 
 export const focusModePluginKey = new PluginKey<boolean>('focusMode');
@@ -233,9 +235,73 @@ function toggleTaskCheckbox(view: EditorView, input: HTMLInputElement): void {
   );
 }
 
+function insertImageFiles(view: EditorView, files: File[], dropPos?: number): void {
+  void (async () => {
+    const { filePath, preferences, locale, showToast } = useAppStore.getState();
+    const options = {
+      docPath: filePath,
+      action: preferences.imageInsertAction,
+      customFolder: preferences.imageCustomFolder,
+      useRelativePath: preferences.imageUseRelativePath,
+      addDotSlash: preferences.imageAddDotSlash,
+    };
+    let pos = dropPos;
+    try {
+      for (const file of files) {
+        const ext = file.type.split('/')[1]?.replace('jpeg', 'jpg') || 'png';
+        const name = file.name || `image.${ext}`;
+        const src = await fsBridge.saveImageAsset(
+          options,
+          name,
+          new Uint8Array(await file.arrayBuffer()),
+        );
+        const image = markdownSchema.nodes.image.create({ src });
+        if (pos === undefined) {
+          view.dispatch(view.state.tr.replaceSelectionWith(image).scrollIntoView());
+        } else {
+          view.dispatch(view.state.tr.insert(pos, image).scrollIntoView());
+          pos += image.nodeSize;
+        }
+      }
+    } catch (error: unknown) {
+      const raw = error instanceof Error ? error.message : String(error);
+      showToast(
+        raw === 'Please save the document first.' ? getMessages(locale).imageSaveDocFirst : raw,
+      );
+    }
+  })();
+}
+
 export function createEditorInteractionPlugin(): Plugin {
   return new Plugin({
     props: {
+      handlePaste(view, event) {
+        const items = event.clipboardData?.items;
+        if (!items) return false;
+        const files: File[] = [];
+        for (let i = 0; i < items.length; i += 1) {
+          const item = items[i];
+          if (!item || !item.type.startsWith('image/')) continue;
+          const file = item.getAsFile();
+          if (file) files.push(file);
+        }
+        if (files.length === 0) return false;
+        event.preventDefault();
+        insertImageFiles(view, files);
+        return true;
+      },
+      handleDrop(view, event) {
+        const dropped = event.dataTransfer?.files;
+        if (!dropped || dropped.length === 0) return false;
+        const files = [...dropped].filter((file) => file.type.startsWith('image/'));
+        if (files.length === 0) return false;
+        event.preventDefault();
+        const pos =
+          view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos ??
+          view.state.selection.from;
+        insertImageFiles(view, files, pos);
+        return true;
+      },
       handleDOMEvents: {
         mousedown(view, event) {
           const input = taskCheckbox(event);

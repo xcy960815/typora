@@ -16,6 +16,7 @@ import {
 import type { EditorView } from 'prosemirror-view';
 import { getMessages } from '../i18n';
 import { markdownSchema } from '../markdown/schema';
+import { fsBridge } from '../services/fsBridge';
 import { useAppStore } from '../store/appStore';
 import type { MenuAction } from '../types';
 
@@ -226,7 +227,41 @@ function insertLink(state: EditorState, dispatch?: (tr: Transaction) => void): b
   return true;
 }
 
-function insertImage(state: EditorState, dispatch?: (tr: Transaction) => void): boolean {
+function insertImage(
+  state: EditorState,
+  dispatch?: (tr: Transaction) => void,
+  view?: EditorView,
+): boolean {
+  if (fsBridge.isTauri()) {
+    if (!dispatch || !view) return true;
+    void (async () => {
+      try {
+        const sourcePath = await fsBridge.openImageDialog();
+        if (!sourcePath) return;
+        const { filePath, preferences } = useAppStore.getState();
+        const src = await fsBridge.copyImageAsset(
+          {
+            docPath: filePath,
+            action: preferences.imageInsertAction,
+            customFolder: preferences.imageCustomFolder,
+            useRelativePath: preferences.imageUseRelativePath,
+            addDotSlash: preferences.imageAddDotSlash,
+          },
+          sourcePath,
+        );
+        view.dispatch(
+          view.state.tr.replaceSelectionWith(nodes.image.create({ src })).scrollIntoView(),
+        );
+      } catch (error: unknown) {
+        const raw = error instanceof Error ? error.message : String(error);
+        const { locale, showToast } = useAppStore.getState();
+        showToast(
+          raw === 'Please save the document first.' ? getMessages(locale).imageSaveDocFirst : raw,
+        );
+      }
+    })();
+    return true;
+  }
   if (!dispatch) return true;
   const m = getMessages(useAppStore.getState().locale);
   const src = window.prompt(m.promptImageUrl);

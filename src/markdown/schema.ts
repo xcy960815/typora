@@ -4,10 +4,27 @@ import { tableNodes } from 'prosemirror-tables';
 
 const imageAttrs = (dom: HTMLElement | string) => {
   if (typeof dom === 'string') return {};
+  let zoom: number | null = null;
+  const styleZoom = dom.style.getPropertyValue('zoom');
+  if (styleZoom.endsWith('%')) {
+    const value = Number(styleZoom.slice(0, -1));
+    zoom = value > 0 ? value : null;
+  } else if (styleZoom !== '') {
+    const value = Number(styleZoom);
+    zoom = value > 0 ? value * 100 : null;
+  }
+  if (zoom === null) {
+    const dataZoom = dom.getAttribute('data-zoom');
+    if (dataZoom !== null) {
+      const value = Number(dataZoom);
+      zoom = value > 0 ? value : null;
+    }
+  }
   return {
     src: dom.getAttribute('src') ?? '',
     alt: dom.getAttribute('alt'),
     title: dom.getAttribute('title'),
+    zoom,
   };
 };
 
@@ -141,18 +158,26 @@ export const markdownSchema = new Schema({
     },
     image: {
       inline: true,
-      attrs: { src: {}, alt: { default: null }, title: { default: null } },
+      attrs: {
+        src: {},
+        alt: { default: null },
+        title: { default: null },
+        zoom: { default: null },
+      },
       group: 'inline',
       draggable: true,
       parseDOM: [{ tag: 'img[src]', getAttrs: imageAttrs }],
-      toDOM: (node: ProseMirrorNode): DOMOutputSpec => [
-        'img',
-        {
+      toDOM: (node: ProseMirrorNode): DOMOutputSpec => {
+        const attrs: { src: string; alt?: string; title?: string; style?: string } = {
           src: String(node.attrs.src),
           alt: typeof node.attrs.alt === 'string' ? node.attrs.alt : undefined,
           title: typeof node.attrs.title === 'string' ? node.attrs.title : undefined,
-        },
-      ],
+        };
+        if (typeof node.attrs.zoom === 'number') {
+          attrs.style = `zoom: ${node.attrs.zoom}%;`;
+        }
+        return ['img', attrs];
+      },
     },
     text: { group: 'inline' },
     ...tableNodes({

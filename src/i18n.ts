@@ -135,6 +135,8 @@ const zhCN = {
   imageCustomFolderHint: '${filename} 会替换为当前文件名（不含扩展名）',
   imageUseRelativePath: '优先使用相对路径',
   imageAddDotSlash: '为相对路径添加 ./',
+  imageBroken: '图片无法加载',
+  imageSaveDocFirst: '请先保存文档后再插入相对路径图片',
 };
 
 export type Messages = typeof zhCN;
@@ -237,6 +239,8 @@ const en: Messages = {
   imageCustomFolderHint: '${filename} is replaced with the current file name (without extension).',
   imageUseRelativePath: 'Prefer relative paths',
   imageAddDotSlash: 'Prefix relative paths with ./',
+  imageBroken: 'Failed to load image',
+  imageSaveDocFirst: 'Please save the document first',
 };
 
 export const getMessages = (locale: Locale): Messages => (locale === 'en' ? en : zhCN);

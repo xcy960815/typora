@@ -1,7 +1,12 @@
-import { invoke } from '@tauri-apps/api/core';
+import { convertFileSrc, invoke } from '@tauri-apps/api/core';
 import { open, save } from '@tauri-apps/plugin-dialog';
 import { openUrl } from '@tauri-apps/plugin-opener';
-import type { FileEntry, WorkspaceSearchMatch, WorkspaceSearchResult } from '../types';
+import type {
+  FileEntry,
+  ImageAssetOptions,
+  WorkspaceSearchMatch,
+  WorkspaceSearchResult,
+} from '../types';
 
 const MARKDOWN_FILTER = { name: 'Markdown', extensions: ['md', 'markdown', 'txt'] };
 
@@ -73,6 +78,64 @@ export const openExternalUrl = (url: string): Promise<void> => {
   return Promise.resolve();
 };
 
+export const openImageDialog = (): Promise<string | null> =>
+  isTauri()
+    ? open({
+        multiple: false,
+        filters: [
+          {
+            name: 'Images',
+            extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'avif'],
+          },
+        ],
+      })
+    : Promise.resolve(null);
+
+export const saveImageAsset = (
+  options: ImageAssetOptions,
+  fileName: string,
+  bytes: Uint8Array,
+): Promise<string> => {
+  if (isTauri()) {
+    return invoke<string>('save_image_asset', { options, fileName, bytes: Array.from(bytes) });
+  }
+  const src = `/virtual-images/${String(virtualImages.size)}/${fileName}`;
+  virtualImages.set(src, URL.createObjectURL(new Blob([new Uint8Array(bytes)])));
+  return Promise.resolve(src);
+};
+
+export const copyImageAsset = (options: ImageAssetOptions, sourcePath: string): Promise<string> =>
+  isTauri()
+    ? invoke<string>('copy_image_asset', { options, sourcePath })
+    : Promise.resolve(sourcePath);
+
+export const resolveImageSrc = (src: string, docPath: string | null): string => {
+  if (/^(?:https?:|data:|blob:|asset:)/i.test(src)) return src;
+  if (!isTauri()) return virtualImages.get(src) ?? src;
+  let decoded = src;
+  try {
+    decoded = decodeURIComponent(src);
+  } catch {
+    decoded = src;
+  }
+  if (decoded.startsWith('/') || /^[a-zA-Z]:[\\/]/.test(decoded)) {
+    return convertFileSrc(decoded);
+  }
+  if (docPath === null) return src;
+  const slash = docPath.includes('\\') ? '\\' : '/';
+  const cut = Math.max(docPath.lastIndexOf('/'), docPath.lastIndexOf('\\'));
+  const segments = (cut < 0 ? docPath : docPath.slice(0, cut)).split(/[\\/]/);
+  for (const segment of decoded.split(/[\\/]/)) {
+    if (segment === '' || segment === '.') continue;
+    if (segment === '..') {
+      if (segments.length > 1) segments.pop();
+    } else {
+      segments.push(segment);
+    }
+  }
+  return convertFileSrc(segments.join(slash));
+};
+
 export const fsBridge = {
   isTauri,
   openFileDialog,
@@ -87,6 +150,10 @@ export const fsBridge = {
   deletePath,
   searchWorkspace,
   openExternalUrl,
+  openImageDialog,
+  saveImageAsset,
+  copyImageAsset,
+  resolveImageSrc,
 };
 
 // Browser preview mode: an in-memory workspace so every core flow works without Tauri.
@@ -101,6 +168,7 @@ interface VirtualNode {
 
 const virtualRoot: VirtualNode[] = [];
 const virtualFiles = new Map<string, string>();
+const virtualImages = new Map<string, string>();
 
 function normalizePath(path: string): string {
   const segments: string[] = [];

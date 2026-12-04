@@ -39,6 +39,40 @@ li.task-item[data-checked='true'] > .task-item-content {
   text-decoration: line-through;
 }
 
+.ty-image-wrap {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.ty-image-wrap img {
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+}
+
+.ty-image-wrap.ProseMirror-selectednode img {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+.ty-image-broken img {
+  display: none;
+}
+
+.ty-image-error {
+  display: none;
+}
+
+.ty-image-broken .ty-image-error {
+  display: inline-block;
+  padding: 0.45em 0.7em;
+  border: 1px dashed var(--border-color);
+  border-radius: 4px;
+  color: var(--muted-text-color);
+  font-size: 13px;
+}
+
 .ty-code-block {
   position: relative;
   margin: 0.9em 0;

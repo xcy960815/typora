@@ -78,6 +78,17 @@ describe('markdown round-trip', () => {
     expect(roundTrip('![alt](img.png "title")\n')).toBe('![alt](img.png "title")\n');
   });
 
+  it('round-trips images including relative paths and zoom html', () => {
+    expect(roundTrip('![logo](img.png)\n')).toBe('![logo](img.png)\n');
+    expect(roundTrip('![shot](./assets/pic.png)\n')).toBe('![shot](./assets/pic.png)\n');
+    expect(roundTrip('<img src="img.png" alt="x" style="zoom:50%;" />\n')).toBe(
+      '<img src="img.png" alt="x" style="zoom:50%;" />\n',
+    );
+    expect(roundTrip('before <img src="img.png" alt="x" style="zoom:50%;" /> after\n')).toBe(
+      'before <img src="img.png" alt="x" style="zoom:50%;" /> after\n',
+    );
+  });
+
   it('round-trips mixed marks and multiple blocks', () => {
     const md = '# Title\n\n**bold** and *em*\n\n- item\n';
     expect(roundTrip(md)).toBe(md);
