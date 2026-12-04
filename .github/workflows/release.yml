@@ -78,7 +78,7 @@ jobs:
             ' "$TAG_VER"
           fi
 
-      - run: pnpm tsc --noEmit && pnpm lint && pnpm test
+      - run: pnpm format:check && pnpm typecheck && pnpm lint && pnpm test
 
       - name: Generate changelog
         id: changelog

@@ -62,7 +62,9 @@ function loadPrefs(): StoredPrefs {
   return {
     theme: parsed.theme === 'night' ? 'night' : 'github',
     sidebarWidth:
-      typeof width === 'number' && Number.isFinite(width) ? Math.min(480, Math.max(180, width)) : 260,
+      typeof width === 'number' && Number.isFinite(width)
+        ? Math.min(480, Math.max(180, width))
+        : 260,
     fileViewMode: fromV2 ? (parsed.fileViewMode === 'tree' ? 'tree' : 'list') : 'list',
     fileSortBy: fromV2 ? (parsed.fileSortBy === 'name' ? 'name' : 'modified') : 'modified',
     fileSortOrder: fromV2 ? (parsed.fileSortOrder === 'asc' ? 'asc' : 'desc') : 'desc',

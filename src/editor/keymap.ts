@@ -1,4 +1,10 @@
-import { chainCommands, createParagraphNear, liftEmptyBlock, newlineInCode, splitBlock } from 'prosemirror-commands';
+import {
+  chainCommands,
+  createParagraphNear,
+  liftEmptyBlock,
+  newlineInCode,
+  splitBlock,
+} from 'prosemirror-commands';
 import { redo, undo } from 'prosemirror-history';
 import { keymap } from 'prosemirror-keymap';
 import { liftListItem, sinkListItem, splitListItem } from 'prosemirror-schema-list';
@@ -10,10 +16,12 @@ import { markdownSchema } from '../markdown/schema';
 import { executeMenuAction } from './commands';
 
 export function buildKeymap(): Plugin {
-  const bind = (action: MenuAction): Command => (state, dispatch, view) => {
-    if (!dispatch || !view || state.schema !== view.state.schema) return false;
-    return executeMenuAction(view, action);
-  };
+  const bind =
+    (action: MenuAction): Command =>
+    (state, dispatch, view) => {
+      if (!dispatch || !view || state.schema !== view.state.schema) return false;
+      return executeMenuAction(view, action);
+    };
   const listItem = markdownSchema.nodes.list_item;
   const taskItem = markdownSchema.nodes.task_item;
 
@@ -39,7 +47,9 @@ export function buildKeymap(): Plugin {
     'Shift-Enter': (state, dispatch) => {
       if (state.selection.$from.parent.type.spec.code) return false;
       if (!dispatch) return true;
-      dispatch(state.tr.replaceSelectionWith(markdownSchema.nodes.hard_break.create()).scrollIntoView());
+      dispatch(
+        state.tr.replaceSelectionWith(markdownSchema.nodes.hard_break.create()).scrollIntoView(),
+      );
       return true;
     },
     Enter: chainCommands(

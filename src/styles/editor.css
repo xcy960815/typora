@@ -14,7 +14,7 @@ li.task-item {
   gap: 0.5em;
 }
 
-li.task-item > input[type="checkbox"] {
+li.task-item > input[type='checkbox'] {
   margin-top: 0.34em;
   cursor: pointer;
   flex-shrink: 0;
@@ -34,7 +34,7 @@ li.task-item > .task-item-content > p + p {
   margin-top: 0.45em;
 }
 
-li.task-item[data-checked="true"] > .task-item-content {
+li.task-item[data-checked='true'] > .task-item-content {
   color: var(--muted-text-color);
   text-decoration: line-through;
 }

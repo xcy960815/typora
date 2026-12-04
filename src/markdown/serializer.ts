@@ -39,9 +39,7 @@ const applyMarks = (text: string, marks: readonly Mark[]): string => {
         break;
       case 'code':
         result =
-          result.startsWith('`') || result.endsWith('`')
-            ? `\` ${result} \``
-            : `\`${result}\``;
+          result.startsWith('`') || result.endsWith('`') ? `\` ${result} \`` : `\`${result}\``;
         break;
       case 'link': {
         const title = mark.attrs.title === null ? '' : ` "${String(mark.attrs.title)}"`;
@@ -69,7 +67,9 @@ const inlineText = (node: ProseMirrorNode): string => {
 
 const cellText = (cell: ProseMirrorNode): string =>
   cell.content.content
-    .map((block) => (block.type.name === 'paragraph' ? inlineText(block).replace(/ *\n/g, '<br>') : ''))
+    .map((block) =>
+      block.type.name === 'paragraph' ? inlineText(block).replace(/ *\n/g, '<br>') : '',
+    )
     .join('<br>')
     .replace(/\|/g, '\\|');
 
@@ -108,7 +108,9 @@ function serializeBlock(node: ProseMirrorNode, indent: string): string {
         .map((line) => `${indent}${line === '' ? '>' : `> ${line}`}`)
         .join('\n');
     case 'bullet_list':
-      return node.content.content.map((item) => serializeListItem(item, `${indent}- `, `${indent}    `)).join('\n');
+      return node.content.content
+        .map((item) => serializeListItem(item, `${indent}- `, `${indent}    `))
+        .join('\n');
     case 'ordered_list': {
       const order = Number(node.attrs.order);
       return node.content.content
@@ -121,8 +123,8 @@ function serializeBlock(node: ProseMirrorNode, indent: string): string {
           serializeListItem(
             item,
             `${indent}- [${item.attrs.checked ? 'x' : ' '}] `,
-            `${indent}    `
-          )
+            `${indent}    `,
+          ),
         )
         .join('\n');
     case 'code_block': {

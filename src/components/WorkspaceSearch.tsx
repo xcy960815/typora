@@ -22,7 +22,9 @@ export function WorkspaceSearch() {
       return;
     }
     const timer = window.setTimeout(() => {
-      void fsBridge.searchWorkspace(folderPath, query, caseSensitive, wholeWord, useRegex).then(setResults);
+      void fsBridge
+        .searchWorkspace(folderPath, query, caseSensitive, wholeWord, useRegex)
+        .then(setResults);
     }, 250);
     return () => window.clearTimeout(timer);
   }, [folderPath, query, caseSensitive, wholeWord, useRegex]);

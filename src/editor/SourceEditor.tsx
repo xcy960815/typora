@@ -20,7 +20,9 @@ const setFind = StateEffect.define<SourceFind>();
 
 function compileFind(options: FindOptions): RegExp | null {
   if (!options.query) return null;
-  const source = options.useRegex ? options.query : options.query.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
+  const source = options.useRegex
+    ? options.query
+    : options.query.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
   const body = options.wholeWord ? `\\b(?:${source})\\b` : source;
   try {
     return new RegExp(body, options.caseSensitive ? 'g' : 'gi');
@@ -72,7 +74,8 @@ const findField = StateField.define<SourceFind>({
       return Decoration.set(
         value.matches.map((match, index) =>
           Decoration.mark({
-            class: index === value.activeIndex ? 'ty-find-match ty-find-match-active' : 'ty-find-match',
+            class:
+              index === value.activeIndex ? 'ty-find-match ty-find-match-active' : 'ty-find-match',
           }).range(match.from, match.to),
         ),
       );
@@ -110,7 +113,10 @@ function replaceSourceCurrent(view: EditorView, replacement: string): FindStatus
   const prev = view.state.field(findField);
   const current = prev.matches[prev.activeIndex];
   if (!prev.options || !current) return findStatus(prev);
-  const nextText = view.state.doc.sliceString(0, current.from) + replacement + view.state.doc.sliceString(current.to);
+  const nextText =
+    view.state.doc.sliceString(0, current.from) +
+    replacement +
+    view.state.doc.sliceString(current.to);
   const matches = sourceMatches(nextText, prev.options);
   const activeIndex = matches.length === 0 ? 0 : Math.min(prev.activeIndex, matches.length - 1);
   const next: SourceFind = { options: prev.options, matches, activeIndex };
@@ -288,7 +294,9 @@ export const SourceEditor = forwardRef<EditorHandle>(function SourceEditor(_prop
             );
           } else if (update.selectionSet) {
             const sel = update.state.selection.main;
-            store.updateSelectionStats(sel.empty ? '' : update.state.doc.sliceString(sel.from, sel.to));
+            store.updateSelectionStats(
+              sel.empty ? '' : update.state.doc.sliceString(sel.from, sel.to),
+            );
           }
         }),
       ],

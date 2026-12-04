@@ -1,4 +1,9 @@
-import { InputRule, inputRules, textblockTypeInputRule, wrappingInputRule } from 'prosemirror-inputrules';
+import {
+  InputRule,
+  inputRules,
+  textblockTypeInputRule,
+  wrappingInputRule,
+} from 'prosemirror-inputrules';
 import { Fragment, type MarkType, type Node } from 'prosemirror-model';
 import { EditorState, TextSelection, type Plugin } from 'prosemirror-state';
 import { markdownSchema } from '../markdown/schema';
@@ -8,28 +13,42 @@ const marks = markdownSchema.marks;
 
 // The trigger character is not in the document yet, so the paragraph is "only
 // the marker" when the match starts at its beginning and the cursor is at its end.
-function loneParagraph(state: EditorState, start: number, end: number): { from: number; to: number; parent: Node; index: number } | null {
+function loneParagraph(
+  state: EditorState,
+  start: number,
+  end: number,
+): { from: number; to: number; parent: Node; index: number } | null {
   const $start = state.doc.resolve(start);
-  if ($start.parent.type !== nodes.paragraph || $start.parentOffset !== 0 || end !== $start.end()) return null;
-  return { from: $start.before(), to: $start.after(), parent: $start.node(-1), index: $start.index(-1) };
+  if ($start.parent.type !== nodes.paragraph || $start.parentOffset !== 0 || end !== $start.end())
+    return null;
+  return {
+    from: $start.before(),
+    to: $start.after(),
+    parent: $start.node(-1),
+    index: $start.index(-1),
+  };
 }
 
 export function buildInputRules(): Plugin {
   const inlineMark = (pattern: RegExp, markType: MarkType): InputRule =>
-    new InputRule(pattern, (state, match, start, end) => {
-      const full = match[0];
-      const inner = match[1];
-      if (!full || !inner) return null;
-      const open = (full.length - inner.length) / 2;
-      const from = start + open;
-      const to = from + inner.length;
-      if (to > end) return null;
-      const tr = state.tr.addMark(from, to, markType.create());
-      if (to < end) tr.delete(to, end);
-      tr.delete(start, from);
-      tr.removeStoredMark(markType);
-      return tr;
-    }, { inCodeMark: false });
+    new InputRule(
+      pattern,
+      (state, match, start, end) => {
+        const full = match[0];
+        const inner = match[1];
+        if (!full || !inner) return null;
+        const open = (full.length - inner.length) / 2;
+        const from = start + open;
+        const to = from + inner.length;
+        if (to > end) return null;
+        const tr = state.tr.addMark(from, to, markType.create());
+        if (to < end) tr.delete(to, end);
+        tr.delete(start, from);
+        tr.removeStoredMark(markType);
+        return tr;
+      },
+      { inCodeMark: false },
+    );
 
   return inputRules({
     rules: [
@@ -46,7 +65,12 @@ export function buildInputRules(): Plugin {
       new InputRule(/^-\s\[([ xX])\]\s$/, (state, match, start, end) => {
         const range = loneParagraph(state, start, end);
         const flag = match[1];
-        if (!range || !flag || !range.parent.canReplaceWith(range.index, range.index + 1, nodes.task_list)) return null;
+        if (
+          !range ||
+          !flag ||
+          !range.parent.canReplaceWith(range.index, range.index + 1, nodes.task_list)
+        )
+          return null;
         const item = nodes.task_item.create({ checked: flag !== ' ' }, nodes.paragraph.create());
         const tr = state.tr.replaceWith(range.from, range.to, nodes.task_list.create(null, item));
         tr.setSelection(TextSelection.near(tr.doc.resolve(range.from + 1), 1));

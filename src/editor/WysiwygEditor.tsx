@@ -1,4 +1,11 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type RefObject } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type RefObject,
+} from 'react';
 import { baseKeymap } from 'prosemirror-commands';
 import { dropCursor } from 'prosemirror-dropcursor';
 import { gapCursor } from 'prosemirror-gapcursor';
@@ -46,195 +53,202 @@ function createPlugins(focusMode: boolean): Plugin[] {
   ];
 }
 
-export const WysiwygEditor = forwardRef<EditorHandle, { paneRef: RefObject<HTMLDivElement | null> }>(
-  function WysiwygEditor({ paneRef }, ref) {
-    const docVersion = useAppStore((state) => state.docVersion);
-    const focusMode = useAppStore((state) => state.focusMode);
-    const typewriterMode = useAppStore((state) => state.typewriterMode);
-    const theme = useAppStore((state) => state.theme);
-    const locale = useAppStore((state) => state.locale);
-    const mountRef = useRef<HTMLDivElement>(null);
-    const viewRef = useRef<EditorView | null>(null);
-    const paneLive = useRef(paneRef);
-    const themeRef = useRef(theme);
-    const typewriterRef = useRef(typewriterMode);
-    const codeViews = useRef(new Set<CodeBlockView>());
-    const skipDocSync = useRef(true);
-    const [viewState, setViewState] = useState<EditorView | null>(null);
-    const [activeTable, setActiveTable] = useState<ActiveTableInfo | null>(null);
-    paneLive.current = paneRef;
-    themeRef.current = theme;
-    typewriterRef.current = typewriterMode;
+export const WysiwygEditor = forwardRef<
+  EditorHandle,
+  { paneRef: RefObject<HTMLDivElement | null> }
+>(function WysiwygEditor({ paneRef }, ref) {
+  const docVersion = useAppStore((state) => state.docVersion);
+  const focusMode = useAppStore((state) => state.focusMode);
+  const typewriterMode = useAppStore((state) => state.typewriterMode);
+  const theme = useAppStore((state) => state.theme);
+  const locale = useAppStore((state) => state.locale);
+  const mountRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<EditorView | null>(null);
+  const paneLive = useRef(paneRef);
+  const themeRef = useRef(theme);
+  const typewriterRef = useRef(typewriterMode);
+  const codeViews = useRef(new Set<CodeBlockView>());
+  const skipDocSync = useRef(true);
+  const [viewState, setViewState] = useState<EditorView | null>(null);
+  const [activeTable, setActiveTable] = useState<ActiveTableInfo | null>(null);
+  paneLive.current = paneRef;
+  themeRef.current = theme;
+  typewriterRef.current = typewriterMode;
 
-    useEffect(() => {
-      const mount = mountRef.current;
-      if (!mount) return;
-      let typewriterFrame = 0;
-      const view = new EditorView(mount, {
-        state: EditorState.create({
-          doc: parseMarkdown(useAppStore.getState().content),
-          plugins: createPlugins(useAppStore.getState().focusMode),
-        }),
-        nodeViews: {
-          code_block(node, editorView, getPos) {
-            const block = new CodeBlockView(node, editorView, getPos, themeRef.current);
-            codeViews.current.add(block);
-            const destroy = block.destroy.bind(block);
-            block.destroy = () => {
-              codeViews.current.delete(block);
-              destroy();
-            };
-            return block;
-          },
+  useEffect(() => {
+    const mount = mountRef.current;
+    if (!mount) return;
+    let typewriterFrame = 0;
+    const view = new EditorView(mount, {
+      state: EditorState.create({
+        doc: parseMarkdown(useAppStore.getState().content),
+        plugins: createPlugins(useAppStore.getState().focusMode),
+      }),
+      nodeViews: {
+        code_block(node, editorView, getPos) {
+          const block = new CodeBlockView(node, editorView, getPos, themeRef.current);
+          codeViews.current.add(block);
+          const destroy = block.destroy.bind(block);
+          block.destroy = () => {
+            codeViews.current.delete(block);
+            destroy();
+          };
+          return block;
         },
-        dispatchTransaction(this: EditorView, tr: Transaction) {
-          const nextState = this.state.apply(tr);
-          this.updateState(nextState);
-          if (!tr.docChanged && !tr.selectionSet) return;
-          const { from, to } = nextState.selection;
-          const selectionText = from === to ? '' : nextState.doc.textBetween(from, to, '\n');
-          if (tr.docChanged) {
-            const md = serializeMarkdown(nextState.doc);
-            useAppStore.getState().updateDocumentContent(
+      },
+      dispatchTransaction(this: EditorView, tr: Transaction) {
+        const nextState = this.state.apply(tr);
+        this.updateState(nextState);
+        if (!tr.docChanged && !tr.selectionSet) return;
+        const { from, to } = nextState.selection;
+        const selectionText = from === to ? '' : nextState.doc.textBetween(from, to, '\n');
+        if (tr.docChanged) {
+          const md = serializeMarkdown(nextState.doc);
+          useAppStore
+            .getState()
+            .updateDocumentContent(
               md,
               extractOutlineFromDoc(nextState.doc),
               computeDocumentStats(md, selectionText),
             );
-          } else {
-            useAppStore.getState().updateSelectionStats(selectionText);
-          }
-          setActiveTable((prev) => {
-            const next = getActiveTableInfo(nextState);
-            if (prev?.pos === next?.pos && prev?.align === next?.align) return prev;
-            return next;
-          });
-          if (!typewriterRef.current) return;
-          const head = nextState.selection.head;
-          window.cancelAnimationFrame(typewriterFrame);
-          typewriterFrame = window.requestAnimationFrame(() => {
-            const pane = paneLive.current.current;
-            if (!pane) return;
-            const coords = this.coordsAtPos(head);
-            const paneRect = pane.getBoundingClientRect();
-            pane.scrollTop += coords.top - paneRect.top - pane.clientHeight / 2;
-          });
-        },
-      });
-      viewRef.current = view;
-      setViewState(view);
-      setActiveTable(getActiveTableInfo(view.state));
-      return () => {
+        } else {
+          useAppStore.getState().updateSelectionStats(selectionText);
+        }
+        setActiveTable((prev) => {
+          const next = getActiveTableInfo(nextState);
+          if (prev?.pos === next?.pos && prev?.align === next?.align) return prev;
+          return next;
+        });
+        if (!typewriterRef.current) return;
+        const head = nextState.selection.head;
         window.cancelAnimationFrame(typewriterFrame);
-        view.destroy();
-        viewRef.current = null;
-      };
-    }, []);
+        typewriterFrame = window.requestAnimationFrame(() => {
+          const pane = paneLive.current.current;
+          if (!pane) return;
+          const coords = this.coordsAtPos(head);
+          const paneRect = pane.getBoundingClientRect();
+          pane.scrollTop += coords.top - paneRect.top - pane.clientHeight / 2;
+        });
+      },
+    });
+    viewRef.current = view;
+    setViewState(view);
+    setActiveTable(getActiveTableInfo(view.state));
+    return () => {
+      window.cancelAnimationFrame(typewriterFrame);
+      view.destroy();
+      viewRef.current = null;
+    };
+  }, []);
 
-    useEffect(() => {
-      if (skipDocSync.current) {
-        skipDocSync.current = false;
-        return;
-      }
-      const view = viewRef.current;
-      if (!view) return;
-      view.updateState(
-        EditorState.create({
-          doc: parseMarkdown(useAppStore.getState().content),
-          plugins: createPlugins(useAppStore.getState().focusMode),
-        }),
-      );
-      setActiveTable(null);
-    }, [docVersion]);
-
-    useEffect(() => {
-      const view = viewRef.current;
-      if (!view || focusModePluginKey.getState(view.state) === focusMode) return;
-      view.dispatch(view.state.tr.setMeta(focusModePluginKey, focusMode));
-    }, [focusMode]);
-
-    useEffect(() => {
-      for (const block of codeViews.current) block.setTheme(theme);
-    }, [theme]);
-
-    useEffect(() => {
-      for (const block of codeViews.current) block.setPlaceholder(getMessages(locale).codeLanguagePlaceholder);
-    }, [locale]);
-
-    useImperativeHandle(
-      ref,
-      (): EditorHandle => ({
-        runCommand(action) {
-          const view = viewRef.current;
-          return view ? executeMenuAction(view, action) : false;
-        },
-        scrollToHeading(heading) {
-          const view = viewRef.current;
-          if (!view) return;
-          const doc = view.state.doc;
-          let pos: number | null = heading.pos > 0 && heading.pos <= doc.content.size ? heading.pos : null;
-          if (pos === null) {
-            const ordinal = useAppStore.getState().outline.findIndex((item) => item.id === heading.id);
-            let seen = 0;
-            let byText: number | null = null;
-            doc.descendants((node, nodePos) => {
-              if (node.type.name !== 'heading') return;
-              if (seen === ordinal) pos = nodePos;
-              if (
-                byText === null &&
-                node.textContent === heading.text &&
-                Number(node.attrs.level) === heading.level
-              ) {
-                byText = nodePos;
-              }
-              seen += 1;
-            });
-            if (pos === null) pos = byText;
-          }
-          if (pos === null) return;
-          view.dispatch(view.state.tr.setSelection(TextSelection.near(doc.resolve(pos))));
-          const dom = view.nodeDOM(pos);
-          if (dom instanceof HTMLElement) dom.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        },
-        find(options) {
-          const view = viewRef.current;
-          return view ? runFindInView(view, options) : { current: 0, total: 0 };
-        },
-        findNext() {
-          const view = viewRef.current;
-          return view ? stepFindInView(view, 1) : { current: 0, total: 0 };
-        },
-        findPrev() {
-          const view = viewRef.current;
-          return view ? stepFindInView(view, -1) : { current: 0, total: 0 };
-        },
-        replaceCurrent(replacement) {
-          const view = viewRef.current;
-          return view ? replaceCurrentInView(view, replacement) : { current: 0, total: 0 };
-        },
-        replaceAll(replacement) {
-          const view = viewRef.current;
-          return view ? replaceAllInView(view, replacement) : 0;
-        },
-        clearFind() {
-          const view = viewRef.current;
-          if (view) clearFindInView(view);
-        },
-        focus() {
-          viewRef.current?.focus();
-        },
+  useEffect(() => {
+    if (skipDocSync.current) {
+      skipDocSync.current = false;
+      return;
+    }
+    const view = viewRef.current;
+    if (!view) return;
+    view.updateState(
+      EditorState.create({
+        doc: parseMarkdown(useAppStore.getState().content),
+        plugins: createPlugins(useAppStore.getState().focusMode),
       }),
-      [],
     );
+    setActiveTable(null);
+  }, [docVersion]);
 
-    const writeClass = [focusMode ? 'ty-focus-mode' : '', typewriterMode ? 'ty-typewriter-mode' : '']
-      .filter((name) => name !== '')
-      .join(' ');
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view || focusModePluginKey.getState(view.state) === focusMode) return;
+    view.dispatch(view.state.tr.setMeta(focusModePluginKey, focusMode));
+  }, [focusMode]);
 
-    return (
-      <>
-        <div id="write" ref={mountRef} className={writeClass === '' ? undefined : writeClass} />
-        <TableToolbar view={viewState} tableInfo={activeTable} />
-      </>
-    );
-  },
-);
+  useEffect(() => {
+    for (const block of codeViews.current) block.setTheme(theme);
+  }, [theme]);
+
+  useEffect(() => {
+    for (const block of codeViews.current)
+      block.setPlaceholder(getMessages(locale).codeLanguagePlaceholder);
+  }, [locale]);
+
+  useImperativeHandle(
+    ref,
+    (): EditorHandle => ({
+      runCommand(action) {
+        const view = viewRef.current;
+        return view ? executeMenuAction(view, action) : false;
+      },
+      scrollToHeading(heading) {
+        const view = viewRef.current;
+        if (!view) return;
+        const doc = view.state.doc;
+        let pos: number | null =
+          heading.pos > 0 && heading.pos <= doc.content.size ? heading.pos : null;
+        if (pos === null) {
+          const ordinal = useAppStore
+            .getState()
+            .outline.findIndex((item) => item.id === heading.id);
+          let seen = 0;
+          let byText: number | null = null;
+          doc.descendants((node, nodePos) => {
+            if (node.type.name !== 'heading') return;
+            if (seen === ordinal) pos = nodePos;
+            if (
+              byText === null &&
+              node.textContent === heading.text &&
+              Number(node.attrs.level) === heading.level
+            ) {
+              byText = nodePos;
+            }
+            seen += 1;
+          });
+          if (pos === null) pos = byText;
+        }
+        if (pos === null) return;
+        view.dispatch(view.state.tr.setSelection(TextSelection.near(doc.resolve(pos))));
+        const dom = view.nodeDOM(pos);
+        if (dom instanceof HTMLElement) dom.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      },
+      find(options) {
+        const view = viewRef.current;
+        return view ? runFindInView(view, options) : { current: 0, total: 0 };
+      },
+      findNext() {
+        const view = viewRef.current;
+        return view ? stepFindInView(view, 1) : { current: 0, total: 0 };
+      },
+      findPrev() {
+        const view = viewRef.current;
+        return view ? stepFindInView(view, -1) : { current: 0, total: 0 };
+      },
+      replaceCurrent(replacement) {
+        const view = viewRef.current;
+        return view ? replaceCurrentInView(view, replacement) : { current: 0, total: 0 };
+      },
+      replaceAll(replacement) {
+        const view = viewRef.current;
+        return view ? replaceAllInView(view, replacement) : 0;
+      },
+      clearFind() {
+        const view = viewRef.current;
+        if (view) clearFindInView(view);
+      },
+      focus() {
+        viewRef.current?.focus();
+      },
+    }),
+    [],
+  );
+
+  const writeClass = [focusMode ? 'ty-focus-mode' : '', typewriterMode ? 'ty-typewriter-mode' : '']
+    .filter((name) => name !== '')
+    .join(' ');
+
+  return (
+    <>
+      <div id="write" ref={mountRef} className={writeClass === '' ? undefined : writeClass} />
+      <TableToolbar view={viewState} tableInfo={activeTable} />
+    </>
+  );
+});

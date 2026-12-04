@@ -1,5 +1,14 @@
 import { useState } from 'react';
-import { ChevronDown, FilePlus, Files, FolderOpen, List, ListTree, RefreshCw, Search } from 'lucide-react';
+import {
+  ChevronDown,
+  FilePlus,
+  Files,
+  FolderOpen,
+  List,
+  ListTree,
+  RefreshCw,
+  Search,
+} from 'lucide-react';
 import { getMessages } from '../i18n';
 import type { OutlineHeading } from '../types';
 import { useAppStore } from '../store/appStore';
@@ -7,7 +16,11 @@ import { FileTree } from './FileTree';
 import { OutlinePanel } from './OutlinePanel';
 import { WorkspaceSearch } from './WorkspaceSearch';
 
-export function Sidebar({ onSelectHeading }: { onSelectHeading: (heading: OutlineHeading) => void }) {
+export function Sidebar({
+  onSelectHeading,
+}: {
+  onSelectHeading: (heading: OutlineHeading) => void;
+}) {
   const {
     sidebarOpen,
     sidebarTab,

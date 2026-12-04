@@ -4,7 +4,11 @@ import { getMessages } from '../i18n';
 import type { OutlineHeading } from '../types';
 import { useAppStore } from '../store/appStore';
 
-export function OutlinePanel({ onSelectHeading }: { onSelectHeading: (heading: OutlineHeading) => void }) {
+export function OutlinePanel({
+  onSelectHeading,
+}: {
+  onSelectHeading: (heading: OutlineHeading) => void;
+}) {
   const outline = useAppStore((state) => state.outline);
   const locale = useAppStore((state) => state.locale);
   const m = getMessages(locale);

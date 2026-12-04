@@ -26,7 +26,9 @@ export function createFocusModePlugin(initialEnabled = false): Plugin {
         const decorations: Decoration[] = [];
         state.doc.forEach((node, offset) => {
           if (offset === active) return;
-          decorations.push(Decoration.node(offset, offset + node.nodeSize, { class: 'ty-focus-dim' }));
+          decorations.push(
+            Decoration.node(offset, offset + node.nodeSize, { class: 'ty-focus-dim' }),
+          );
         });
         return decorations.length === 0 ? null : DecorationSet.create(state.doc, decorations);
       },
@@ -51,7 +53,9 @@ function isFindPluginState(value: unknown): value is FindPluginState {
 
 function compileFind(options: FindOptions): RegExp | null {
   if (!options.query) return null;
-  const source = options.useRegex ? options.query : options.query.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
+  const source = options.useRegex
+    ? options.query
+    : options.query.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
   const body = options.wholeWord ? `\\b(?:${source})\\b` : source;
   try {
     return new RegExp(body, options.caseSensitive ? 'g' : 'gi');
@@ -117,18 +121,28 @@ export function createFindPlugin(): Plugin {
       decorations(state) {
         const pluginState = findPluginKey.getState(state);
         if (!pluginState || pluginState.matches.length === 0) return null;
-        return DecorationSet.create(state.doc, pluginState.matches.map((match, index) =>
-          Decoration.inline(match.from, match.to, {
-            class: index === pluginState.activeIndex ? 'ty-find-match ty-find-match-active' : 'ty-find-match',
-          }),
-        ));
+        return DecorationSet.create(
+          state.doc,
+          pluginState.matches.map((match, index) =>
+            Decoration.inline(match.from, match.to, {
+              class:
+                index === pluginState.activeIndex
+                  ? 'ty-find-match ty-find-match-active'
+                  : 'ty-find-match',
+            }),
+          ),
+        );
       },
     },
   });
 }
 
 export function runFindInView(view: EditorView, options: FindOptions): FindStatus {
-  const next: FindPluginState = { options, matches: findMatches(view.state.doc, options), activeIndex: 0 };
+  const next: FindPluginState = {
+    options,
+    matches: findMatches(view.state.doc, options),
+    activeIndex: 0,
+  };
   revealFind(view, next);
   return findStatus(next);
 }
@@ -157,7 +171,8 @@ export function replaceCurrentInView(view: EditorView, replacement: string): Fin
     activeIndex: matches.length === 0 ? 0 : Math.min(prev.activeIndex, matches.length - 1),
   };
   const active = next.matches[next.activeIndex];
-  if (active) tr.setSelection(TextSelection.create(tr.doc, active.from, active.to)).scrollIntoView();
+  if (active)
+    tr.setSelection(TextSelection.create(tr.doc, active.from, active.to)).scrollIntoView();
   tr.setMeta(findPluginKey, next);
   view.dispatch(tr);
   return findStatus(next);
@@ -179,7 +194,9 @@ export function replaceAllInView(view: EditorView, replacement: string): number 
 }
 
 export function clearFindInView(view: EditorView): void {
-  view.dispatch(view.state.tr.setMeta(findPluginKey, { options: null, matches: [], activeIndex: 0 }));
+  view.dispatch(
+    view.state.tr.setMeta(findPluginKey, { options: null, matches: [], activeIndex: 0 }),
+  );
 }
 
 function taskCheckbox(event: Event): HTMLInputElement | null {
@@ -208,7 +225,12 @@ function toggleTaskCheckbox(view: EditorView, input: HTMLInputElement): void {
     }
   }
   if (!node || node.type !== taskItem) return;
-  view.dispatch(view.state.tr.setNodeMarkup(nodePos, undefined, { ...node.attrs, checked: !node.attrs.checked }));
+  view.dispatch(
+    view.state.tr.setNodeMarkup(nodePos, undefined, {
+      ...node.attrs,
+      checked: !node.attrs.checked,
+    }),
+  );
 }
 
 export function createEditorInteractionPlugin(): Plugin {

@@ -93,14 +93,16 @@ export class CodeBlockView implements NodeView {
       state: EditorState.create({
         doc: node.textContent,
         extensions: [
-          Prec.high(keymap.of([
-            { key: 'ArrowUp', run: () => this.leave(-1) },
-            { key: 'ArrowDown', run: () => this.leave(1) },
-            { key: 'Backspace', run: () => this.breakOut() },
-            { key: 'Mod-Enter', run: () => this.exitBelow() },
-            { key: 'Mod-z', run: () => this.runHistory(false) },
-            { key: 'Mod-Shift-z', run: () => this.runHistory(true) },
-          ])),
+          Prec.high(
+            keymap.of([
+              { key: 'ArrowUp', run: () => this.leave(-1) },
+              { key: 'ArrowDown', run: () => this.leave(1) },
+              { key: 'Backspace', run: () => this.breakOut() },
+              { key: 'Mod-Enter', run: () => this.exitBelow() },
+              { key: 'Mod-z', run: () => this.runHistory(false) },
+              { key: 'Mod-Shift-z', run: () => this.runHistory(true) },
+            ]),
+          ),
           keymap.of(defaultKeymap),
           drawSelection(),
           syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
@@ -127,9 +129,10 @@ export class CodeBlockView implements NodeView {
       effects.push(this.langCompartment.reconfigure(languageSupport(language)));
     }
     const text = node.textContent;
-    const changes = text === this.cm.state.doc.toString()
-      ? undefined
-      : { from: 0, to: this.cm.state.doc.length, insert: text };
+    const changes =
+      text === this.cm.state.doc.toString()
+        ? undefined
+        : { from: 0, to: this.cm.state.doc.length, insert: text };
     if (effects.length === 0 && !changes) return true;
     this.updating = true;
     this.cm.dispatch({ changes, effects });
@@ -155,7 +158,10 @@ export class CodeBlockView implements NodeView {
 
   stopEvent(event: Event): boolean {
     const target = event.target;
-    return target instanceof globalThis.Node && (this.cm.dom.contains(target) || this.langInput.contains(target));
+    return (
+      target instanceof globalThis.Node &&
+      (this.cm.dom.contains(target) || this.langInput.contains(target))
+    );
   }
 
   ignoreMutation(): boolean {
@@ -181,7 +187,9 @@ export class CodeBlockView implements NodeView {
     if (!current) return;
     const language = this.langInput.value.trim();
     if (language === String(current.attrs.language ?? '')) return;
-    this.view.dispatch(this.view.state.tr.setNodeMarkup(pos, undefined, { ...current.attrs, language }));
+    this.view.dispatch(
+      this.view.state.tr.setNodeMarkup(pos, undefined, { ...current.attrs, language }),
+    );
   }
 
   private syncFromCodeMirror(): void {
@@ -199,7 +207,8 @@ export class CodeBlockView implements NodeView {
   private leave(direction: -1 | 1): boolean {
     const head = this.cm.state.selection.main.head;
     const doc = this.cm.state.doc;
-    if (direction < 0 ? doc.lineAt(head).from !== 0 : doc.lineAt(head).to !== doc.length) return false;
+    if (direction < 0 ? doc.lineAt(head).from !== 0 : doc.lineAt(head).to !== doc.length)
+      return false;
     const pos = this.getPos();
     if (pos === undefined) return true;
     const current = this.view.state.doc.nodeAt(pos);

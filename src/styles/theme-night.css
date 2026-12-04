@@ -1,4 +1,4 @@
-[data-theme="night"] {
+[data-theme='night'] {
   --bg-color: #282c34;
   --text-color: #d8dee9;
   --muted-text-color: #8b95a7;
@@ -19,28 +19,28 @@
   --panel-shadow: 0 10px 32px rgba(0, 0, 0, 0.48);
 }
 
-[data-theme="night"] body {
+[data-theme='night'] body {
   -webkit-font-smoothing: auto;
 }
 
-[data-theme="night"] #write img {
+[data-theme='night'] #write img {
   opacity: 0.85;
 }
 
-[data-theme="night"] #write img:hover {
+[data-theme='night'] #write img:hover {
   opacity: 1;
 }
 
-[data-theme="night"] #write th {
+[data-theme='night'] #write th {
   border-bottom-width: 2px;
 }
 
-[data-theme="night"] #write a {
+[data-theme='night'] #write a {
   text-decoration: underline;
   text-decoration-color: rgba(97, 175, 239, 0.4);
   text-underline-offset: 2px;
 }
 
-[data-theme="night"] #write a:hover {
+[data-theme='night'] #write a:hover {
   text-decoration-color: var(--accent-color);
 }

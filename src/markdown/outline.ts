@@ -67,4 +67,3 @@ export function extractOutlineFromMarkdown(md: string): OutlineHeading[] {
   });
   return headings;
 }
-

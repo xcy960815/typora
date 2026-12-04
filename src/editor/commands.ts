@@ -54,7 +54,12 @@ export function setTableColAlign(align: 'left' | 'center' | 'right' | null): Com
     const column = map.findCell($cell.pos - table.start).left;
     if (!dispatch) return true;
     const tr = state.tr;
-    for (const rel of map.cellsInRect({ left: column, right: column + 1, top: 0, bottom: map.height })) {
+    for (const rel of map.cellsInRect({
+      left: column,
+      right: column + 1,
+      top: 0,
+      bottom: map.height,
+    })) {
       const cell = table.node.nodeAt(rel);
       if (!cell || cell.attrs.align === align) continue;
       tr.setNodeMarkup(table.start + rel, undefined, { ...cell.attrs, align });
@@ -71,14 +76,19 @@ export function toggleTaskList(state: EditorState, dispatch?: (tr: Transaction) 
   const { $from } = state.selection;
   for (let depth = $from.depth; depth > 0; depth -= 1) {
     const node = $from.node(depth);
-    if (node.type === taskItem || node.type === taskList) return liftListItem(taskItem)(state, dispatch);
+    if (node.type === taskItem || node.type === taskList)
+      return liftListItem(taskItem)(state, dispatch);
     if (node.type !== nodes.bullet_list && node.type !== nodes.ordered_list) continue;
     if (!dispatch) return true;
     const items: Node[] = [];
     node.forEach((child) => {
       items.push(taskItem.create({ checked: false }, child.content));
     });
-    dispatch(state.tr.replaceWith($from.before(depth), $from.after(depth), taskList.create(null, items)).scrollIntoView());
+    dispatch(
+      state.tr
+        .replaceWith($from.before(depth), $from.after(depth), taskList.create(null, items))
+        .scrollIntoView(),
+    );
     return true;
   }
   return wrapInList(taskList)(state, dispatch);
@@ -150,7 +160,8 @@ function toggleBlockquote(state: EditorState, dispatch?: (tr: Transaction) => vo
 
 function toggleCodeBlock(state: EditorState, dispatch?: (tr: Transaction) => void): boolean {
   const code = nodes.code_block;
-  if (state.selection.$from.parent.type === code) return setBlockType(nodes.paragraph)(state, dispatch);
+  if (state.selection.$from.parent.type === code)
+    return setBlockType(nodes.paragraph)(state, dispatch);
   return setBlockType(code, { language: '' })(state, dispatch);
 }
 
@@ -158,14 +169,17 @@ function insertTable(state: EditorState, dispatch?: (tr: Transaction) => void): 
   const { $from } = state.selection;
   if ($from.depth === 0) return false;
   const paragraph = () => nodes.paragraph.create();
-  const cell = (header: boolean) => (header ? nodes.table_header : nodes.table_cell).create(null, paragraph());
-  const row = (header: boolean) => nodes.table_row.create(null, [cell(header), cell(header), cell(header)]);
+  const cell = (header: boolean) =>
+    (header ? nodes.table_header : nodes.table_cell).create(null, paragraph());
+  const row = (header: boolean) =>
+    nodes.table_row.create(null, [cell(header), cell(header), cell(header)]);
   const table = nodes.table.create(null, [row(true), row(false), row(false)]);
   const parent = $from.node(-1);
   const index = $from.index(-1);
   const start = $from.before();
   const end = $from.after();
-  const replace = $from.parent.content.size === 0 && parent.canReplaceWith(index, index + 1, table.type);
+  const replace =
+    $from.parent.content.size === 0 && parent.canReplaceWith(index, index + 1, table.type);
   if (!replace && !parent.canReplace(index + 1, index + 1, Fragment.from(table))) return false;
   if (!dispatch) return true;
   const at = replace ? start : end;
@@ -203,7 +217,9 @@ function insertLink(state: EditorState, dispatch?: (tr: Transaction) => void): b
   if (!href) return false;
   const link = marks.link.create({ href });
   if (state.selection.empty) {
-    dispatch(state.tr.replaceSelectionWith(state.schema.text(href, [link]), false).scrollIntoView());
+    dispatch(
+      state.tr.replaceSelectionWith(state.schema.text(href, [link]), false).scrollIntoView(),
+    );
     return true;
   }
   dispatch(state.tr.addMark(state.selection.from, state.selection.to, link).scrollIntoView());

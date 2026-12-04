@@ -4,7 +4,11 @@ import { tableNodes } from 'prosemirror-tables';
 
 const imageAttrs = (dom: HTMLElement | string) => {
   if (typeof dom === 'string') return {};
-  return { src: dom.getAttribute('src') ?? '', alt: dom.getAttribute('alt'), title: dom.getAttribute('title') };
+  return {
+    src: dom.getAttribute('src') ?? '',
+    alt: dom.getAttribute('alt'),
+    title: dom.getAttribute('title'),
+  };
 };
 
 const linkAttrs = (dom: HTMLElement | string) => {
@@ -15,7 +19,10 @@ const linkAttrs = (dom: HTMLElement | string) => {
 const codeBlockAttrs = (dom: HTMLElement | string) => {
   if (typeof dom === 'string') return {};
   const code = dom.querySelector('code');
-  return { language: dom.getAttribute('data-language') ?? code?.className.match(/language-([\w-]+)/)?.[1] ?? '' };
+  return {
+    language:
+      dom.getAttribute('data-language') ?? code?.className.match(/language-([\w-]+)/)?.[1] ?? '',
+  };
 };
 
 export const markdownSchema = new Schema({
@@ -58,7 +65,8 @@ export const markdownSchema = new Schema({
       parseDOM: [
         {
           tag: 'ol',
-          getAttrs: (dom: HTMLElement | string) => (typeof dom === 'string' ? {} : { order: Number(dom.getAttribute('start') ?? 1) }),
+          getAttrs: (dom: HTMLElement | string) =>
+            typeof dom === 'string' ? {} : { order: Number(dom.getAttribute('start') ?? 1) },
         },
       ],
       toDOM: (node: ProseMirrorNode): DOMOutputSpec =>
@@ -113,7 +121,11 @@ export const markdownSchema = new Schema({
       code: true,
       defining: true,
       parseDOM: [{ tag: 'pre', preserveWhitespace: 'full', getAttrs: codeBlockAttrs }],
-      toDOM: (node: ProseMirrorNode): DOMOutputSpec => ['pre', { 'data-language': String(node.attrs.language ?? '') }, ['code', 0]],
+      toDOM: (node: ProseMirrorNode): DOMOutputSpec => [
+        'pre',
+        { 'data-language': String(node.attrs.language ?? '') },
+        ['code', 0],
+      ],
     },
     horizontal_rule: {
       group: 'block',
@@ -158,7 +170,10 @@ export const markdownSchema = new Schema({
     }),
   },
   marks: {
-    strong: { parseDOM: [{ tag: 'strong' }, { tag: 'b' }], toDOM: (): DOMOutputSpec => ['strong', 0] },
+    strong: {
+      parseDOM: [{ tag: 'strong' }, { tag: 'b' }],
+      toDOM: (): DOMOutputSpec => ['strong', 0],
+    },
     em: { parseDOM: [{ tag: 'em' }, { tag: 'i' }], toDOM: (): DOMOutputSpec => ['em', 0] },
     code: {
       excludes: '_',
@@ -167,7 +182,10 @@ export const markdownSchema = new Schema({
     },
     strike: { parseDOM: [{ tag: 's' }, { tag: 'del' }], toDOM: (): DOMOutputSpec => ['s', 0] },
     underline: {
-      parseDOM: [{ tag: 'u' }, { style: 'text-decoration', getAttrs: (v: string) => (v === 'underline' ? {} : false) }],
+      parseDOM: [
+        { tag: 'u' },
+        { style: 'text-decoration', getAttrs: (v: string) => (v === 'underline' ? {} : false) },
+      ],
       toDOM: (): DOMOutputSpec => ['u', 0],
     },
     highlight: { parseDOM: [{ tag: 'mark' }], toDOM: (): DOMOutputSpec => ['mark', 0] },
@@ -177,7 +195,10 @@ export const markdownSchema = new Schema({
       parseDOM: [{ tag: 'a[href]', getAttrs: linkAttrs }],
       toDOM: (mark: Mark): DOMOutputSpec => [
         'a',
-        { href: String(mark.attrs.href), title: mark.attrs.title === null ? undefined : String(mark.attrs.title) },
+        {
+          href: String(mark.attrs.href),
+          title: mark.attrs.title === null ? undefined : String(mark.attrs.title),
+        },
         0,
       ],
     },

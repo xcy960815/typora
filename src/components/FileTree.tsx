@@ -87,7 +87,9 @@ export function FileTree() {
     locale,
   } = useAppStore();
   const m = getMessages(locale);
-  const [expanded, setExpanded] = useState(() => new Set(fileTree.filter((entry) => entry.isDir).map((entry) => entry.path)));
+  const [expanded, setExpanded] = useState(
+    () => new Set(fileTree.filter((entry) => entry.isDir).map((entry) => entry.path)),
+  );
   const [seededPath, setSeededPath] = useState(folderPath);
   const [renamingPath, setRenamingPath] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
@@ -236,12 +238,16 @@ export function FileTree() {
     sortTreeLevel(entries, fileSortBy, fileSortOrder).map((entry) => (
       <div key={entry.path} className="file-tree-item">
         {renderRow(entry, 8 + depth * 14)}
-        {entry.isDir && expanded.has(entry.path) ? renderTree(entry.children ?? [], depth + 1) : null}
+        {entry.isDir && expanded.has(entry.path)
+          ? renderTree(entry.children ?? [], depth + 1)
+          : null}
       </div>
     ));
 
   if (fileViewMode === 'list') {
-    const files = flattenFiles(fileTree).sort((a, b) => compareEntries(a, b, fileSortBy, fileSortOrder));
+    const files = flattenFiles(fileTree).sort((a, b) =>
+      compareEntries(a, b, fileSortBy, fileSortOrder),
+    );
     return (
       <div className="article-list">
         {files.map((entry) => {

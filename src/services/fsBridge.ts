@@ -9,9 +9,7 @@ export const isTauri = (): boolean =>
   typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 
 export const openFileDialog = (): Promise<string | null> =>
-  isTauri()
-    ? open({ multiple: false, filters: [MARKDOWN_FILTER] })
-    : Promise.resolve(null);
+  isTauri() ? open({ multiple: false, filters: [MARKDOWN_FILTER] }) : Promise.resolve(null);
 
 export const openFolderDialog = (): Promise<string | null> =>
   isTauri() ? open({ directory: true, multiple: false }) : Promise.resolve(null);
@@ -35,7 +33,9 @@ export const listDirectoryTree = (root: string): Promise<FileEntry[]> =>
     : Promise.resolve(cloneTree(virtualRoot));
 
 export const createFile = (path: string): Promise<FileEntry> =>
-  isTauri() ? invoke<FileEntry>('create_file', { path }) : Promise.resolve(virtualCreate(path, false));
+  isTauri()
+    ? invoke<FileEntry>('create_file', { path })
+    : Promise.resolve(virtualCreate(path, false));
 
 export const createDirectory = (path: string): Promise<FileEntry> =>
   isTauri()
@@ -58,7 +58,13 @@ export const searchWorkspace = (
   useRegex: boolean,
 ): Promise<WorkspaceSearchResult[]> =>
   isTauri()
-    ? invoke<WorkspaceSearchResult[]>('search_workspace', { root, query, caseSensitive, wholeWord, useRegex })
+    ? invoke<WorkspaceSearchResult[]>('search_workspace', {
+        root,
+        query,
+        caseSensitive,
+        wholeWord,
+        useRegex,
+      })
     : Promise.resolve(virtualSearch(root, query, caseSensitive, wholeWord, useRegex));
 
 export const openExternalUrl = (url: string): Promise<void> => {
@@ -138,7 +144,13 @@ function ensureDir(path: string): void {
     current += `/${segment}`;
     let existing = nodes.find((candidate) => candidate.name === segment);
     if (!existing) {
-      existing = { name: segment, path: current, isDir: true, modifiedMs: Date.now(), children: [] };
+      existing = {
+        name: segment,
+        path: current,
+        isDir: true,
+        modifiedMs: Date.now(),
+        children: [],
+      };
       nodes.push(existing);
     } else if (!existing.isDir) {
       throw new Error(`not a directory: ${current}`);
@@ -170,7 +182,9 @@ function cloneTree(nodes: VirtualNode[]): FileEntry[] {
     path: node.path,
     isDir: node.isDir,
     modifiedMs: node.modifiedMs,
-    ...(node.isDir ? { children: cloneTree(node.children) } : { excerpt: virtualExcerpt(node.path) }),
+    ...(node.isDir
+      ? { children: cloneTree(node.children) }
+      : { excerpt: virtualExcerpt(node.path) }),
   }));
 }
 
@@ -225,8 +239,8 @@ function virtualRename(oldPath: string, newPath: string): FileEntry {
   const newNormalized = normalizePath(newPath);
   const node = requireNode(oldNormalized);
   if (nodeAt(newNormalized)) throw new Error(`already exists: ${newNormalized}`);
-  const oldFileKeys = [...virtualFiles.keys()].filter((key) =>
-    key === oldNormalized || key.startsWith(oldNormalized + '/'),
+  const oldFileKeys = [...virtualFiles.keys()].filter(
+    (key) => key === oldNormalized || key.startsWith(oldNormalized + '/'),
   );
   parentChildren(oldNormalized).splice(parentChildren(oldNormalized).indexOf(node), 1);
   const segments = segmentsOf(newNormalized);

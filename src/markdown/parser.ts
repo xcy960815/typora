@@ -81,7 +81,7 @@ const inlineChildren = (token: Token): ProseMirrorNode[] => {
           markType('link').create({
             href: t.attrGet('href') ?? '',
             title: t.attrGet('title') ?? null,
-          })
+          }),
         );
         break;
       case 'link_close':
@@ -100,7 +100,11 @@ const inlineChildren = (token: Token): ProseMirrorNode[] => {
         nodes.push(nodeType('hard_break').create());
         break;
       case 'softbreak':
-        if (nodes.length > 0 && nodes[nodes.length - 1]!.type === nodeType('text') && marks.length === 0) {
+        if (
+          nodes.length > 0 &&
+          nodes[nodes.length - 1]!.type === nodeType('text') &&
+          marks.length === 0
+        ) {
           const last = nodes[nodes.length - 1]!;
           nodes[nodes.length - 1] = markdownSchema.text(`${last.text} `);
         } else {
@@ -126,14 +130,18 @@ const inlineChildren = (token: Token): ProseMirrorNode[] => {
   return nodes;
 };
 
-const taskStateOf = (paragraph: ProseMirrorNode): { checked: boolean | null; stripped: ProseMirrorNode | null } => {
+const taskStateOf = (
+  paragraph: ProseMirrorNode,
+): { checked: boolean | null; stripped: ProseMirrorNode | null } => {
   const first = paragraph.firstChild;
   if (!first || first.type !== nodeType('text')) return { checked: null, stripped: null };
   const match = TASK_PREFIX.exec(first.text ?? '');
   if (!match) return { checked: null, stripped: null };
   const checked = match[1] !== ' ';
   const rest = (first.text ?? '').slice(match[0].length);
-  const content = rest ? [markdownSchema.text(rest), ...paragraph.content.content.slice(1)] : paragraph.content.content.slice(1);
+  const content = rest
+    ? [markdownSchema.text(rest), ...paragraph.content.content.slice(1)]
+    : paragraph.content.content.slice(1);
   return { checked, stripped: nodeType('paragraph').create(null, content) };
 };
 
@@ -158,7 +166,10 @@ class MarkdownTreeBuilder {
         this.pos += 1;
         const inline = this.tokens[this.pos]!;
         this.pos += 2;
-        return nodeType('heading').create({ level: Number(String(token.tag).slice(1)) }, inlineChildren(inline));
+        return nodeType('heading').create(
+          { level: Number(String(token.tag).slice(1)) },
+          inlineChildren(inline),
+        );
       }
       case 'paragraph_open': {
         this.pos += 1;
@@ -169,7 +180,10 @@ class MarkdownTreeBuilder {
       case 'blockquote_open': {
         this.pos += 1;
         const children: ProseMirrorNode[] = [];
-        while (this.pos < this.tokens.length && this.tokens[this.pos]!.type !== 'blockquote_close') {
+        while (
+          this.pos < this.tokens.length &&
+          this.tokens[this.pos]!.type !== 'blockquote_close'
+        ) {
           const node = this.parseBlock();
           if (node) children.push(node);
         }
@@ -179,44 +193,63 @@ class MarkdownTreeBuilder {
       case 'bullet_list_open': {
         this.pos += 1;
         const items: { checked: boolean | null; node: ProseMirrorNode }[] = [];
-        while (this.pos < this.tokens.length && this.tokens[this.pos]!.type !== 'bullet_list_close') {
+        while (
+          this.pos < this.tokens.length &&
+          this.tokens[this.pos]!.type !== 'bullet_list_close'
+        ) {
           if (this.tokens[this.pos]!.type !== 'list_item_open') {
             this.pos += 1;
             continue;
           }
           this.pos += 1;
           const children: ProseMirrorNode[] = [];
-          while (this.pos < this.tokens.length && this.tokens[this.pos]!.type !== 'list_item_close') {
+          while (
+            this.pos < this.tokens.length &&
+            this.tokens[this.pos]!.type !== 'list_item_close'
+          ) {
             const node = this.parseBlock();
             if (node) children.push(node);
           }
           this.pos += 1;
           const first = children.shift();
-          const paragraph = first?.type === nodeType('paragraph') ? first : nodeType('paragraph').create();
+          const paragraph =
+            first?.type === nodeType('paragraph') ? first : nodeType('paragraph').create();
           const task = taskStateOf(paragraph);
-          items.push({ checked: task.checked, node: nodeType('list_item').create(null, [task.stripped ?? paragraph, ...children]) });
+          items.push({
+            checked: task.checked,
+            node: nodeType('list_item').create(null, [task.stripped ?? paragraph, ...children]),
+          });
         }
         this.pos += 1;
         if (items.some((item) => item.checked !== null)) {
           const taskItems = items.map((item) =>
-            nodeType('task_item').create({ checked: Boolean(item.checked) }, item.node.content)
+            nodeType('task_item').create({ checked: Boolean(item.checked) }, item.node.content),
           );
           return nodeType('task_list').create(null, taskItems);
         }
-        return nodeType('bullet_list').create(null, items.map((item) => item.node));
+        return nodeType('bullet_list').create(
+          null,
+          items.map((item) => item.node),
+        );
       }
       case 'ordered_list_open': {
         this.pos += 1;
         const order = Number(token.attrGet('start') ?? 1);
         const items: ProseMirrorNode[] = [];
-        while (this.pos < this.tokens.length && this.tokens[this.pos]!.type !== 'ordered_list_close') {
+        while (
+          this.pos < this.tokens.length &&
+          this.tokens[this.pos]!.type !== 'ordered_list_close'
+        ) {
           if (this.tokens[this.pos]!.type !== 'list_item_open') {
             this.pos += 1;
             continue;
           }
           this.pos += 1;
           const children: ProseMirrorNode[] = [];
-          while (this.pos < this.tokens.length && this.tokens[this.pos]!.type !== 'list_item_close') {
+          while (
+            this.pos < this.tokens.length &&
+            this.tokens[this.pos]!.type !== 'list_item_close'
+          ) {
             const node = this.parseBlock();
             if (node) children.push(node);
           }
@@ -232,7 +265,7 @@ class MarkdownTreeBuilder {
         const content = token.content.replace(/\n$/, '');
         return nodeType('code_block').create(
           { language: token.info.trim() },
-          content ? [markdownSchema.text(content)] : []
+          content ? [markdownSchema.text(content)] : [],
         );
       }
       case 'hr': {
@@ -285,10 +318,9 @@ class MarkdownTreeBuilder {
           const inline = this.tokens[this.pos]!;
           this.pos += 2;
           const paragraph = nodeType('paragraph').create(null, inlineChildren(inline));
-          const cell = (token.type === 'th_open' ? nodeType('table_header') : nodeType('table_cell')).create(
-            { align, colspan: 1, rowspan: 1, colwidth: null },
-            [paragraph]
-          );
+          const cell = (
+            token.type === 'th_open' ? nodeType('table_header') : nodeType('table_cell')
+          ).create({ align, colspan: 1, rowspan: 1, colwidth: null }, [paragraph]);
           rowCells?.push(cell);
           break;
         }

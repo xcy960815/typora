@@ -1,4 +1,13 @@
-import { AlignCenter, AlignLeft, AlignRight, Columns3, Minus, Plus, Rows3, Trash2 } from 'lucide-react';
+import {
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
+  Columns3,
+  Minus,
+  Plus,
+  Rows3,
+  Trash2,
+} from 'lucide-react';
 import type { EditorView } from 'prosemirror-view';
 import { getMessages } from '../i18n';
 import { useAppStore } from '../store/appStore';
@@ -12,7 +21,13 @@ import {
   type ActiveTableInfo,
 } from './commands';
 
-export function TableToolbar({ view, tableInfo }: { view: EditorView | null; tableInfo: ActiveTableInfo | null }) {
+export function TableToolbar({
+  view,
+  tableInfo,
+}: {
+  view: EditorView | null;
+  tableInfo: ActiveTableInfo | null;
+}) {
   const locale = useAppStore((state) => state.locale);
   const m = getMessages(locale);
   if (!view || !tableInfo) return null;
@@ -54,23 +69,43 @@ export function TableToolbar({ view, tableInfo }: { view: EditorView | null; tab
         <AlignRight size={14} />
       </button>
       <span className="toolbar-divider" />
-      <button type="button" title={m.addRow} onClick={() => addTableRowAfter(view.state, view.dispatch)}>
+      <button
+        type="button"
+        title={m.addRow}
+        onClick={() => addTableRowAfter(view.state, view.dispatch)}
+      >
         <Rows3 size={14} />
         <Plus size={12} />
       </button>
-      <button type="button" title={m.deleteRow} onClick={() => deleteTableRow(view.state, view.dispatch)}>
+      <button
+        type="button"
+        title={m.deleteRow}
+        onClick={() => deleteTableRow(view.state, view.dispatch)}
+      >
         <Rows3 size={14} />
         <Minus size={12} />
       </button>
-      <button type="button" title={m.addCol} onClick={() => addTableColAfter(view.state, view.dispatch)}>
+      <button
+        type="button"
+        title={m.addCol}
+        onClick={() => addTableColAfter(view.state, view.dispatch)}
+      >
         <Columns3 size={14} />
         <Plus size={12} />
       </button>
-      <button type="button" title={m.deleteCol} onClick={() => deleteTableCol(view.state, view.dispatch)}>
+      <button
+        type="button"
+        title={m.deleteCol}
+        onClick={() => deleteTableCol(view.state, view.dispatch)}
+      >
         <Columns3 size={14} />
         <Minus size={12} />
       </button>
-      <button type="button" title={m.deleteTable} onClick={() => deleteTableCmd(view.state, view.dispatch)}>
+      <button
+        type="button"
+        title={m.deleteTable}
+        onClick={() => deleteTableCmd(view.state, view.dispatch)}
+      >
         <Trash2 size={14} />
       </button>
     </div>

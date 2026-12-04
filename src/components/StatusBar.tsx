@@ -60,7 +60,12 @@ export function StatusBar() {
           {m.langLabel}
         </button>
         {zoom !== 100 ? (
-          <button type="button" className="status-btn" title={m.resetZoom} onClick={() => setZoom(100)}>
+          <button
+            type="button"
+            className="status-btn"
+            title={m.resetZoom}
+            onClick={() => setZoom(100)}
+          >
             {`${zoom}%`}
           </button>
         ) : null}
