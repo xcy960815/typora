@@ -212,19 +212,21 @@ export function App() {
               </button>
             </div>
           ) : null}
-          <main
-            id="editor-pane"
-            ref={paneRef}
-            className="flex-1 min-w-0 min-h-0 overflow-y-auto relative bg-bg print:block print:h-auto print:overflow-visible print:bg-white"
-            style={zoom === 100 ? undefined : { zoom: zoom / 100 }}
-          >
+          <div className="relative flex-1 min-w-0 min-h-0 flex flex-col print:block print:h-auto print:overflow-visible print:bg-white">
             <FindReplaceBar editorRef={editorRef} />
-            {editorMode === 'wysiwyg' ? (
-              <WysiwygEditor ref={editorRef} paneRef={paneRef} />
-            ) : (
-              <SourceEditor ref={editorRef} />
-            )}
-          </main>
+            <main
+              id="editor-pane"
+              ref={paneRef}
+              className="flex-1 min-w-0 min-h-0 overflow-y-auto relative bg-bg print:block print:h-auto print:overflow-visible print:bg-white"
+              style={zoom === 100 ? undefined : { zoom: zoom / 100 }}
+            >
+              {editorMode === 'wysiwyg' ? (
+                <WysiwygEditor ref={editorRef} paneRef={paneRef} />
+              ) : (
+                <SourceEditor ref={editorRef} />
+              )}
+            </main>
+          </div>
         </div>
       </div>
       <StatusBar />

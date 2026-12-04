@@ -98,6 +98,7 @@ export function FindReplaceBar({ editorRef }: { editorRef: RefObject<EditorHandl
           type="button"
           className="flex p-[3px] rounded text-muted hover:text-fg hover:bg-hover"
           title={m.previous}
+          onMouseDown={(e) => e.preventDefault()}
           onClick={() => {
             const next = editorRef.current?.findPrev();
             if (next) setStatus(next);
@@ -109,6 +110,7 @@ export function FindReplaceBar({ editorRef }: { editorRef: RefObject<EditorHandl
           type="button"
           className="flex p-[3px] rounded text-muted hover:text-fg hover:bg-hover"
           title={m.next}
+          onMouseDown={(e) => e.preventDefault()}
           onClick={() => {
             const next = editorRef.current?.findNext();
             if (next) setStatus(next);

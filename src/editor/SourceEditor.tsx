@@ -85,9 +85,10 @@ const findField = StateField.define<SourceFind>({
 function revealFind(view: EditorView, next: SourceFind): FindStatus {
   const match = next.matches[next.activeIndex];
   view.dispatch({
-    effects: setFind.of(next),
+    effects: match
+      ? [setFind.of(next), EditorView.scrollIntoView(match.from, { y: 'center' })]
+      : setFind.of(next),
     selection: match ? { anchor: match.from, head: match.to } : undefined,
-    scrollIntoView: match !== undefined,
   });
   return findStatus(next);
 }
@@ -123,9 +124,10 @@ function replaceSourceCurrent(view: EditorView, replacement: string): FindStatus
   const active = matches[activeIndex];
   view.dispatch({
     changes: { from: current.from, to: current.to, insert: replacement },
-    effects: setFind.of(next),
+    effects: active
+      ? [setFind.of(next), EditorView.scrollIntoView(active.from, { y: 'center' })]
+      : setFind.of(next),
     selection: active ? { anchor: active.from, head: active.to } : undefined,
-    scrollIntoView: active !== undefined,
   });
   return findStatus(next);
 }

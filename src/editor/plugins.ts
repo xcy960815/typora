@@ -97,11 +97,25 @@ function findStatus(pluginState: FindPluginState): FindStatus {
   };
 }
 
+function scrollMatchIntoView(view: EditorView, from: number): void {
+  const activeEl = view.dom.querySelector('.ty-find-match-active');
+  if (activeEl instanceof HTMLElement) {
+    activeEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    return;
+  }
+  const $pos = view.state.doc.resolve(from);
+  if ($pos.depth > 0) {
+    const dom = view.nodeDOM($pos.before($pos.depth));
+    if (dom instanceof HTMLElement) dom.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+}
+
 function revealFind(view: EditorView, pluginState: FindPluginState): void {
   const match = pluginState.matches[pluginState.activeIndex];
   const tr = view.state.tr.setMeta(findPluginKey, pluginState);
-  if (match) tr.setSelection(TextSelection.create(tr.doc, match.from, match.to)).scrollIntoView();
+  if (match) tr.setSelection(TextSelection.create(tr.doc, match.from, match.to));
   view.dispatch(tr);
+  if (match) scrollMatchIntoView(view, match.from);
 }
 
 export function createFindPlugin(): Plugin {
@@ -175,10 +189,10 @@ export function replaceCurrentInView(view: EditorView, replacement: string): Fin
     activeIndex: matches.length === 0 ? 0 : Math.min(prev.activeIndex, matches.length - 1),
   };
   const active = next.matches[next.activeIndex];
-  if (active)
-    tr.setSelection(TextSelection.create(tr.doc, active.from, active.to)).scrollIntoView();
+  if (active) tr.setSelection(TextSelection.create(tr.doc, active.from, active.to));
   tr.setMeta(findPluginKey, next);
   view.dispatch(tr);
+  if (active) scrollMatchIntoView(view, active.from);
   return findStatus(next);
 }
 
