@@ -25,9 +25,9 @@
 #write {
   max-width: 860px;
   margin: 0 auto;
-  padding: 32px 48px 120px;
-  line-height: 1.65;
-  font-size: 16px;
+  padding: 36px 52px 120px;
+  line-height: 1.68;
+  font-size: 15.5px;
   color: var(--text-color);
 }
 
@@ -73,28 +73,58 @@
 }
 
 #write p {
-  margin: 0 0 1em;
+  margin: 0.75em 0;
+}
+
+#write .ProseMirror > :first-child {
+  margin-top: 0;
 }
 
 #write blockquote {
-  margin: 0 0 1em;
-  padding: 0 1em;
+  margin: 0.8em 0;
+  padding: 2px 1em;
   color: var(--blockquote-color);
   border-left: 4px solid var(--blockquote-border);
 }
 
 #write blockquote p {
+  margin: 0.4em 0;
+}
+
+#write blockquote > :first-child {
+  margin-top: 0;
+}
+
+#write blockquote > :last-child {
   margin-bottom: 0;
 }
 
 #write ul,
 #write ol {
-  margin: 0 0 1em;
-  padding-left: 1.8em;
+  margin: 0.5em 0;
+  padding-left: 1.75em;
 }
 
 #write li {
-  margin: 0.25em 0;
+  margin: 0.15em 0;
+  line-height: 1.65;
+}
+
+#write li::marker {
+  color: var(--muted-text-color);
+}
+
+#write li > p {
+  margin: 0;
+}
+
+#write li > p + p {
+  margin-top: 0.45em;
+}
+
+#write li > ul,
+#write li > ol {
+  margin: 0.15em 0 0;
 }
 
 #write code {
@@ -106,10 +136,15 @@
 }
 
 #write table {
-  margin: 0 0 1em;
+  margin: 0.9em 0;
   border-collapse: collapse;
   width: 100%;
   font-size: 0.9em;
+}
+
+#write th p,
+#write td p {
+  margin: 0;
 }
 
 #write th,

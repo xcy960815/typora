@@ -5,7 +5,7 @@
 
 #write ul.task-list {
   list-style: none;
-  padding-left: 1.5em;
+  padding-left: 1.35em;
 }
 
 li.task-item {
@@ -15,14 +15,23 @@ li.task-item {
 }
 
 li.task-item > input[type="checkbox"] {
-  margin-top: 0.38em;
+  margin-top: 0.34em;
   cursor: pointer;
   flex-shrink: 0;
+  accent-color: var(--accent-color);
 }
 
 li.task-item > .task-item-content {
   flex: 1;
   min-width: 0;
+}
+
+li.task-item > .task-item-content > p {
+  margin: 0;
+}
+
+li.task-item > .task-item-content > p + p {
+  margin-top: 0.45em;
 }
 
 li.task-item[data-checked="true"] > .task-item-content {
@@ -32,7 +41,7 @@ li.task-item[data-checked="true"] > .task-item-content {
 
 .ty-code-block {
   position: relative;
-  margin: 1em 0;
+  margin: 0.9em 0;
   border-radius: 6px;
   border: 1px solid var(--border-color);
   background: var(--code-bg-color);
@@ -45,6 +54,14 @@ li.task-item[data-checked="true"] > .task-item-content {
   background: transparent;
 }
 
+.ty-code-block .cm-content {
+  padding: 10px 14px;
+}
+
+.ty-code-block .cm-line {
+  padding: 0;
+}
+
 .ty-code-lang-input {
   position: absolute;
   right: 8px;
@@ -52,17 +69,20 @@ li.task-item[data-checked="true"] > .task-item-content {
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--muted-text-color);
-  background: var(--bg-color);
-  border: 1px solid var(--border-color);
+  background: transparent;
+  border: 1px solid transparent;
   border-radius: 4px;
   padding: 2px 6px;
-  width: 96px;
+  width: 84px;
   text-align: right;
-  opacity: 0.72;
+  opacity: 0.65;
+  outline: none;
 }
 
 .ty-code-lang-input:hover,
 .ty-code-lang-input:focus {
+  background: var(--bg-color);
+  border-color: var(--border-color);
   opacity: 1;
 }
 
