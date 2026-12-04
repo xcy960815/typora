@@ -192,18 +192,18 @@ export function ContextMenu({ view }: { view: EditorView | null }) {
 
   const submenu = (label: string, entries: { action: MenuAction; label: string }[]) => (
     <div className="group relative">
-      <div className="flex items-center justify-between gap-4 w-full py-[5px] px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover group-hover:bg-hover">
+      <div className="flex items-center justify-between gap-4 w-full py-1.25 px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover group-hover:bg-hover">
         {label}
         <ChevronRight size={14} />
       </div>
       <div
-        className={`hidden group-hover:block absolute top-0 ${menu.flipSubmenu ? 'right-full' : 'left-full'} max-h-[70vh] overflow-y-auto min-w-[168px] p-1 bg-panel border border-border rounded-lg shadow-panel`}
+        className={`hidden group-hover:block absolute top-0 ${menu.flipSubmenu ? 'right-full' : 'left-full'} max-h-[70vh] overflow-y-auto min-w-42 p-1 bg-panel border border-border rounded-lg shadow-panel`}
       >
         {entries.map((entry) => (
           <button
             key={entry.action}
             type="button"
-            className="flex items-center justify-between gap-4 w-full py-[5px] px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
+            className="flex items-center justify-between gap-4 w-full py-1.25 px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
             onMouseDown={run(() => executeMenuAction(view, entry.action))}
           >
             {entry.label}
@@ -222,13 +222,13 @@ export function ContextMenu({ view }: { view: EditorView | null }) {
   return (
     <div
       ref={menuRef}
-      className="fixed z-[80] min-w-[188px] p-1 bg-panel border border-border rounded-lg shadow-panel print:hidden"
+      className="fixed z-80 min-w-47 p-1 bg-panel border border-border rounded-lg shadow-panel print:hidden"
       style={{ left: menu.x, top: menu.y }}
       onMouseDown={(event) => event.stopPropagation()}
     >
       <button
         type="button"
-        className="flex items-center justify-between gap-4 w-full py-[5px] px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
+        className="flex items-center justify-between gap-4 w-full py-1.25 px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
         onMouseDown={run(() => {
           view.focus();
           document.execCommand('cut');
@@ -238,7 +238,7 @@ export function ContextMenu({ view }: { view: EditorView | null }) {
       </button>
       <button
         type="button"
-        className="flex items-center justify-between gap-4 w-full py-[5px] px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
+        className="flex items-center justify-between gap-4 w-full py-1.25 px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
         onMouseDown={run(() => {
           view.focus();
           document.execCommand('copy');
@@ -248,7 +248,7 @@ export function ContextMenu({ view }: { view: EditorView | null }) {
       </button>
       <button
         type="button"
-        className="flex items-center justify-between gap-4 w-full py-[5px] px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
+        className="flex items-center justify-between gap-4 w-full py-1.25 px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
         onMouseDown={run(() => {
           view.focus();
           if (!document.execCommand('paste')) view.dom.dispatchEvent(new CustomEvent('ty-paste'));
@@ -258,7 +258,7 @@ export function ContextMenu({ view }: { view: EditorView | null }) {
       </button>
       <button
         type="button"
-        className="flex items-center justify-between gap-4 w-full py-[5px] px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
+        className="flex items-center justify-between gap-4 w-full py-1.25 px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
         onMouseDown={run(() => {
           view.focus();
           view.dom.dispatchEvent(new CustomEvent('ty-paste-plain'));
@@ -268,7 +268,7 @@ export function ContextMenu({ view }: { view: EditorView | null }) {
       </button>
       <button
         type="button"
-        className="flex items-center justify-between gap-4 w-full py-[5px] px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
+        className="flex items-center justify-between gap-4 w-full py-1.25 px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
         onMouseDown={run(() => {
           if (view.state.selection.empty) {
             void navigator.clipboard.writeText('');
@@ -288,7 +288,7 @@ export function ContextMenu({ view }: { view: EditorView | null }) {
       </button>
       <button
         type="button"
-        className="flex items-center justify-between gap-4 w-full py-[5px] px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
+        className="flex items-center justify-between gap-4 w-full py-1.25 px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
         onMouseDown={run(() => {
           const holder = document.createElement('div');
           holder.appendChild(
@@ -309,7 +309,7 @@ export function ContextMenu({ view }: { view: EditorView | null }) {
           <div className="h-px my-1 mx-0.5 bg-border" />
           <button
             type="button"
-            className="flex items-center justify-between gap-4 w-full py-[5px] px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
+            className="flex items-center justify-between gap-4 w-full py-1.25 px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
             onMouseDown={run(() => {
               void fsBridge.openExternalUrl(menu.link?.href ?? '');
             })}
@@ -318,7 +318,7 @@ export function ContextMenu({ view }: { view: EditorView | null }) {
           </button>
           <button
             type="button"
-            className="flex items-center justify-between gap-4 w-full py-[5px] px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
+            className="flex items-center justify-between gap-4 w-full py-1.25 px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
             onMouseDown={run(() => {
               if (menu.link) copyText(menu.link.href);
             })}
@@ -327,7 +327,7 @@ export function ContextMenu({ view }: { view: EditorView | null }) {
           </button>
           <button
             type="button"
-            className="flex items-center justify-between gap-4 w-full py-[5px] px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
+            className="flex items-center justify-between gap-4 w-full py-1.25 px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
             onMouseDown={run(() => {
               view.dom.dispatchEvent(new CustomEvent('ty-open-link-popover'));
             })}
@@ -336,7 +336,7 @@ export function ContextMenu({ view }: { view: EditorView | null }) {
           </button>
           <button
             type="button"
-            className="flex items-center justify-between gap-4 w-full py-[5px] px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
+            className="flex items-center justify-between gap-4 w-full py-1.25 px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
             onMouseDown={run(() => {
               if (!menu.link) return;
               view.dispatch(
@@ -357,7 +357,7 @@ export function ContextMenu({ view }: { view: EditorView | null }) {
             <button
               key={percent}
               type="button"
-              className="flex items-center justify-between gap-4 w-full py-[5px] px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
+              className="flex items-center justify-between gap-4 w-full py-1.25 px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
               onMouseDown={run(() => {
                 const image = menu.image;
                 if (!image) return;
@@ -378,7 +378,7 @@ export function ContextMenu({ view }: { view: EditorView | null }) {
           ))}
           <button
             type="button"
-            className="flex items-center justify-between gap-4 w-full py-[5px] px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
+            className="flex items-center justify-between gap-4 w-full py-1.25 px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
             onMouseDown={run(() => {
               if (menu.image) copyText(menu.image.src);
             })}
@@ -387,7 +387,7 @@ export function ContextMenu({ view }: { view: EditorView | null }) {
           </button>
           <button
             type="button"
-            className="flex items-center justify-between gap-4 w-full py-[5px] px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
+            className="flex items-center justify-between gap-4 w-full py-1.25 px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
             onMouseDown={run(() => {
               const image = menu.image;
               if (!image) return;
@@ -407,35 +407,35 @@ export function ContextMenu({ view }: { view: EditorView | null }) {
           <div className="h-px my-1 mx-0.5 bg-border" />
           <button
             type="button"
-            className="flex items-center justify-between gap-4 w-full py-[5px] px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
+            className="flex items-center justify-between gap-4 w-full py-1.25 px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
             onMouseDown={run(() => addTableRowAfter(view.state, view.dispatch))}
           >
             {m.addRow}
           </button>
           <button
             type="button"
-            className="flex items-center justify-between gap-4 w-full py-[5px] px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
+            className="flex items-center justify-between gap-4 w-full py-1.25 px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
             onMouseDown={run(() => deleteTableRow(view.state, view.dispatch))}
           >
             {m.deleteRow}
           </button>
           <button
             type="button"
-            className="flex items-center justify-between gap-4 w-full py-[5px] px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
+            className="flex items-center justify-between gap-4 w-full py-1.25 px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
             onMouseDown={run(() => addTableColAfter(view.state, view.dispatch))}
           >
             {m.addCol}
           </button>
           <button
             type="button"
-            className="flex items-center justify-between gap-4 w-full py-[5px] px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
+            className="flex items-center justify-between gap-4 w-full py-1.25 px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
             onMouseDown={run(() => deleteTableCol(view.state, view.dispatch))}
           >
             {m.deleteCol}
           </button>
           <button
             type="button"
-            className="flex items-center justify-between gap-4 w-full py-[5px] px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
+            className="flex items-center justify-between gap-4 w-full py-1.25 px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
             onMouseDown={run(() => deleteTableCmd(view.state, view.dispatch))}
           >
             {m.deleteTable}
@@ -445,7 +445,7 @@ export function ContextMenu({ view }: { view: EditorView | null }) {
       <div className="h-px my-1 mx-0.5 bg-border" />
       <button
         type="button"
-        className="flex items-center justify-between gap-4 w-full py-[5px] px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
+        className="flex items-center justify-between gap-4 w-full py-1.25 px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
         onMouseDown={run(() => setWebdavModalOpen(true))}
       >
         {m.webdavConfig}
@@ -453,7 +453,7 @@ export function ContextMenu({ view }: { view: EditorView | null }) {
       {webdavUrl.trim() !== '' ? (
         <button
           type="button"
-          className="flex items-center justify-between gap-4 w-full py-[5px] px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
+          className="flex items-center justify-between gap-4 w-full py-1.25 px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover"
           onMouseDown={run(() => void syncWebdav())}
         >
           {m.webdavSyncNow}

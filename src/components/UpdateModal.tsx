@@ -16,7 +16,7 @@ export function UpdateModal() {
       open={updateModalOpen && updateInfo !== null && updateInfo.hasUpdate}
       onOpenChange={setUpdateModalOpen}
       title={m.updateTitle}
-      contentClassName="flex flex-col gap-3 w-[480px] max-w-[calc(100vw-48px)] max-h-[calc(100vh-72px)] overflow-auto pt-[18px] px-[22px] pb-4"
+      contentClassName="flex flex-col gap-3 w-120 max-w-[calc(100vw-48px)] max-h-[calc(100vh-72px)] overflow-auto pt-4.5 px-5.5 pb-4"
     >
       {updateInfo !== null && updateInfo.hasUpdate ? (
         <>
@@ -26,34 +26,34 @@ export function UpdateModal() {
               ? ` · ${new Date(updateInfo.publishedAt).toLocaleString(locale === 'en' ? 'en' : 'zh-CN')}`
               : ''}
           </p>
-          <div className="max-h-[220px] overflow-y-auto p-2.5 bg-bg border border-border rounded-md text-xs leading-relaxed whitespace-pre-wrap break-words">
+          <div className="max-h-55 overflow-y-auto p-2.5 bg-bg border border-border rounded-md text-xs leading-relaxed whitespace-pre-wrap wrap-break-word">
             {updateInfo.notes.trim() !== '' ? updateInfo.notes : m.updateNoNotes}
           </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="py-[5px] px-3 border border-border rounded-md text-xs whitespace-nowrap hover:enabled:bg-hover disabled:opacity-50 disabled:cursor-default"
+              className="py-1.25 px-3 border border-border rounded-md text-xs whitespace-nowrap hover:enabled:bg-hover disabled:opacity-50 disabled:cursor-default"
               onClick={() => void fsBridge.openExternalUrl(updateInfo.downloadUrl)}
             >
               {m.updateDownload}
             </button>
             <button
               type="button"
-              className="py-[5px] px-3 border border-border rounded-md text-xs whitespace-nowrap hover:enabled:bg-hover disabled:opacity-50 disabled:cursor-default"
+              className="py-1.25 px-3 border border-border rounded-md text-xs whitespace-nowrap hover:enabled:bg-hover disabled:opacity-50 disabled:cursor-default"
               onClick={() => void fsBridge.openExternalUrl(updateInfo.releaseUrl)}
             >
               {m.updateViewRelease}
             </button>
             <button
               type="button"
-              className="py-[5px] px-3 border border-border rounded-md text-xs whitespace-nowrap hover:enabled:bg-hover disabled:opacity-50 disabled:cursor-default"
+              className="py-1.25 px-3 border border-border rounded-md text-xs whitespace-nowrap hover:enabled:bg-hover disabled:opacity-50 disabled:cursor-default"
               onClick={() => ignoreUpdateVersion(updateInfo.latestVersion)}
             >
               {m.updateIgnore}
             </button>
             <button
               type="button"
-              className="py-[5px] px-3 border border-border rounded-md text-xs whitespace-nowrap hover:enabled:bg-hover disabled:opacity-50 disabled:cursor-default"
+              className="py-1.25 px-3 border border-border rounded-md text-xs whitespace-nowrap hover:enabled:bg-hover disabled:opacity-50 disabled:cursor-default"
               onClick={() => setUpdateModalOpen(false)}
             >
               {m.updateLater}

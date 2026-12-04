@@ -45,13 +45,13 @@ export function FindReplaceBar({ editorRef }: { editorRef: RefObject<EditorHandl
   if (!findOpen) return null;
 
   return (
-    <div className="absolute top-3 right-5 z-40 flex flex-col gap-1.5 w-[300px] p-2.5 bg-panel border border-border rounded-lg shadow-panel print:hidden">
+    <div className="absolute top-3 right-5 z-40 flex flex-col gap-1.5 w-75 p-2.5 bg-panel border border-border rounded-lg shadow-panel print:hidden">
       <div className="flex items-center gap-1.5">
         <input
           ref={inputRef}
           value={query}
           placeholder={m.find}
-          className="flex-1 min-w-0 text-xs bg-bg border border-border rounded-[5px] py-1 px-[7px] outline-none focus:border-accent"
+          className="flex-1 min-w-0 text-xs bg-bg border border-border rounded-[5px] py-1 px-1.75 outline-none focus:border-accent"
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && e.shiftKey) {
@@ -71,7 +71,7 @@ export function FindReplaceBar({ editorRef }: { editorRef: RefObject<EditorHandl
         />
         <button
           type="button"
-          className={`py-[3px] px-[7px] border rounded-[5px] text-[11px]${caseSensitive ? ' text-accent border-accent bg-active-bg' : ' border-border text-muted'}`}
+          className={`py-0.75 px-1.75 border rounded-[5px] text-[11px]${caseSensitive ? ' text-accent border-accent bg-active-bg' : ' border-border text-muted'}`}
           title={m.caseSensitive}
           onClick={() => setCaseSensitive(!caseSensitive)}
         >
@@ -79,7 +79,7 @@ export function FindReplaceBar({ editorRef }: { editorRef: RefObject<EditorHandl
         </button>
         <button
           type="button"
-          className={`py-[3px] px-[7px] border rounded-[5px] text-[11px]${wholeWord ? ' text-accent border-accent bg-active-bg' : ' border-border text-muted'}`}
+          className={`py-0.75 px-1.75 border rounded-[5px] text-[11px]${wholeWord ? ' text-accent border-accent bg-active-bg' : ' border-border text-muted'}`}
           title={m.wholeWord}
           onClick={() => setWholeWord(!wholeWord)}
         >
@@ -87,7 +87,7 @@ export function FindReplaceBar({ editorRef }: { editorRef: RefObject<EditorHandl
         </button>
         <button
           type="button"
-          className={`py-[3px] px-[7px] border rounded-[5px] text-[11px]${useRegex ? ' text-accent border-accent bg-active-bg' : ' border-border text-muted'}`}
+          className={`py-0.75 px-1.75 border rounded-[5px] text-[11px]${useRegex ? ' text-accent border-accent bg-active-bg' : ' border-border text-muted'}`}
           title={m.regex}
           onClick={() => setUseRegex(!useRegex)}
         >
@@ -96,7 +96,7 @@ export function FindReplaceBar({ editorRef }: { editorRef: RefObject<EditorHandl
         <span className="text-[11px] text-muted whitespace-nowrap">{`${status.current}/${status.total}`}</span>
         <button
           type="button"
-          className="flex p-[3px] rounded text-muted hover:text-fg hover:bg-hover"
+          className="flex p-0.75 rounded text-muted hover:text-fg hover:bg-hover"
           title={m.previous}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => {
@@ -108,7 +108,7 @@ export function FindReplaceBar({ editorRef }: { editorRef: RefObject<EditorHandl
         </button>
         <button
           type="button"
-          className="flex p-[3px] rounded text-muted hover:text-fg hover:bg-hover"
+          className="flex p-0.75 rounded text-muted hover:text-fg hover:bg-hover"
           title={m.next}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => {
@@ -120,7 +120,7 @@ export function FindReplaceBar({ editorRef }: { editorRef: RefObject<EditorHandl
         </button>
         <button
           type="button"
-          className="flex p-[3px] rounded text-muted hover:text-fg hover:bg-hover"
+          className="flex p-0.75 rounded text-muted hover:text-fg hover:bg-hover"
           title={m.replace}
           onClick={() => openFind(!findReplaceMode)}
         >
@@ -128,7 +128,7 @@ export function FindReplaceBar({ editorRef }: { editorRef: RefObject<EditorHandl
         </button>
         <button
           type="button"
-          className="flex p-[3px] rounded text-muted hover:text-fg hover:bg-hover"
+          className="flex p-0.75 rounded text-muted hover:text-fg hover:bg-hover"
           title={m.close}
           onClick={() => {
             editorRef.current?.clearFind();
@@ -143,7 +143,7 @@ export function FindReplaceBar({ editorRef }: { editorRef: RefObject<EditorHandl
           <input
             value={replaceText}
             placeholder={m.replace}
-            className="flex-1 min-w-0 text-xs bg-bg border border-transparent rounded-[5px] py-1 px-[7px] outline-none focus:border-accent"
+            className="flex-1 min-w-0 text-xs bg-bg border border-transparent rounded-[5px] py-1 px-1.75 outline-none focus:border-accent"
             onChange={(e) => setReplaceText(e.target.value)}
           />
           <button

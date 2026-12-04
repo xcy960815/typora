@@ -67,7 +67,7 @@ export function QuickOpenModal() {
       title={m.quickOpenPlaceholder}
       visuallyHiddenTitle
       align="top"
-      contentClassName="flex flex-col w-full max-w-[560px] max-h-[60vh] overflow-hidden"
+      contentClassName="flex flex-col w-full max-w-140 max-h-[60vh] overflow-hidden"
     >
       <input
         autoFocus

@@ -84,7 +84,7 @@ export function TableToolbar({
       >
         <AlignRight size={14} />
       </button>
-      <span className="w-px h-4 mx-[3px] bg-border" />
+      <span className="w-px h-4 mx-0.75 bg-border" />
       <button
         type="button"
         title={m.addRow}

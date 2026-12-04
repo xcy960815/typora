@@ -54,7 +54,7 @@ export function WebDavModal() {
       open={open}
       onOpenChange={setOpen}
       title={m.webdavTitle}
-      contentClassName="flex flex-col gap-3 w-[460px] max-w-[calc(100vw-48px)] max-h-[calc(100vh-72px)] overflow-auto pt-[18px] px-[22px] pb-4"
+      contentClassName="flex flex-col gap-3 w-115 max-w-[calc(100vw-48px)] max-h-[calc(100vh-72px)] overflow-auto pt-4.5 px-5.5 pb-4"
     >
       <label className="flex flex-col gap-1 text-[13px]">
         <span>{m.webdavServerUrl}</span>
@@ -62,7 +62,7 @@ export function WebDavModal() {
           type="text"
           placeholder="https://dav.jianguoyun.com/dav/"
           value={webdav.url}
-          className="w-full text-[13px] text-fg bg-bg border border-border rounded-md py-[5px] px-2 outline-none focus:border-accent"
+          className="w-full text-[13px] text-fg bg-bg border border-border rounded-md py-1.25 px-2 outline-none focus:border-accent"
           onChange={(event) => {
             updateWebdavConfig({ url: event.target.value });
             clearTest();
@@ -74,7 +74,7 @@ export function WebDavModal() {
         <input
           type="text"
           value={webdav.username}
-          className="w-full text-[13px] text-fg bg-bg border border-border rounded-md py-[5px] px-2 outline-none focus:border-accent"
+          className="w-full text-[13px] text-fg bg-bg border border-border rounded-md py-1.25 px-2 outline-none focus:border-accent"
           onChange={(event) => {
             updateWebdavConfig({ username: event.target.value });
             clearTest();
@@ -87,7 +87,7 @@ export function WebDavModal() {
           <input
             type={showPassword ? 'text' : 'password'}
             value={webdav.password}
-            className="w-full flex-1 min-w-0 text-[13px] text-fg bg-bg border border-border rounded-md py-[5px] px-2 outline-none focus:border-accent"
+            className="w-full flex-1 min-w-0 text-[13px] text-fg bg-bg border border-border rounded-md py-1.25 px-2 outline-none focus:border-accent"
             onChange={(event) => {
               updateWebdavConfig({ password: event.target.value });
               clearTest();
@@ -108,7 +108,7 @@ export function WebDavModal() {
         <input
           type="text"
           value={webdav.remotePath}
-          className="w-full text-[13px] text-fg bg-bg border border-border rounded-md py-[5px] px-2 outline-none focus:border-accent"
+          className="w-full text-[13px] text-fg bg-bg border border-border rounded-md py-1.25 px-2 outline-none focus:border-accent"
           onChange={(event) => {
             updateWebdavConfig({ remotePath: event.target.value });
             clearTest();
@@ -126,7 +126,7 @@ export function WebDavModal() {
       <div className="flex items-center justify-between gap-4 text-[13px]">
         <span>{m.webdavIntervalSync}</span>
         <Select
-          triggerClassName="min-w-[120px]"
+          triggerClassName="min-w-30"
           value={String(webdav.syncIntervalMinutes)}
           onValueChange={(v) => updateWebdavConfig({ syncIntervalMinutes: Number(v) })}
           options={[
@@ -140,7 +140,7 @@ export function WebDavModal() {
         <span>{m.webdavDailySync}</span>
         <div className="flex items-center gap-2">
           <Select
-            triggerClassName="w-[62px]"
+            triggerClassName="w-15.5"
             disabled={webdav.syncDailyTime === ''}
             value={dailyHour}
             onValueChange={(hour) => {
@@ -153,7 +153,7 @@ export function WebDavModal() {
           />
           :
           <Select
-            triggerClassName="w-[62px]"
+            triggerClassName="w-15.5"
             disabled={webdav.syncDailyTime === ''}
             value={dailyMinute}
             onValueChange={(minute) => {
@@ -198,7 +198,7 @@ export function WebDavModal() {
       <div className="flex items-center gap-2">
         <button
           type="button"
-          className="py-[5px] px-3 border border-border rounded-md text-xs whitespace-nowrap hover:enabled:bg-hover disabled:opacity-50 disabled:cursor-default"
+          className="py-1.25 px-3 border border-border rounded-md text-xs whitespace-nowrap hover:enabled:bg-hover disabled:opacity-50 disabled:cursor-default"
           disabled={testState === 'testing'}
           onClick={() => {
             setTestState('testing');
@@ -230,7 +230,7 @@ export function WebDavModal() {
         ) : null}
         <button
           type="button"
-          className="py-[5px] px-3 border border-border rounded-md text-xs whitespace-nowrap hover:enabled:bg-hover disabled:opacity-50 disabled:cursor-default"
+          className="py-1.25 px-3 border border-border rounded-md text-xs whitespace-nowrap hover:enabled:bg-hover disabled:opacity-50 disabled:cursor-default"
           disabled={syncing}
           onClick={() => void syncWebdav()}
         >
@@ -238,7 +238,7 @@ export function WebDavModal() {
         </button>
         <button
           type="button"
-          className="py-[5px] px-3 border border-border rounded-md text-xs whitespace-nowrap hover:enabled:bg-hover disabled:opacity-50 disabled:cursor-default"
+          className="py-1.25 px-3 border border-border rounded-md text-xs whitespace-nowrap hover:enabled:bg-hover disabled:opacity-50 disabled:cursor-default"
           onClick={() => setOpen(false)}
         >
           {m.close}

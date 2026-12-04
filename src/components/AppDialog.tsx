@@ -55,7 +55,7 @@ export function AppDialog() {
       }}
       title={request?.kind === 'prompt' ? request.title : m.confirm}
       visuallyHiddenTitle={request?.kind === 'confirm'}
-      contentClassName="flex flex-col gap-3 w-[400px] max-w-[calc(100vw-48px)] pt-[18px] px-[22px] pb-4"
+      contentClassName="flex flex-col gap-3 w-100 max-w-[calc(100vw-48px)] pt-4.5 px-5.5 pb-4"
     >
       {request?.kind === 'confirm' ? (
         <>
@@ -63,14 +63,14 @@ export function AppDialog() {
           <div className="flex justify-end gap-2">
             <button
               type="button"
-              className="py-[5px] px-3 border border-border rounded-md text-xs hover:bg-hover"
+              className="py-1.25 px-3 border border-border rounded-md text-xs hover:bg-hover"
               onClick={dismiss}
             >
               {m.cancel}
             </button>
             <button
               type="button"
-              className="py-[5px] px-3 border border-accent bg-accent text-white rounded-md text-xs"
+              className="py-1.25 px-3 border border-accent bg-accent text-white rounded-md text-xs"
               onClick={() => {
                 request.resolve(true);
                 useDialogStore.setState({ request: null });
@@ -93,21 +93,21 @@ export function AppDialog() {
             type="text"
             autoFocus
             value={value}
-            className="w-full text-[13px] text-fg bg-bg border border-border rounded-md py-[5px] px-2 outline-none focus:border-accent"
+            className="w-full text-[13px] text-fg bg-bg border border-border rounded-md py-1.25 px-2 outline-none focus:border-accent"
             onChange={(e) => setValue(e.target.value)}
             onFocus={(e) => e.target.select()}
           />
           <div className="flex justify-end gap-2">
             <button
               type="button"
-              className="py-[5px] px-3 border border-border rounded-md text-xs hover:bg-hover"
+              className="py-1.25 px-3 border border-border rounded-md text-xs hover:bg-hover"
               onClick={dismiss}
             >
               {m.cancel}
             </button>
             <button
               type="submit"
-              className="py-[5px] px-3 border border-accent bg-accent text-white rounded-md text-xs"
+              className="py-1.25 px-3 border border-accent bg-accent text-white rounded-md text-xs"
             >
               {m.confirm}
             </button>

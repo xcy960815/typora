@@ -44,7 +44,7 @@ export function OutlinePanel({
         <div
           key={heading.id}
           data-heading-id={heading.id}
-          className={`flex items-center gap-1 w-full py-[3px] px-2 rounded-[5px] text-[13px] text-left whitespace-nowrap overflow-hidden text-ellipsis ${
+          className={`flex items-center gap-1 w-full py-0.75 px-2 rounded-[5px] text-[13px] text-left whitespace-nowrap overflow-hidden text-ellipsis ${
             heading.id === activeHeadingId
               ? 'bg-active-bg text-accent font-semibold shadow-[inset_2px_0_0_var(--accent-color)]'
               : 'text-fg hover:bg-hover'

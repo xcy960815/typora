@@ -237,7 +237,7 @@ export function App() {
       <UpdateModal />
       <AppDialog />
       {toast !== null ? (
-        <div className="fixed bottom-11 left-1/2 -translate-x-1/2 z-70 py-[7px] px-4 bg-panel border border-border rounded-full shadow-panel text-xs text-fg pointer-events-none print:hidden">
+        <div className="fixed bottom-11 left-1/2 -translate-x-1/2 z-70 py-1.75 px-4 bg-panel border border-border rounded-full shadow-panel text-xs text-fg pointer-events-none print:hidden">
           {toast}
         </div>
       ) : null}

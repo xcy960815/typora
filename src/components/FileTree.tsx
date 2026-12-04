@@ -144,13 +144,13 @@ export function FileTree() {
         <p className="m-0 text-[13px] text-muted">{m.noFolderOpened}</p>
         <button
           type="button"
-          className="mt-1 h-[30px] px-3.5 rounded-md text-[12.5px] font-medium text-fg bg-panel border border-border shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-[border-color,color,background] duration-150 hover:border-accent hover:text-accent active:bg-hover"
+          className="mt-1 h-7.5 px-3.5 rounded-md text-[12.5px] font-medium text-fg bg-panel border border-border shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-[border-color,color,background] duration-150 hover:border-accent hover:text-accent active:bg-hover"
           onClick={() => void openFolderDialog()}
         >
           {m.openFolderEllipsis}
         </button>
         {recentFolders.length > 0 || recentFiles.length > 0 ? (
-          <div className="w-full mt-[22px] pt-3 border-t border-border text-left">
+          <div className="w-full mt-5.5 pt-3 border-t border-border text-left">
             {recentFolders.length > 0 ? (
               <div className="mt-2 mb-1 px-2 text-[11px] font-medium text-muted">
                 {m.recentFolders}
@@ -160,7 +160,7 @@ export function FileTree() {
               <button
                 key={path}
                 type="button"
-                className="flex items-center gap-[7px] w-full h-7 px-2 rounded-md text-[12.5px] text-left text-fg hover:bg-hover"
+                className="flex items-center gap-1.75 w-full h-7 px-2 rounded-md text-[12.5px] text-left text-fg hover:bg-hover"
                 title={path}
                 onClick={() => void openFolder(path)}
               >
@@ -179,7 +179,7 @@ export function FileTree() {
               <button
                 key={path}
                 type="button"
-                className="flex items-center gap-[7px] w-full h-7 px-2 rounded-md text-[12.5px] text-left text-fg hover:bg-hover"
+                className="flex items-center gap-1.75 w-full h-7 px-2 rounded-md text-[12.5px] text-left text-fg hover:bg-hover"
                 title={path}
                 onClick={() => void openFile(path)}
               >
@@ -282,7 +282,7 @@ export function FileTree() {
     return (
       <div
         data-active={active || undefined}
-        className="group relative flex items-center gap-[7px] w-full h-7 px-2 rounded-md text-[13px] leading-[1.35] text-fg text-left whitespace-nowrap overflow-hidden cursor-pointer hover:bg-hover data-active:bg-active-bg data-active:text-accent data-active:font-medium data-active:hover:bg-active-bg [&>svg]:shrink-0 [&>svg]:text-muted data-active:[&>svg]:text-accent"
+        className="group relative flex items-center gap-1.75 w-full h-7 px-2 rounded-md text-[13px] leading-[1.35] text-fg text-left whitespace-nowrap overflow-hidden cursor-pointer hover:bg-hover data-active:bg-active-bg data-active:text-accent data-active:font-medium data-active:hover:bg-active-bg [&>svg]:shrink-0 [&>svg]:text-muted data-active:[&>svg]:text-accent"
         style={paddingLeft === undefined ? undefined : { paddingLeft }}
         onMouseDown={(e) => {
           if (e.button === 1) e.preventDefault();
@@ -369,7 +369,7 @@ export function FileTree() {
             <div
               key={entry.path}
               data-active={active || undefined}
-              className="group relative pt-[11px] px-4 pb-3 border-b border-border cursor-pointer select-none hover:bg-hover data-active:bg-active-bg data-active:hover:bg-active-bg"
+              className="group relative pt-2.75 px-4 pb-3 border-b border-border cursor-pointer select-none hover:bg-hover data-active:bg-active-bg data-active:hover:bg-active-bg"
               onMouseDown={(e) => {
                 if (e.button === 1) e.preventDefault();
               }}
@@ -381,7 +381,7 @@ export function FileTree() {
                 if (!renaming) void openFile(entry.path, { inNewTab: e.metaKey || e.ctrlKey });
               }}
             >
-              <div className="flex items-center justify-between gap-2 mb-[3px] text-[11px] leading-[1.3] text-muted opacity-[0.78]">
+              <div className="flex items-center justify-between gap-2 mb-0.75 text-[11px] leading-[1.3] text-muted opacity-[0.78]">
                 <span className="min-w-0 truncate">{folder}</span>
                 <span className="shrink-0 tabular-nums">{date}</span>
               </div>
@@ -399,13 +399,13 @@ export function FileTree() {
                   }}
                 />
               ) : (
-                <div className="text-[13.5px] font-semibold leading-[1.4] text-fg truncate mb-[3px]">
+                <div className="text-[13.5px] font-semibold leading-[1.4] text-fg truncate mb-0.75">
                   <span>{stem}</span>
                   {ext ? <span className="font-normal opacity-35">{ext}</span> : null}
                 </div>
               )}
               {entry.excerpt ? (
-                <div className="text-xs leading-[1.48] text-muted line-clamp-2 whitespace-pre-line break-words">
+                <div className="text-xs leading-[1.48] text-muted line-clamp-2 whitespace-pre-line wrap-break-word">
                   {entry.excerpt}
                 </div>
               ) : null}

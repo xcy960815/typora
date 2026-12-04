@@ -15,7 +15,7 @@ export function WorkspaceSearch() {
   const [wholeWord, setWholeWord] = useState(false);
   const [useRegex, setUseRegex] = useState(false);
   const [results, setResults] = useState<WorkspaceSearchResult[]>([]);
-  const optionBtn = 'py-[3px] px-[7px] border rounded-[5px] text-[11px]';
+  const optionBtn = 'py-0.75 px-1.75 border rounded-[5px] text-[11px]';
 
   useEffect(() => {
     if (folderPath === null || query === '') {
@@ -36,7 +36,7 @@ export function WorkspaceSearch() {
         <input
           value={query}
           placeholder={m.searchInWorkspace}
-          className="flex-1 min-w-0 text-[13px] bg-panel border border-border rounded-md py-[5px] px-2 outline-none focus:border-accent"
+          className="flex-1 min-w-0 text-[13px] bg-panel border border-border rounded-md py-1.25 px-2 outline-none focus:border-accent"
           onChange={(e) => setQuery(e.target.value)}
         />
         <button
@@ -76,7 +76,7 @@ export function WorkspaceSearch() {
               {file.matches.map((match) => (
                 <button
                   type="button"
-                  className="block w-full text-left py-[3px] pr-1 pl-3.5 text-xs text-muted truncate rounded hover:bg-hover hover:text-fg"
+                  className="block w-full text-left py-0.75 pr-1 pl-3.5 text-xs text-muted truncate rounded hover:bg-hover hover:text-fg"
                   key={`${file.path}:${match.line}:${match.column}`}
                   onClick={() => {
                     void openFile(file.path).then(() => openFind(false, query));

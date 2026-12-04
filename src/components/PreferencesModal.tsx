@@ -50,33 +50,33 @@ export function PreferencesModal() {
       onOpenChange={setPreferencesOpen}
       title={m.preferences}
       visuallyHiddenTitle
-      contentClassName="flex w-[740px] max-w-[calc(100vw-48px)] h-[520px] max-h-[calc(100vh-72px)] overflow-hidden"
+      contentClassName="flex w-185 max-w-[calc(100vw-48px)] h-130 max-h-[calc(100vh-72px)] overflow-hidden"
     >
-      <nav className="flex flex-col gap-0.5 w-[148px] shrink-0 py-3 px-2 bg-sidebar border-r border-border">
+      <nav className="flex flex-col gap-0.5 w-37 shrink-0 py-3 px-2 bg-sidebar border-r border-border">
         <button
           type="button"
-          className={`py-[7px] px-2.5 rounded-md text-[13px] text-left${section === 'general' ? ' bg-active-bg text-accent' : ' text-muted hover:bg-hover hover:text-fg'}`}
+          className={`py-1.75 px-2.5 rounded-md text-[13px] text-left${section === 'general' ? ' bg-active-bg text-accent' : ' text-muted hover:bg-hover hover:text-fg'}`}
           onClick={() => setSection('general')}
         >
           {m.prefsGeneral}
         </button>
         <button
           type="button"
-          className={`py-[7px] px-2.5 rounded-md text-[13px] text-left${section === 'appearance' ? ' bg-active-bg text-accent' : ' text-muted hover:bg-hover hover:text-fg'}`}
+          className={`py-1.75 px-2.5 rounded-md text-[13px] text-left${section === 'appearance' ? ' bg-active-bg text-accent' : ' text-muted hover:bg-hover hover:text-fg'}`}
           onClick={() => setSection('appearance')}
         >
           {m.prefsAppearance}
         </button>
         <button
           type="button"
-          className={`py-[7px] px-2.5 rounded-md text-[13px] text-left${section === 'editor' ? ' bg-active-bg text-accent' : ' text-muted hover:bg-hover hover:text-fg'}`}
+          className={`py-1.75 px-2.5 rounded-md text-[13px] text-left${section === 'editor' ? ' bg-active-bg text-accent' : ' text-muted hover:bg-hover hover:text-fg'}`}
           onClick={() => setSection('editor')}
         >
           {m.prefsEditor}
         </button>
         <button
           type="button"
-          className={`py-[7px] px-2.5 rounded-md text-[13px] text-left${section === 'image' ? ' bg-active-bg text-accent' : ' text-muted hover:bg-hover hover:text-fg'}`}
+          className={`py-1.75 px-2.5 rounded-md text-[13px] text-left${section === 'image' ? ' bg-active-bg text-accent' : ' text-muted hover:bg-hover hover:text-fg'}`}
           onClick={() => setSection('image')}
         >
           {m.prefsImage}
@@ -88,7 +88,7 @@ export function PreferencesModal() {
             <div className="flex items-center justify-between gap-4 text-[13px]">
               <span>{m.prefsLanguage}</span>
               <Select
-                triggerClassName="min-w-[180px]"
+                triggerClassName="min-w-45"
                 value={locale}
                 onValueChange={(value) => setLocale(value === 'en' ? 'en' : 'zh-CN')}
                 options={[
@@ -122,7 +122,7 @@ export function PreferencesModal() {
               <span>{m.checkForUpdates}</span>
               <button
                 type="button"
-                className="py-[5px] px-3 border border-border rounded-md text-xs whitespace-nowrap hover:enabled:bg-hover disabled:opacity-50 disabled:cursor-default"
+                className="py-1.25 px-3 border border-border rounded-md text-xs whitespace-nowrap hover:enabled:bg-hover disabled:opacity-50 disabled:cursor-default"
                 disabled={updateChecking}
                 onClick={() => void checkForUpdates({ silent: false })}
               >
@@ -154,7 +154,7 @@ export function PreferencesModal() {
               <span className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  className="py-1 px-2.5 border border-border rounded-md text-xs text-muted hover:text-fg hover:bg-hover aria-[pressed=true]:text-accent aria-[pressed=true]:border-accent aria-[pressed=true]:bg-active-bg"
+                  className="py-1 px-2.5 border border-border rounded-md text-xs text-muted hover:text-fg hover:bg-hover aria-pressed:text-accent aria-pressed:border-accent aria-pressed:bg-active-bg"
                   aria-pressed={preferences.fontSize === 0}
                   onClick={() => updatePreferences({ fontSize: 0 })}
                 >
@@ -162,7 +162,7 @@ export function PreferencesModal() {
                 </button>
                 <button
                   type="button"
-                  className="py-1 px-2.5 border border-border rounded-md text-xs text-muted hover:text-fg hover:bg-hover aria-[pressed=true]:text-accent aria-[pressed=true]:border-accent aria-[pressed=true]:bg-active-bg"
+                  className="py-1 px-2.5 border border-border rounded-md text-xs text-muted hover:text-fg hover:bg-hover aria-pressed:text-accent aria-pressed:border-accent aria-pressed:bg-active-bg"
                   aria-pressed={preferences.fontSize !== 0}
                   onClick={() =>
                     updatePreferences({
@@ -190,7 +190,7 @@ export function PreferencesModal() {
               <span>{m.editorMaxWidth}</span>
               <span className="flex items-center gap-1.5">
                 <Slider
-                  className="w-[160px]"
+                  className="w-40"
                   min={680}
                   max={1200}
                   value={preferences.editorMaxWidth}
@@ -216,7 +216,7 @@ export function PreferencesModal() {
               <span className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  className="py-1 px-2.5 border border-border rounded-md text-xs text-muted hover:text-fg hover:bg-hover aria-[pressed=true]:text-accent aria-[pressed=true]:border-accent aria-[pressed=true]:bg-active-bg"
+                  className="py-1 px-2.5 border border-border rounded-md text-xs text-muted hover:text-fg hover:bg-hover aria-pressed:text-accent aria-pressed:border-accent aria-pressed:bg-active-bg"
                   aria-pressed={editorMode === 'wysiwyg'}
                   onClick={() => setEditorMode('wysiwyg')}
                 >
@@ -224,7 +224,7 @@ export function PreferencesModal() {
                 </button>
                 <button
                   type="button"
-                  className="py-1 px-2.5 border border-border rounded-md text-xs text-muted hover:text-fg hover:bg-hover aria-[pressed=true]:text-accent aria-[pressed=true]:border-accent aria-[pressed=true]:bg-active-bg"
+                  className="py-1 px-2.5 border border-border rounded-md text-xs text-muted hover:text-fg hover:bg-hover aria-pressed:text-accent aria-pressed:border-accent aria-pressed:bg-active-bg"
                   aria-pressed={editorMode === 'source'}
                   onClick={() => setEditorMode('source')}
                 >
@@ -239,7 +239,7 @@ export function PreferencesModal() {
             <div className="flex items-center justify-between gap-4 text-[13px]">
               <span>{m.imageInsertAction}</span>
               <Select
-                triggerClassName="min-w-[180px]"
+                triggerClassName="min-w-45"
                 value={preferences.imageInsertAction}
                 onValueChange={(value) => {
                   if (
@@ -266,7 +266,7 @@ export function PreferencesModal() {
                 <label className="flex items-center justify-between gap-4 text-[13px]">
                   <span>{m.imageCustomFolder}</span>
                   <input
-                    className="flex-1 min-w-0 text-[13px] text-fg bg-bg border border-border rounded-md py-[5px] px-2 outline-none focus:border-accent"
+                    className="flex-1 min-w-0 text-[13px] text-fg bg-bg border border-border rounded-md py-1.25 px-2 outline-none focus:border-accent"
                     value={preferences.imageCustomFolder}
                     onChange={(e) => updatePreferences({ imageCustomFolder: e.target.value })}
                   />

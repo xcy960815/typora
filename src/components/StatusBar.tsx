@@ -37,7 +37,7 @@ export function StatusBar() {
       <div className="flex items-center gap-1">
         <button
           type="button"
-          className="flex items-center gap-[3px] py-0.5 px-1.5 rounded hover:bg-hover hover:text-fg"
+          className="flex items-center gap-0.75 py-0.5 px-1.5 rounded hover:bg-hover hover:text-fg"
           title={m.toggleSidebar}
           aria-pressed={sidebarOpen}
           onClick={toggleSidebar}
@@ -46,7 +46,7 @@ export function StatusBar() {
         </button>
         <button
           type="button"
-          className="flex items-center gap-[3px] py-0.5 px-1.5 rounded hover:bg-hover hover:text-fg"
+          className="flex items-center gap-0.75 py-0.5 px-1.5 rounded hover:bg-hover hover:text-fg"
           title={m.sourceCodeMode}
           onClick={() => setEditorMode(editorMode === 'wysiwyg' ? 'source' : 'wysiwyg')}
         >
@@ -64,7 +64,7 @@ export function StatusBar() {
         ) : null}
         <button
           type="button"
-          className="flex items-center gap-[3px] py-0.5 px-1.5 rounded hover:bg-hover hover:text-fg"
+          className="flex items-center gap-0.75 py-0.5 px-1.5 rounded hover:bg-hover hover:text-fg"
           title={m.preferences}
           onClick={() => setPreferencesOpen(true)}
         >
@@ -72,7 +72,7 @@ export function StatusBar() {
         </button>
         <button
           type="button"
-          className={`flex items-center gap-[3px] py-0.5 px-1.5 rounded hover:bg-hover hover:text-fg${webdavSyncing ? ' text-accent' : ''}`}
+          className={`flex items-center gap-0.75 py-0.5 px-1.5 rounded hover:bg-hover hover:text-fg${webdavSyncing ? ' text-accent' : ''}`}
           title={m.webdavConfig}
           onClick={() => setWebdavModalOpen(true)}
         >
@@ -82,7 +82,7 @@ export function StatusBar() {
       <div className="flex items-center gap-1">
         <button
           type="button"
-          className="flex items-center gap-[3px] py-0.5 px-1.5 rounded hover:bg-hover hover:text-fg"
+          className="flex items-center gap-0.75 py-0.5 px-1.5 rounded hover:bg-hover hover:text-fg"
           onClick={() =>
             setTheme(
               theme === 'github'
@@ -103,7 +103,7 @@ export function StatusBar() {
         </button>
         <button
           type="button"
-          className="flex items-center gap-[3px] py-0.5 px-1.5 rounded hover:bg-hover hover:text-fg"
+          className="flex items-center gap-0.75 py-0.5 px-1.5 rounded hover:bg-hover hover:text-fg"
           title={m.switchLanguage}
           onClick={() => setLocale(locale === 'zh-CN' ? 'en' : 'zh-CN')}
         >
@@ -112,7 +112,7 @@ export function StatusBar() {
         {zoom !== 100 ? (
           <button
             type="button"
-            className="flex items-center gap-[3px] py-0.5 px-1.5 rounded hover:bg-hover hover:text-fg"
+            className="flex items-center gap-0.75 py-0.5 px-1.5 rounded hover:bg-hover hover:text-fg"
             title={m.resetZoom}
             onClick={() => setZoom(100)}
           >
@@ -121,14 +121,14 @@ export function StatusBar() {
         ) : null}
         <button
           type="button"
-          className="flex items-center gap-[3px] py-0.5 px-1.5 rounded hover:bg-hover hover:text-fg"
+          className="flex items-center gap-0.75 py-0.5 px-1.5 rounded hover:bg-hover hover:text-fg"
           onClick={() => setStatsOpen(!statsOpen)}
         >
           {m.wordCountBadge(stats.words)}
         </button>
       </div>
       {statsOpen ? (
-        <div className="absolute bottom-8 right-2.5 z-50 flex flex-col gap-1 min-w-[180px] py-2.5 px-3 bg-panel border border-border rounded-lg shadow-panel text-xs text-fg [&_span:last-child]:text-accent">
+        <div className="absolute bottom-8 right-2.5 z-50 flex flex-col gap-1 min-w-45 py-2.5 px-3 bg-panel border border-border rounded-lg shadow-panel text-xs text-fg [&_span:last-child]:text-accent">
           <div className="flex justify-between gap-4">
             <span>{m.words}</span>
             <span>{stats.words}</span>

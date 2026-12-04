@@ -163,7 +163,7 @@ export function FloatingPopover({
 
   return (
     <div
-      className="absolute z-[36] flex flex-col gap-1.5 w-[280px] p-2 bg-panel border border-border rounded-lg shadow-panel print:hidden"
+      className="absolute z-36 flex flex-col gap-1.5 w-70 p-2 bg-panel border border-border rounded-lg shadow-panel print:hidden"
       style={{ top: anchor.top, left: anchor.left }}
       onMouseDown={(event) => {
         if (event.target instanceof HTMLInputElement) return;

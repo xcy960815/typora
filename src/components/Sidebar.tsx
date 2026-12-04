@@ -75,18 +75,17 @@ export function Sidebar({
 
   if (!sidebarOpen) return null;
 
-  const tabBtn =
-    'flex-1 flex items-center justify-center gap-[5px] py-[5px] px-2 rounded-md text-xs';
+  const tabBtn = 'flex-1 flex items-center justify-center gap-1.25 py-1.25 px-2 rounded-md text-xs';
   const footerIconBtn =
     'inline-flex items-center justify-center w-6 h-6 rounded-[5px] text-muted hover:bg-hover hover:text-fg';
   const contextItem =
-    'flex items-center justify-between gap-4 w-full py-[5px] px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover';
+    'flex items-center justify-between gap-4 w-full py-1.25 px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover';
 
   return (
     <>
       <aside
         id="typora-sidebar"
-        className="flex flex-col min-w-[180px] max-w-[60vw] bg-sidebar border-r border-border overflow-hidden print:hidden"
+        className="flex flex-col min-w-45 max-w-[60vw] bg-sidebar border-r border-border overflow-hidden print:hidden"
         style={{ width: sidebarWidth }}
         onContextMenu={(event) => {
           event.preventDefault();
@@ -129,7 +128,7 @@ export function Sidebar({
           )}
         </div>
         {sidebarTab === 'files' ? (
-          <div className="flex items-center justify-between gap-1.5 h-[34px] py-[5px] px-2 border-t border-border">
+          <div className="flex items-center justify-between gap-1.5 h-8.5 py-1.25 px-2 border-t border-border">
             <div className="flex items-center gap-0.5 shrink-0">
               <button
                 type="button"
@@ -208,7 +207,7 @@ export function Sidebar({
       {menu ? (
         <div
           ref={menuRef}
-          className="fixed z-[80] min-w-[188px] p-1 bg-panel border border-border rounded-lg shadow-panel print:hidden"
+          className="fixed z-80 min-w-47 p-1 bg-panel border border-border rounded-lg shadow-panel print:hidden"
           style={{ left: menu.x, top: menu.y }}
           onMouseDown={(event) => event.stopPropagation()}
         >

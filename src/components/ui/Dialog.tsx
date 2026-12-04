@@ -23,13 +23,13 @@ export function Modal({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-[60] bg-black/32 print:hidden" />
+        <Dialog.Overlay className="fixed inset-0 z-60 bg-black/32 print:hidden" />
         <Dialog.Content
           aria-describedby={undefined}
           className={`${
             align === 'top'
-              ? 'fixed top-[12vh] left-1/2 -translate-x-1/2 z-[61]'
-              : 'fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[61]'
+              ? 'fixed top-[12vh] left-1/2 -translate-x-1/2 z-61'
+              : 'fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-61'
           } bg-panel border border-border rounded-[10px] shadow-panel outline-none print:hidden ${contentClassName ?? ''}`}
         >
           <Dialog.Title

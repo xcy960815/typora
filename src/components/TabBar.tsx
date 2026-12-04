@@ -16,7 +16,7 @@ export function TabBar() {
       {tabs.map((tab) => (
         <div
           key={tab.id}
-          className={`flex items-center gap-1.5 max-w-[180px] px-2 rounded-t-md text-xs cursor-pointer hover:text-fg${tab.id === activeTabId ? ' bg-bg text-fg' : ' text-muted'}`}
+          className={`flex items-center gap-1.5 max-w-45 px-2 rounded-t-md text-xs cursor-pointer hover:text-fg${tab.id === activeTabId ? ' bg-bg text-fg' : ' text-muted'}`}
           onClick={() => switchTab(tab.id)}
           onMouseDown={(e) => {
             if (e.button === 1) e.preventDefault();
