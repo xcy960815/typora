@@ -1,5 +1,7 @@
 import { AlignCenter, AlignLeft, AlignRight, Columns3, Minus, Plus, Rows3, Trash2 } from 'lucide-react';
 import type { EditorView } from 'prosemirror-view';
+import { getMessages } from '../i18n';
+import { useAppStore } from '../store/appStore';
 import {
   addTableColAfter,
   addTableRowAfter,
@@ -11,6 +13,8 @@ import {
 } from './commands';
 
 export function TableToolbar({ view, tableInfo }: { view: EditorView | null; tableInfo: ActiveTableInfo | null }) {
+  const locale = useAppStore((state) => state.locale);
+  const m = getMessages(locale);
   if (!view || !tableInfo) return null;
   const dom = view.nodeDOM(tableInfo.pos);
   if (!(dom instanceof HTMLElement)) return null;
@@ -27,7 +31,7 @@ export function TableToolbar({ view, tableInfo }: { view: EditorView | null; tab
     <div className="ty-table-toolbar" style={{ top, left }} onMouseDown={(e) => e.preventDefault()}>
       <button
         type="button"
-        title="Align left"
+        title={m.alignLeft}
         className={tableInfo.align === 'left' ? 'active' : undefined}
         onClick={() => setTableColAlign('left')(view.state, view.dispatch, view)}
       >
@@ -35,7 +39,7 @@ export function TableToolbar({ view, tableInfo }: { view: EditorView | null; tab
       </button>
       <button
         type="button"
-        title="Align center"
+        title={m.alignCenter}
         className={tableInfo.align === 'center' ? 'active' : undefined}
         onClick={() => setTableColAlign('center')(view.state, view.dispatch, view)}
       >
@@ -43,30 +47,30 @@ export function TableToolbar({ view, tableInfo }: { view: EditorView | null; tab
       </button>
       <button
         type="button"
-        title="Align right"
+        title={m.alignRight}
         className={tableInfo.align === 'right' ? 'active' : undefined}
         onClick={() => setTableColAlign('right')(view.state, view.dispatch, view)}
       >
         <AlignRight size={14} />
       </button>
       <span className="toolbar-divider" />
-      <button type="button" title="Add row" onClick={() => addTableRowAfter(view.state, view.dispatch)}>
+      <button type="button" title={m.addRow} onClick={() => addTableRowAfter(view.state, view.dispatch)}>
         <Rows3 size={14} />
         <Plus size={12} />
       </button>
-      <button type="button" title="Delete row" onClick={() => deleteTableRow(view.state, view.dispatch)}>
+      <button type="button" title={m.deleteRow} onClick={() => deleteTableRow(view.state, view.dispatch)}>
         <Rows3 size={14} />
         <Minus size={12} />
       </button>
-      <button type="button" title="Add column" onClick={() => addTableColAfter(view.state, view.dispatch)}>
+      <button type="button" title={m.addCol} onClick={() => addTableColAfter(view.state, view.dispatch)}>
         <Columns3 size={14} />
         <Plus size={12} />
       </button>
-      <button type="button" title="Delete column" onClick={() => deleteTableCol(view.state, view.dispatch)}>
+      <button type="button" title={m.deleteCol} onClick={() => deleteTableCol(view.state, view.dispatch)}>
         <Columns3 size={14} />
         <Minus size={12} />
       </button>
-      <button type="button" title="Delete table" onClick={() => deleteTableCmd(view.state, view.dispatch)}>
+      <button type="button" title={m.deleteTable} onClick={() => deleteTableCmd(view.state, view.dispatch)}>
         <Trash2 size={14} />
       </button>
     </div>

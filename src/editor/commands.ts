@@ -14,7 +14,9 @@ import {
   findTable,
 } from 'prosemirror-tables';
 import type { EditorView } from 'prosemirror-view';
+import { getMessages } from '../i18n';
 import { markdownSchema } from '../markdown/schema';
+import { useAppStore } from '../store/appStore';
 import type { MenuAction } from '../types';
 
 const nodes = markdownSchema.nodes;
@@ -197,7 +199,7 @@ function insertHorizontalRule(state: EditorState, dispatch?: (tr: Transaction) =
 
 function insertLink(state: EditorState, dispatch?: (tr: Transaction) => void): boolean {
   if (!dispatch) return true;
-  const href = window.prompt('URL');
+  const href = window.prompt(getMessages(useAppStore.getState().locale).promptLinkUrl);
   if (!href) return false;
   const link = marks.link.create({ href });
   if (state.selection.empty) {
@@ -210,9 +212,10 @@ function insertLink(state: EditorState, dispatch?: (tr: Transaction) => void): b
 
 function insertImage(state: EditorState, dispatch?: (tr: Transaction) => void): boolean {
   if (!dispatch) return true;
-  const src = window.prompt('Image URL');
+  const m = getMessages(useAppStore.getState().locale);
+  const src = window.prompt(m.promptImageUrl);
   if (!src) return false;
-  const alt = window.prompt('Alt text');
+  const alt = window.prompt(m.promptImageAlt);
   const image = nodes.image.create({ src, alt: alt ? alt : null });
   dispatch(state.tr.replaceSelectionWith(image).scrollIntoView());
   return true;

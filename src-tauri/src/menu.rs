@@ -13,7 +13,11 @@ fn add_items<R: Runtime>(
     Ok(())
 }
 
-pub fn build_menu<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> tauri::Result<Menu<R>> {
+pub fn build_menu<R: tauri::Runtime>(
+    app: &tauri::AppHandle<R>,
+    locale: &str,
+) -> tauri::Result<Menu<R>> {
+    let zh = locale != "en";
     let menu = Menu::new(app)?;
 
     #[cfg(target_os = "macos")]
@@ -25,15 +29,27 @@ pub fn build_menu<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> tauri::Result
         menu.append(&app_submenu)?;
     }
 
-    let file = Submenu::new(app, "File", true)?;
+    let file = Submenu::new(app, if zh { "文件" } else { "File" }, true)?;
     add_items(
         &file,
         app,
         &[
-            ("file:new", "New", Some("CmdOrCtrl+N")),
-            ("file:open", "Open...", Some("CmdOrCtrl+O")),
-            ("file:open-folder", "Open Folder...", Some("CmdOrCtrl+Shift+O")),
-            ("file:quick-open", "Open Quickly...", Some("CmdOrCtrl+P")),
+            ("file:new", if zh { "新建" } else { "New" }, Some("CmdOrCtrl+N")),
+            (
+                "file:open",
+                if zh { "打开…" } else { "Open..." },
+                Some("CmdOrCtrl+O"),
+            ),
+            (
+                "file:open-folder",
+                if zh { "打开文件夹…" } else { "Open Folder..." },
+                Some("CmdOrCtrl+Shift+O"),
+            ),
+            (
+                "file:quick-open",
+                if zh { "快速打开…" } else { "Open Quickly..." },
+                Some("CmdOrCtrl+P"),
+            ),
         ],
     )?;
     file.append(&PredefinedMenuItem::separator(app)?)?;
@@ -41,57 +57,117 @@ pub fn build_menu<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> tauri::Result
         &file,
         app,
         &[
-            ("file:save", "Save", Some("CmdOrCtrl+S")),
-            ("file:save-as", "Save As...", Some("CmdOrCtrl+Shift+S")),
+            ("file:save", if zh { "保存" } else { "Save" }, Some("CmdOrCtrl+S")),
+            (
+                "file:save-as",
+                if zh { "另存为…" } else { "Save As..." },
+                Some("CmdOrCtrl+Shift+S"),
+            ),
         ],
     )?;
     menu.append(&file)?;
 
-    let edit = Submenu::new(app, "Edit", true)?;
+    let edit = Submenu::new(app, if zh { "编辑" } else { "Edit" }, true)?;
     add_items(
         &edit,
         app,
         &[
-            ("edit:undo", "Undo", Some("CmdOrCtrl+Z")),
-            ("edit:redo", "Redo", Some("CmdOrCtrl+Shift+Z")),
+            (
+                "edit:undo",
+                if zh { "撤销" } else { "Undo" },
+                Some("CmdOrCtrl+Z"),
+            ),
+            (
+                "edit:redo",
+                if zh { "重做" } else { "Redo" },
+                Some("CmdOrCtrl+Shift+Z"),
+            ),
         ],
     )?;
     edit.append(&PredefinedMenuItem::separator(app)?)?;
-    edit.append(&PredefinedMenuItem::cut(app, None)?)?;
-    edit.append(&PredefinedMenuItem::copy(app, None)?)?;
-    edit.append(&PredefinedMenuItem::paste(app, None)?)?;
-    edit.append(&PredefinedMenuItem::select_all(app, None)?)?;
+    edit.append(&PredefinedMenuItem::cut(
+        app,
+        if zh { Some("剪切") } else { None },
+    )?)?;
+    edit.append(&PredefinedMenuItem::copy(
+        app,
+        if zh { Some("复制") } else { None },
+    )?)?;
+    edit.append(&PredefinedMenuItem::paste(
+        app,
+        if zh { Some("粘贴") } else { None },
+    )?)?;
+    edit.append(&PredefinedMenuItem::select_all(
+        app,
+        if zh { Some("全选") } else { None },
+    )?)?;
     edit.append(&PredefinedMenuItem::separator(app)?)?;
     add_items(
         &edit,
         app,
         &[
-            ("edit:find", "Find...", Some("CmdOrCtrl+F")),
+            (
+                "edit:find",
+                if zh { "查找…" } else { "Find..." },
+                Some("CmdOrCtrl+F"),
+            ),
             (
                 "edit:find-replace",
-                "Find and Replace...",
+                if zh { "查找和替换…" } else { "Find and Replace..." },
                 Some("CmdOrCtrl+Alt+F"),
             ),
         ],
     )?;
     menu.append(&edit)?;
 
-    let paragraph = Submenu::new(app, "Paragraph", true)?;
+    let paragraph = Submenu::new(app, if zh { "段落" } else { "Paragraph" }, true)?;
     add_items(
         &paragraph,
         app,
         &[
-            ("para:h1", "Heading 1", Some("CmdOrCtrl+1")),
-            ("para:h2", "Heading 2", Some("CmdOrCtrl+2")),
-            ("para:h3", "Heading 3", Some("CmdOrCtrl+3")),
-            ("para:h4", "Heading 4", Some("CmdOrCtrl+4")),
-            ("para:h5", "Heading 5", Some("CmdOrCtrl+5")),
-            ("para:h6", "Heading 6", Some("CmdOrCtrl+6")),
-            ("para:paragraph", "Paragraph", Some("CmdOrCtrl+0")),
-            ("para:heading-up", "Increase Heading Level", Some("CmdOrCtrl+=")),
+            (
+                "para:h1",
+                if zh { "一级标题" } else { "Heading 1" },
+                Some("CmdOrCtrl+1"),
+            ),
+            (
+                "para:h2",
+                if zh { "二级标题" } else { "Heading 2" },
+                Some("CmdOrCtrl+2"),
+            ),
+            (
+                "para:h3",
+                if zh { "三级标题" } else { "Heading 3" },
+                Some("CmdOrCtrl+3"),
+            ),
+            (
+                "para:h4",
+                if zh { "四级标题" } else { "Heading 4" },
+                Some("CmdOrCtrl+4"),
+            ),
+            (
+                "para:h5",
+                if zh { "五级标题" } else { "Heading 5" },
+                Some("CmdOrCtrl+5"),
+            ),
+            (
+                "para:h6",
+                if zh { "六级标题" } else { "Heading 6" },
+                Some("CmdOrCtrl+6"),
+            ),
+            (
+                "para:paragraph",
+                if zh { "段落" } else { "Paragraph" },
+                Some("CmdOrCtrl+0"),
+            ),
+            (
+                "para:heading-up",
+                if zh { "提升标题级别" } else { "Increase Heading Level" },
+                Some("CmdOrCtrl+="),
+            ),
             (
                 "para:heading-down",
-                "Decrease Heading Level",
+                if zh { "降低标题级别" } else { "Decrease Heading Level" },
                 Some("CmdOrCtrl+-"),
             ),
         ],
@@ -101,9 +177,21 @@ pub fn build_menu<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> tauri::Result
         &paragraph,
         app,
         &[
-            ("para:table", "Table", Some("CmdOrCtrl+Alt+T")),
-            ("para:code-block", "Code Fences", Some("CmdOrCtrl+Alt+C")),
-            ("para:blockquote", "Quote", Some("CmdOrCtrl+Alt+Q")),
+            (
+                "para:table",
+                if zh { "表格" } else { "Table" },
+                Some("CmdOrCtrl+Alt+T"),
+            ),
+            (
+                "para:code-block",
+                if zh { "代码块" } else { "Code Fences" },
+                Some("CmdOrCtrl+Alt+C"),
+            ),
+            (
+                "para:blockquote",
+                if zh { "引用" } else { "Quote" },
+                Some("CmdOrCtrl+Alt+Q"),
+            ),
         ],
     )?;
     paragraph.append(&PredefinedMenuItem::separator(app)?)?;
@@ -111,34 +199,70 @@ pub fn build_menu<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> tauri::Result
         &paragraph,
         app,
         &[
-            ("para:ordered-list", "Ordered List", Some("CmdOrCtrl+Alt+O")),
+            (
+                "para:ordered-list",
+                if zh { "有序列表" } else { "Ordered List" },
+                Some("CmdOrCtrl+Alt+O"),
+            ),
             (
                 "para:bullet-list",
-                "Unordered List",
+                if zh { "无序列表" } else { "Unordered List" },
                 Some("CmdOrCtrl+Alt+U"),
             ),
-            ("para:task-list", "Task List", Some("CmdOrCtrl+Alt+X")),
+            (
+                "para:task-list",
+                if zh { "任务列表" } else { "Task List" },
+                Some("CmdOrCtrl+Alt+X"),
+            ),
         ],
     )?;
     paragraph.append(&PredefinedMenuItem::separator(app)?)?;
     add_items(
         &paragraph,
         app,
-        &[("para:hr", "Horizontal Line", None)],
+        &[(
+            "para:hr",
+            if zh { "水平分割线" } else { "Horizontal Line" },
+            None,
+        )],
     )?;
     menu.append(&paragraph)?;
 
-    let format = Submenu::new(app, "Format", true)?;
+    let format = Submenu::new(app, if zh { "格式" } else { "Format" }, true)?;
     add_items(
         &format,
         app,
         &[
-            ("fmt:strong", "Strong", Some("CmdOrCtrl+B")),
-            ("fmt:em", "Emphasis", Some("CmdOrCtrl+I")),
-            ("fmt:underline", "Underline", Some("CmdOrCtrl+U")),
-            ("fmt:code", "Code", Some("CmdOrCtrl+`")),
-            ("fmt:strike", "Strike", Some("CmdOrCtrl+Shift+X")),
-            ("fmt:highlight", "Highlight", None),
+            (
+                "fmt:strong",
+                if zh { "加粗" } else { "Strong" },
+                Some("CmdOrCtrl+B"),
+            ),
+            (
+                "fmt:em",
+                if zh { "斜体" } else { "Emphasis" },
+                Some("CmdOrCtrl+I"),
+            ),
+            (
+                "fmt:underline",
+                if zh { "下划线" } else { "Underline" },
+                Some("CmdOrCtrl+U"),
+            ),
+            (
+                "fmt:code",
+                if zh { "代码" } else { "Code" },
+                Some("CmdOrCtrl+`"),
+            ),
+            (
+                "fmt:strike",
+                if zh { "删除线" } else { "Strike" },
+                Some("CmdOrCtrl+Shift+X"),
+            ),
+            (
+                "fmt:highlight",
+                if zh { "高亮" } else { "Highlight" },
+                None,
+            ),
         ],
     )?;
     format.append(&PredefinedMenuItem::separator(app)?)?;
@@ -146,31 +270,43 @@ pub fn build_menu<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> tauri::Result
         &format,
         app,
         &[
-            ("fmt:link", "Hyperlink", Some("CmdOrCtrl+K")),
-            ("fmt:image", "Image", None),
+            (
+                "fmt:link",
+                if zh { "超链接" } else { "Hyperlink" },
+                Some("CmdOrCtrl+K"),
+            ),
+            ("fmt:image", if zh { "图像" } else { "Image" }, None),
         ],
     )?;
     format.append(&PredefinedMenuItem::separator(app)?)?;
     add_items(
         &format,
         app,
-        &[("fmt:clear", "Clear Format", Some("CmdOrCtrl+\\"))],
+        &[(
+            "fmt:clear",
+            if zh { "清除样式" } else { "Clear Format" },
+            Some("CmdOrCtrl+\\"),
+        )],
     )?;
     menu.append(&format)?;
 
-    let view = Submenu::new(app, "View", true)?;
+    let view = Submenu::new(app, if zh { "视图" } else { "View" }, true)?;
     add_items(
         &view,
         app,
         &[
             (
                 "view:toggle-sidebar",
-                "Toggle Sidebar",
+                if zh { "显示/隐藏侧边栏" } else { "Toggle Sidebar" },
                 Some("CmdOrCtrl+Shift+L"),
             ),
-            ("view:outline", "Outline", None),
-            ("view:files", "File Tree", None),
-            ("view:search", "Search", Some("CmdOrCtrl+Shift+F")),
+            ("view:outline", if zh { "大纲" } else { "Outline" }, None),
+            ("view:files", if zh { "文件树" } else { "File Tree" }, None),
+            (
+                "view:search",
+                if zh { "搜索" } else { "Search" },
+                Some("CmdOrCtrl+Shift+F"),
+            ),
         ],
     )?;
     view.append(&PredefinedMenuItem::separator(app)?)?;
@@ -178,9 +314,21 @@ pub fn build_menu<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> tauri::Result
         &view,
         app,
         &[
-            ("view:source-mode", "Source Code Mode", Some("CmdOrCtrl+/")),
-            ("view:focus-mode", "Focus Mode", Some("F8")),
-            ("view:typewriter-mode", "Typewriter Mode", Some("F9")),
+            (
+                "view:source-mode",
+                if zh { "源代码模式" } else { "Source Code Mode" },
+                Some("CmdOrCtrl+/"),
+            ),
+            (
+                "view:focus-mode",
+                if zh { "专注模式" } else { "Focus Mode" },
+                Some("F8"),
+            ),
+            (
+                "view:typewriter-mode",
+                if zh { "打字机模式" } else { "Typewriter Mode" },
+                Some("F9"),
+            ),
         ],
     )?;
     view.append(&PredefinedMenuItem::separator(app)?)?;
@@ -188,25 +336,59 @@ pub fn build_menu<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> tauri::Result
         &view,
         app,
         &[
-            ("view:zoom-reset", "Actual Size", Some("CmdOrCtrl+Shift+0")),
-            ("view:zoom-in", "Zoom In", Some("CmdOrCtrl+Shift+=")),
-            ("view:zoom-out", "Zoom Out", Some("CmdOrCtrl+Shift+-")),
+            (
+                "view:zoom-reset",
+                if zh { "实际大小" } else { "Actual Size" },
+                Some("CmdOrCtrl+Shift+0"),
+            ),
+            (
+                "view:zoom-in",
+                if zh { "放大" } else { "Zoom In" },
+                Some("CmdOrCtrl+Shift+="),
+            ),
+            (
+                "view:zoom-out",
+                if zh { "缩小" } else { "Zoom Out" },
+                Some("CmdOrCtrl+Shift+-"),
+            ),
         ],
     )?;
     menu.append(&view)?;
 
-    let themes = Submenu::new(app, "Themes", true)?;
+    let themes = Submenu::new(app, if zh { "主题" } else { "Themes" }, true)?;
     add_items(
         &themes,
         app,
         &[
             ("theme:github", "GitHub", None),
-            ("theme:night", "Night", None),
+            (
+                "theme:night",
+                if zh { "夜间" } else { "Night" },
+                None,
+            ),
         ],
     )?;
     menu.append(&themes)?;
 
+    let language = Submenu::new(app, if zh { "语言" } else { "Language" }, true)?;
+    add_items(
+        &language,
+        app,
+        &[
+            ("lang:zh-CN", "简体中文", None),
+            ("lang:en", "English", None),
+        ],
+    )?;
+    menu.append(&language)?;
+
     Ok(menu)
+}
+
+#[tauri::command]
+pub fn set_menu_locale(app: tauri::AppHandle, locale: String) -> Result<(), String> {
+    let menu = build_menu(&app, &locale).map_err(|e| e.to_string())?;
+    app.set_menu(menu).map_err(|e| e.to_string())?;
+    Ok(())
 }
 
 pub fn handle_menu_event<R: tauri::Runtime>(

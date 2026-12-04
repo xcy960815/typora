@@ -10,6 +10,7 @@ import {
   Pencil,
   Trash2,
 } from 'lucide-react';
+import { getMessages } from '../i18n';
 import type { FileEntry, FileSortBy, SortOrder } from '../types';
 import { useAppStore } from '../store/appStore';
 
@@ -48,7 +49,9 @@ export function FileTree() {
     createWorkspaceDir,
     renameWorkspacePath,
     deleteWorkspacePath,
+    locale,
   } = useAppStore();
+  const m = getMessages(locale);
   const [expanded, setExpanded] = useState(() => new Set(fileTree.filter((entry) => entry.isDir).map((entry) => entry.path)));
   const [seededPath, setSeededPath] = useState(folderPath);
   const [renamingPath, setRenamingPath] = useState<string | null>(null);
@@ -62,9 +65,9 @@ export function FileTree() {
   if (folderPath === null && fileTree.length === 0) {
     return (
       <div className="sidebar-empty">
-        <p>No folder opened.</p>
+        <p>{m.noFolderOpened}</p>
         <button type="button" onClick={() => void openFolderDialog()}>
-          Open Folder...
+          {m.openFolderEllipsis}
         </button>
       </div>
     );
@@ -88,10 +91,10 @@ export function FileTree() {
         <>
           <button
             type="button"
-            title="New File"
+            title={m.newFile}
             onClick={(e) => {
               e.stopPropagation();
-              const name = window.prompt('File name')?.trim();
+              const name = window.prompt(m.promptFileName)?.trim();
               if (!name) return;
               void createWorkspaceFile(entry.path, name);
             }}
@@ -100,10 +103,10 @@ export function FileTree() {
           </button>
           <button
             type="button"
-            title="New Folder"
+            title={m.newFolder}
             onClick={(e) => {
               e.stopPropagation();
-              const name = window.prompt('Folder name')?.trim();
+              const name = window.prompt(m.promptFolderName)?.trim();
               if (!name) return;
               void createWorkspaceDir(entry.path, name);
             }}
@@ -114,7 +117,7 @@ export function FileTree() {
       ) : null}
       <button
         type="button"
-        title="Rename"
+        title={m.rename}
         onClick={(e) => {
           e.stopPropagation();
           startRename(entry);
@@ -124,10 +127,10 @@ export function FileTree() {
       </button>
       <button
         type="button"
-        title="Delete"
+        title={m.delete}
         onClick={(e) => {
           e.stopPropagation();
-          if (!window.confirm(`Delete ${entry.name}?`)) return;
+          if (!window.confirm(m.confirmDelete(entry.name))) return;
           void deleteWorkspacePath(entry.path);
         }}
       >

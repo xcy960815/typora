@@ -1,10 +1,13 @@
+import { invoke } from '@tauri-apps/api/core';
 import { create } from 'zustand';
+import { getMessages, WELCOME_MARKDOWN } from '../i18n';
 import type {
   DocumentStats,
   EditorMode,
   FileEntry,
   FileSortBy,
   FileViewMode,
+  Locale,
   OutlineHeading,
   SidebarTab,
   SortOrder,
@@ -16,24 +19,6 @@ import { computeDocumentStats } from '../markdown/stats';
 
 const PREFS_KEY = 'typora_prefs_v1';
 
-const WELCOME_MARKDOWN = `# Welcome to Typora
-
-Write **Markdown** and see it rendered.
-
-- [x] Task done
-- [ ] Task todo
-
-\`\`\`js
-console.log('hello');
-\`\`\`
-
-| Col A | Col B |
-| --- | --- |
-| 1 | 2 |
-
-This is ==highlight== and <u>underline</u>.
-`;
-
 interface StoredPrefs {
   theme: ThemeName;
   sidebarWidth: number;
@@ -41,6 +26,7 @@ interface StoredPrefs {
   fileSortBy: FileSortBy;
   fileSortOrder: SortOrder;
   recentFiles: string[];
+  locale: Locale;
 }
 
 const DEFAULT_PREFS: StoredPrefs = {
@@ -50,6 +36,7 @@ const DEFAULT_PREFS: StoredPrefs = {
   fileSortBy: 'name',
   fileSortOrder: 'asc',
   recentFiles: [],
+  locale: 'zh-CN',
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -78,6 +65,7 @@ function loadPrefs(): StoredPrefs {
     recentFiles: Array.isArray(recent)
       ? recent.filter((path): path is string => typeof path === 'string').slice(0, 15)
       : [],
+    locale: parsed.locale === 'en' ? 'en' : 'zh-CN',
   };
 }
 
@@ -91,6 +79,7 @@ function persistPrefs(state: StoredPrefs): void {
       fileSortBy: state.fileSortBy,
       fileSortOrder: state.fileSortOrder,
       recentFiles: state.recentFiles,
+      locale: state.locale,
     }),
   );
 }
@@ -104,6 +93,7 @@ function joinUnder(dirPath: string, name: string): string {
 }
 
 const prefs = loadPrefs();
+const welcome = WELCOME_MARKDOWN[prefs.locale];
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -127,6 +117,7 @@ interface AppState {
   focusMode: boolean;
   typewriterMode: boolean;
   theme: ThemeName;
+  locale: Locale;
   zoom: number;
   findOpen: boolean;
   findReplaceMode: boolean;
@@ -158,6 +149,7 @@ interface AppState {
   toggleFocusMode: () => void;
   toggleTypewriterMode: () => void;
   setTheme: (theme: ThemeName) => void;
+  setLocale: (locale: Locale) => void;
   setZoom: (zoom: number) => void;
   openFind: (replaceMode: boolean, initialQuery?: string) => void;
   closeFind: () => void;
@@ -167,9 +159,9 @@ interface AppState {
 
 export const useAppStore = create<AppState>((set, get) => ({
   filePath: null,
-  fileName: 'Untitled',
-  content: WELCOME_MARKDOWN,
-  savedContent: WELCOME_MARKDOWN,
+  fileName: getMessages(prefs.locale).untitled,
+  content: welcome,
+  savedContent: welcome,
   isDirty: false,
   docVersion: 0,
   folderPath: null,
@@ -185,13 +177,14 @@ export const useAppStore = create<AppState>((set, get) => ({
   focusMode: false,
   typewriterMode: false,
   theme: prefs.theme,
+  locale: prefs.locale,
   zoom: 100,
   findOpen: false,
   findReplaceMode: false,
   findInitialQuery: '',
   quickOpenVisible: false,
-  outline: extractOutlineFromMarkdown(WELCOME_MARKDOWN),
-  stats: computeDocumentStats(WELCOME_MARKDOWN),
+  outline: extractOutlineFromMarkdown(welcome),
+  stats: computeDocumentStats(welcome),
   toast: null,
 
   updateDocumentContent: (content, outline, stats) =>
@@ -214,7 +207,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   openFile: async (path) => {
-    if (get().isDirty && !window.confirm('Discard unsaved changes?')) return;
+    if (get().isDirty && !window.confirm(getMessages(get().locale).discardChanges)) return;
     const content = await fsBridge.readTextFile(path);
     const recentFiles = [path, ...get().recentFiles.filter((item) => item !== path)].slice(0, 15);
     set((state) => ({
@@ -249,10 +242,10 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   newFile: () => {
-    if (get().isDirty && !window.confirm('Discard unsaved changes?')) return;
+    if (get().isDirty && !window.confirm(getMessages(get().locale).discardChanges)) return;
     set((state) => ({
       filePath: null,
-      fileName: 'Untitled',
+      fileName: getMessages(get().locale).untitled,
       content: '',
       savedContent: '',
       isDirty: false,
@@ -267,7 +260,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (filePath !== null) {
       await fsBridge.writeTextFile(filePath, content);
       set({ savedContent: content, isDirty: false });
-      get().showToast('Saved');
+      get().showToast(getMessages(get().locale).saved);
       return;
     }
     if (fsBridge.isTauri()) {
@@ -278,7 +271,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     const path = `/${name}`;
     await fsBridge.writeTextFile(path, content);
     set({ filePath: path, fileName: name, savedContent: content, isDirty: false });
-    get().showToast('Saved');
+    get().showToast(getMessages(get().locale).saved);
     await get().refreshFolder();
   },
 
@@ -287,7 +280,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     const defaultName = fileName.endsWith('.md') ? fileName : `${fileName}.md`;
     const path = fsBridge.isTauri()
       ? await fsBridge.saveFileDialog(defaultName)
-      : window.prompt('Save as', defaultName);
+      : window.prompt(getMessages(get().locale).saveAs, defaultName);
     if (path === null) return;
     await fsBridge.writeTextFile(path, content);
     set({
@@ -296,7 +289,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       savedContent: content,
       isDirty: false,
     });
-    get().showToast('Saved');
+    get().showToast(getMessages(get().locale).saved);
     await get().refreshFolder();
   },
 
@@ -332,7 +325,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     await fsBridge.deletePath(path);
     const { filePath } = get();
     if (filePath === path || (filePath !== null && filePath.startsWith(path + '/'))) {
-      set({ filePath: null, fileName: 'Untitled' });
+      set({ filePath: null, fileName: getMessages(get().locale).untitled });
     }
     await get().refreshFolder();
   },
@@ -363,6 +356,25 @@ export const useAppStore = create<AppState>((set, get) => ({
   setTheme: (theme) => {
     set({ theme });
     persistPrefs(get());
+  },
+  setLocale: (locale) => {
+    const { locale: prevLocale, filePath, isDirty, content, docVersion } = get();
+    if (filePath === null && !isDirty && content === WELCOME_MARKDOWN[prevLocale]) {
+      const next = WELCOME_MARKDOWN[locale];
+      set({
+        locale,
+        fileName: getMessages(locale).untitled,
+        content: next,
+        savedContent: next,
+        outline: extractOutlineFromMarkdown(next),
+        stats: computeDocumentStats(next),
+        docVersion: docVersion + 1,
+      });
+    } else {
+      set({ locale, ...(filePath === null ? { fileName: getMessages(locale).untitled } : {}) });
+    }
+    persistPrefs(get());
+    if (fsBridge.isTauri()) void invoke('set_menu_locale', { locale });
   },
   setZoom: (zoom) => set({ zoom: Math.min(200, Math.max(60, zoom)) }),
   openFind: (replaceMode, initialQuery = '') =>

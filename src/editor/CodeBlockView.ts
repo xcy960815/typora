@@ -15,7 +15,9 @@ import { oneDark } from '@codemirror/theme-one-dark';
 import type { Node as ProseMirrorNode } from 'prosemirror-model';
 import { Selection, TextSelection } from 'prosemirror-state';
 import { EditorView, type NodeView } from 'prosemirror-view';
+import { getMessages } from '../i18n';
 import { markdownSchema } from '../markdown/schema';
+import { useAppStore } from '../store/appStore';
 import type { ThemeName } from '../types';
 
 function languageSupport(language: string): Extension {
@@ -75,7 +77,7 @@ export class CodeBlockView implements NodeView {
     this.dom.className = 'ty-code-block';
     this.langInput = document.createElement('input');
     this.langInput.className = 'ty-code-lang-input';
-    this.langInput.placeholder = 'language';
+    this.langInput.placeholder = getMessages(useAppStore.getState().locale).codeLanguagePlaceholder;
     this.langInput.value = this.language;
     this.langInput.addEventListener('keydown', (event) => {
       if (event.key !== 'Enter') return;
@@ -166,6 +168,10 @@ export class CodeBlockView implements NodeView {
 
   setTheme(theme: ThemeName): void {
     this.cm.dispatch({ effects: this.themeCompartment.reconfigure(themeExtension(theme)) });
+  }
+
+  setPlaceholder(text: string): void {
+    this.langInput.placeholder = text;
   }
 
   private commitLanguage(): void {

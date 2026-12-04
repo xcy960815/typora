@@ -1,14 +1,17 @@
 import { useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
+import { getMessages } from '../i18n';
 import type { OutlineHeading } from '../types';
 import { useAppStore } from '../store/appStore';
 
 export function OutlinePanel({ onSelectHeading }: { onSelectHeading: (heading: OutlineHeading) => void }) {
   const outline = useAppStore((state) => state.outline);
+  const locale = useAppStore((state) => state.locale);
+  const m = getMessages(locale);
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
 
   if (outline.length === 0) {
-    return <div className="sidebar-empty">Outline is empty.</div>;
+    return <div className="sidebar-empty">{m.outlineEmpty}</div>;
   }
 
   const visible: { heading: OutlineHeading; hasChildren: boolean }[] = [];

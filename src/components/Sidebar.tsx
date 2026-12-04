@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { FilePlus, Files, FolderOpen, List, ListTree, RefreshCw, Search } from 'lucide-react';
+import { getMessages } from '../i18n';
 import type { OutlineHeading } from '../types';
 import { useAppStore } from '../store/appStore';
 import { FileTree } from './FileTree';
@@ -22,7 +23,9 @@ export function Sidebar({ onSelectHeading }: { onSelectHeading: (heading: Outlin
     refreshFolder,
     setFileViewMode,
     setFileSort,
+    locale,
   } = useAppStore();
+  const m = getMessages(locale);
   const [dragging, setDragging] = useState(false);
 
   if (!sidebarOpen) return null;
@@ -37,7 +40,7 @@ export function Sidebar({ onSelectHeading }: { onSelectHeading: (heading: Outlin
             onClick={() => setSidebarTab('files')}
           >
             <Files size={14} />
-            Files
+            {m.tabFiles}
           </button>
           <button
             type="button"
@@ -45,7 +48,7 @@ export function Sidebar({ onSelectHeading }: { onSelectHeading: (heading: Outlin
             onClick={() => setSidebarTab('outline')}
           >
             <ListTree size={14} />
-            Outline
+            {m.tabOutline}
           </button>
           <button
             type="button"
@@ -53,7 +56,7 @@ export function Sidebar({ onSelectHeading }: { onSelectHeading: (heading: Outlin
             onClick={() => setSidebarTab('search')}
           >
             <Search size={14} />
-            Search
+            {m.tabSearch}
           </button>
         </div>
         <div className="sidebar-body">
@@ -67,27 +70,27 @@ export function Sidebar({ onSelectHeading }: { onSelectHeading: (heading: Outlin
         </div>
         {sidebarTab === 'files' ? (
           <div className="sidebar-footer">
-            <button type="button" title="Open Folder" onClick={() => void openFolderDialog()}>
+            <button type="button" title={m.openFolder} onClick={() => void openFolderDialog()}>
               <FolderOpen size={14} />
             </button>
             <button
               type="button"
-              title="New File"
+              title={m.newFile}
               onClick={() => {
                 if (folderPath === null) return;
-                const name = window.prompt('File name')?.trim();
+                const name = window.prompt(m.promptFileName)?.trim();
                 if (!name) return;
                 void createWorkspaceFile(folderPath, name);
               }}
             >
               <FilePlus size={14} />
             </button>
-            <button type="button" title="Refresh" onClick={() => void refreshFolder()}>
+            <button type="button" title={m.refresh} onClick={() => void refreshFolder()}>
               <RefreshCw size={14} />
             </button>
             <button
               type="button"
-              title={fileViewMode === 'tree' ? 'Tree view' : 'List view'}
+              title={fileViewMode === 'tree' ? m.treeView : m.listView}
               onClick={() => setFileViewMode(fileViewMode === 'tree' ? 'list' : 'tree')}
             >
               {fileViewMode === 'tree' ? <ListTree size={14} /> : <List size={14} />}
@@ -103,10 +106,10 @@ export function Sidebar({ onSelectHeading }: { onSelectHeading: (heading: Outlin
                 else if (value === 'modified:asc') setFileSort('modified', 'asc');
               }}
             >
-              <option value="name:asc">name:asc</option>
-              <option value="name:desc">name:desc</option>
-              <option value="modified:desc">modified:desc</option>
-              <option value="modified:asc">modified:asc</option>
+              <option value="name:asc">{m.sortNameAsc}</option>
+              <option value="name:desc">{m.sortNameDesc}</option>
+              <option value="modified:desc">{m.sortModDesc}</option>
+              <option value="modified:asc">{m.sortModAsc}</option>
             </select>
           </div>
         ) : null}

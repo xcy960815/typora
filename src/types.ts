@@ -43,6 +43,7 @@ export type FileViewMode = 'tree' | 'list';
 export type FileSortBy = 'name' | 'modified';
 export type SortOrder = 'asc' | 'desc';
 export type ThemeName = 'github' | 'night';
+export type Locale = 'zh-CN' | 'en';
 
 export interface FindOptions {
   query: string;
@@ -104,7 +105,9 @@ export type MenuAction =
   | 'view:zoom-out'
   | 'view:zoom-reset'
   | 'theme:github'
-  | 'theme:night';
+  | 'theme:night'
+  | 'lang:zh-CN'
+  | 'lang:en';
 
 export interface EditorHandle {
   runCommand(action: MenuAction): boolean;

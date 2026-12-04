@@ -7,6 +7,7 @@ import { keymap } from 'prosemirror-keymap';
 import { EditorState, Plugin, TextSelection, type Transaction } from 'prosemirror-state';
 import { tableEditing } from 'prosemirror-tables';
 import { EditorView } from 'prosemirror-view';
+import { getMessages } from '../i18n';
 import { extractOutlineFromDoc } from '../markdown/outline';
 import { parseMarkdown } from '../markdown/parser';
 import { serializeMarkdown } from '../markdown/serializer';
@@ -51,6 +52,7 @@ export const WysiwygEditor = forwardRef<EditorHandle, { paneRef: RefObject<HTMLD
     const focusMode = useAppStore((state) => state.focusMode);
     const typewriterMode = useAppStore((state) => state.typewriterMode);
     const theme = useAppStore((state) => state.theme);
+    const locale = useAppStore((state) => state.locale);
     const mountRef = useRef<HTMLDivElement>(null);
     const viewRef = useRef<EditorView | null>(null);
     const paneLive = useRef(paneRef);
@@ -153,6 +155,10 @@ export const WysiwygEditor = forwardRef<EditorHandle, { paneRef: RefObject<HTMLD
     useEffect(() => {
       for (const block of codeViews.current) block.setTheme(theme);
     }, [theme]);
+
+    useEffect(() => {
+      for (const block of codeViews.current) block.setPlaceholder(getMessages(locale).codeLanguagePlaceholder);
+    }, [locale]);
 
     useImperativeHandle(
       ref,

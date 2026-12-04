@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { PanelLeft } from 'lucide-react';
+import { getMessages } from '../i18n';
 import { useAppStore } from '../store/appStore';
 
 export function StatusBar() {
@@ -8,12 +9,15 @@ export function StatusBar() {
   const focusMode = useAppStore((state) => state.focusMode);
   const typewriterMode = useAppStore((state) => state.typewriterMode);
   const theme = useAppStore((state) => state.theme);
+  const locale = useAppStore((state) => state.locale);
   const zoom = useAppStore((state) => state.zoom);
   const stats = useAppStore((state) => state.stats);
   const toggleSidebar = useAppStore((state) => state.toggleSidebar);
   const setEditorMode = useAppStore((state) => state.setEditorMode);
   const setTheme = useAppStore((state) => state.setTheme);
+  const setLocale = useAppStore((state) => state.setLocale);
   const setZoom = useAppStore((state) => state.setZoom);
+  const m = getMessages(locale);
   const [statsOpen, setStatsOpen] = useState(false);
 
   return (
@@ -22,7 +26,7 @@ export function StatusBar() {
         <button
           type="button"
           className="status-btn"
-          title="Toggle Sidebar"
+          title={m.toggleSidebar}
           aria-pressed={sidebarOpen}
           onClick={toggleSidebar}
         >
@@ -31,13 +35,13 @@ export function StatusBar() {
         <button
           type="button"
           className="status-btn"
-          title="Source Code Mode"
+          title={m.sourceCodeMode}
           onClick={() => setEditorMode(editorMode === 'wysiwyg' ? 'source' : 'wysiwyg')}
         >
           {'</>'}
         </button>
-        {focusMode ? <span className="mode-pill">Focus</span> : null}
-        {typewriterMode ? <span className="mode-pill">Typewriter</span> : null}
+        {focusMode ? <span className="mode-pill">{m.focusMode}</span> : null}
+        {typewriterMode ? <span className="mode-pill">{m.typewriterMode}</span> : null}
       </div>
       <div className="status-group">
         <button
@@ -45,47 +49,55 @@ export function StatusBar() {
           className="status-btn"
           onClick={() => setTheme(theme === 'github' ? 'night' : 'github')}
         >
-          {theme === 'github' ? 'GitHub' : 'Night'}
+          {theme === 'github' ? m.themeGithub : m.themeNight}
+        </button>
+        <button
+          type="button"
+          className="status-btn"
+          title={m.switchLanguage}
+          onClick={() => setLocale(locale === 'zh-CN' ? 'en' : 'zh-CN')}
+        >
+          {m.langLabel}
         </button>
         {zoom !== 100 ? (
-          <button type="button" className="status-btn" title="Reset zoom" onClick={() => setZoom(100)}>
+          <button type="button" className="status-btn" title={m.resetZoom} onClick={() => setZoom(100)}>
             {`${zoom}%`}
           </button>
         ) : null}
         <button type="button" className="status-btn" onClick={() => setStatsOpen(!statsOpen)}>
-          {`${stats.words} words`}
+          {m.wordCountBadge(stats.words)}
         </button>
       </div>
       {statsOpen ? (
         <div className="word-count-popover">
           <div className="stat-line">
-            <span>Words</span>
+            <span>{m.words}</span>
             <span>{stats.words}</span>
           </div>
           <div className="stat-line">
-            <span>Characters</span>
+            <span>{m.chars}</span>
             <span>{stats.chars}</span>
           </div>
           <div className="stat-line">
-            <span>Characters (no spaces)</span>
+            <span>{m.charsNoSpaces}</span>
             <span>{stats.charsNoSpaces}</span>
           </div>
           <div className="stat-line">
-            <span>Lines</span>
+            <span>{m.lines}</span>
             <span>{stats.lines}</span>
           </div>
           <div className="stat-line">
-            <span>Reading time</span>
-            <span>{`${stats.readingMinutes} min`}</span>
+            <span>{m.readingTime}</span>
+            <span>{m.minutes(stats.readingMinutes)}</span>
           </div>
           {stats.selectionWords > 0 || stats.selectionChars > 0 ? (
             <>
               <div className="stat-line">
-                <span>Selection words</span>
+                <span>{m.selectionWords}</span>
                 <span>{stats.selectionWords}</span>
               </div>
               <div className="stat-line">
-                <span>Selection chars</span>
+                <span>{m.selectionChars}</span>
                 <span>{stats.selectionChars}</span>
               </div>
             </>

@@ -53,6 +53,8 @@ function isMenuAction(value: string): value is MenuAction {
     case 'view:zoom-reset':
     case 'theme:github':
     case 'theme:night':
+    case 'lang:zh-CN':
+    case 'lang:en':
       return true;
     default:
       return false;
@@ -126,6 +128,12 @@ export function useMenuBridge(editorRef: RefObject<EditorHandle | null>): void {
           return;
         case 'theme:night':
           store.setTheme('night');
+          return;
+        case 'lang:zh-CN':
+          store.setLocale('zh-CN');
+          return;
+        case 'lang:en':
+          store.setLocale('en');
           return;
         case 'edit:undo':
         case 'edit:redo':

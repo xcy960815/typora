@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { getMessages } from '../i18n';
 import type { WorkspaceSearchResult } from '../types';
 import { useAppStore } from '../store/appStore';
 import { fsBridge } from '../services/fsBridge';
@@ -7,6 +8,8 @@ export function WorkspaceSearch() {
   const folderPath = useAppStore((state) => state.folderPath);
   const openFile = useAppStore((state) => state.openFile);
   const openFind = useAppStore((state) => state.openFind);
+  const locale = useAppStore((state) => state.locale);
+  const m = getMessages(locale);
   const [query, setQuery] = useState('');
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [wholeWord, setWholeWord] = useState(false);
@@ -29,13 +32,13 @@ export function WorkspaceSearch() {
       <div className="workspace-search-input-row">
         <input
           value={query}
-          placeholder="Search in workspace"
+          placeholder={m.searchInWorkspace}
           onChange={(e) => setQuery(e.target.value)}
         />
         <button
           type="button"
           className={`search-option-btn${caseSensitive ? ' active' : ''}`}
-          title="Case sensitive"
+          title={m.caseSensitive}
           onClick={() => setCaseSensitive(!caseSensitive)}
         >
           Aa
@@ -43,7 +46,7 @@ export function WorkspaceSearch() {
         <button
           type="button"
           className={`search-option-btn${wholeWord ? ' active' : ''}`}
-          title="Whole word"
+          title={m.wholeWord}
           onClick={() => setWholeWord(!wholeWord)}
         >
           W
@@ -51,14 +54,14 @@ export function WorkspaceSearch() {
         <button
           type="button"
           className={`search-option-btn${useRegex ? ' active' : ''}`}
-          title="Regular expression"
+          title={m.regex}
           onClick={() => setUseRegex(!useRegex)}
         >
           .*
         </button>
       </div>
       {folderPath === null ? (
-        <div className="sidebar-empty">Open a folder to search.</div>
+        <div className="sidebar-empty">{m.openFolderToSearch}</div>
       ) : (
         <div className="workspace-search-results">
           {results.map((file) => (

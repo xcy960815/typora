@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { getMessages } from '../i18n';
 import type { FileEntry } from '../types';
 import { useAppStore } from '../store/appStore';
 
@@ -17,6 +18,8 @@ export function QuickOpenModal() {
   const fileTree = useAppStore((state) => state.fileTree);
   const recentFiles = useAppStore((state) => state.recentFiles);
   const openFile = useAppStore((state) => state.openFile);
+  const locale = useAppStore((state) => state.locale);
+  const m = getMessages(locale);
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
 
@@ -54,7 +57,7 @@ export function QuickOpenModal() {
         <input
           autoFocus
           value={query}
-          placeholder="Open file"
+          placeholder={m.quickOpenPlaceholder}
           onChange={(e) => {
             setQuery(e.target.value);
             setSelectedIndex(0);

@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react';
+import { invoke } from '@tauri-apps/api/core';
+import { getCurrentWindow } from '@tauri-apps/api/window';
 import { FindReplaceBar } from './components/FindReplaceBar';
 import { QuickOpenModal } from './components/QuickOpenModal';
 import { Sidebar } from './components/Sidebar';
@@ -6,11 +8,13 @@ import { StatusBar } from './components/StatusBar';
 import { SourceEditor } from './editor/SourceEditor';
 import { WysiwygEditor } from './editor/WysiwygEditor';
 import { useMenuBridge } from './hooks/useMenuBridge';
+import { fsBridge } from './services/fsBridge';
 import { useAppStore } from './store/appStore';
 import type { EditorHandle } from './types';
 
 export function App() {
   const theme = useAppStore((state) => state.theme);
+  const locale = useAppStore((state) => state.locale);
   const fileName = useAppStore((state) => state.fileName);
   const isDirty = useAppStore((state) => state.isDirty);
   const editorMode = useAppStore((state) => state.editorMode);
@@ -26,8 +30,19 @@ export function App() {
   }, [theme]);
 
   useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+
+  useEffect(() => {
     document.title = `${fileName}${isDirty ? ' •' : ''} — Typora`;
+    if (fsBridge.isTauri()) void getCurrentWindow().setTitle(`${fileName}${isDirty ? ' •' : ''}`);
   }, [fileName, isDirty]);
+
+  useEffect(() => {
+    if (fsBridge.isTauri() && useAppStore.getState().locale !== 'zh-CN') {
+      void invoke('set_menu_locale', { locale: useAppStore.getState().locale });
+    }
+  }, []);
 
   return (
     <div className="app-shell">

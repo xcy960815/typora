@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { ChevronDown, ChevronUp, Replace, X } from 'lucide-react';
+import { getMessages } from '../i18n';
 import type { EditorHandle, FindStatus } from '../types';
 import { useAppStore } from '../store/appStore';
 
@@ -9,6 +10,8 @@ export function FindReplaceBar({ editorRef }: { editorRef: RefObject<EditorHandl
   const findInitialQuery = useAppStore((state) => state.findInitialQuery);
   const closeFind = useAppStore((state) => state.closeFind);
   const openFind = useAppStore((state) => state.openFind);
+  const locale = useAppStore((state) => state.locale);
+  const m = getMessages(locale);
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState(findInitialQuery);
   const [replaceText, setReplaceText] = useState('');
@@ -47,7 +50,7 @@ export function FindReplaceBar({ editorRef }: { editorRef: RefObject<EditorHandl
         <input
           ref={inputRef}
           value={query}
-          placeholder="Find"
+          placeholder={m.find}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && e.shiftKey) {
@@ -68,7 +71,7 @@ export function FindReplaceBar({ editorRef }: { editorRef: RefObject<EditorHandl
         <button
           type="button"
           className={`search-option-btn${caseSensitive ? ' active' : ''}`}
-          title="Case sensitive"
+          title={m.caseSensitive}
           onClick={() => setCaseSensitive(!caseSensitive)}
         >
           Aa
@@ -76,7 +79,7 @@ export function FindReplaceBar({ editorRef }: { editorRef: RefObject<EditorHandl
         <button
           type="button"
           className={`search-option-btn${wholeWord ? ' active' : ''}`}
-          title="Whole word"
+          title={m.wholeWord}
           onClick={() => setWholeWord(!wholeWord)}
         >
           W
@@ -84,7 +87,7 @@ export function FindReplaceBar({ editorRef }: { editorRef: RefObject<EditorHandl
         <button
           type="button"
           className={`search-option-btn${useRegex ? ' active' : ''}`}
-          title="Regular expression"
+          title={m.regex}
           onClick={() => setUseRegex(!useRegex)}
         >
           .*
@@ -93,7 +96,7 @@ export function FindReplaceBar({ editorRef }: { editorRef: RefObject<EditorHandl
         <button
           type="button"
           className="search-nav-btn"
-          title="Previous"
+          title={m.previous}
           onClick={() => {
             const next = editorRef.current?.findPrev();
             if (next) setStatus(next);
@@ -104,7 +107,7 @@ export function FindReplaceBar({ editorRef }: { editorRef: RefObject<EditorHandl
         <button
           type="button"
           className="search-nav-btn"
-          title="Next"
+          title={m.next}
           onClick={() => {
             const next = editorRef.current?.findNext();
             if (next) setStatus(next);
@@ -115,7 +118,7 @@ export function FindReplaceBar({ editorRef }: { editorRef: RefObject<EditorHandl
         <button
           type="button"
           className="search-nav-btn"
-          title="Replace"
+          title={m.replace}
           onClick={() => openFind(!findReplaceMode)}
         >
           <Replace size={14} />
@@ -123,7 +126,7 @@ export function FindReplaceBar({ editorRef }: { editorRef: RefObject<EditorHandl
         <button
           type="button"
           className="search-nav-btn"
-          title="Close"
+          title={m.close}
           onClick={() => {
             editorRef.current?.clearFind();
             closeFind();
@@ -136,7 +139,7 @@ export function FindReplaceBar({ editorRef }: { editorRef: RefObject<EditorHandl
         <div className="search-row replace-row">
           <input
             value={replaceText}
-            placeholder="Replace"
+            placeholder={m.replace}
             onChange={(e) => setReplaceText(e.target.value)}
           />
           <button
@@ -146,7 +149,7 @@ export function FindReplaceBar({ editorRef }: { editorRef: RefObject<EditorHandl
               if (next) setStatus(next);
             }}
           >
-            Replace
+            {m.replace}
           </button>
           <button
             type="button"
@@ -162,7 +165,7 @@ export function FindReplaceBar({ editorRef }: { editorRef: RefObject<EditorHandl
               if (next) setStatus(next);
             }}
           >
-            All
+            {m.replaceAll}
           </button>
         </div>
       ) : null}
