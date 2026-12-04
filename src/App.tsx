@@ -136,18 +136,26 @@ export function App() {
   }, [docVersion, pendingScrollTop, editorMode, clearPendingScrollTop]);
 
   return (
-    <div className="app-shell">
-      <div className="app-workspace">
+    <div className="flex flex-col h-screen print:block print:h-auto print:overflow-visible print:bg-white">
+      <div className="flex flex-1 min-h-0 overflow-hidden print:block print:h-auto print:overflow-visible print:bg-white">
         <Sidebar onSelectHeading={(heading) => editorRef.current?.scrollToHeading(heading)} />
-        <div className="editor-column">
+        <div className="flex flex-col flex-1 min-w-0 min-h-0 print:block print:h-auto print:overflow-visible print:bg-white">
           <TabBar />
           {externalChangePending ? (
-            <div className="ty-external-banner">
+            <div className="flex items-center gap-2.5 h-7 px-3 text-xs bg-highlight text-fg shrink-0 print:hidden">
               <span>{m.externalChangeNotice}</span>
-              <button type="button" onClick={() => void reloadCurrentFile()}>
+              <button
+                type="button"
+                className="text-accent text-xs hover:underline"
+                onClick={() => void reloadCurrentFile()}
+              >
                 {m.reloadFile}
               </button>
-              <button type="button" onClick={() => void dismissExternalChange()}>
+              <button
+                type="button"
+                className="text-accent text-xs hover:underline"
+                onClick={() => void dismissExternalChange()}
+              >
                 {m.dismiss}
               </button>
             </div>
@@ -155,6 +163,7 @@ export function App() {
           <main
             id="editor-pane"
             ref={paneRef}
+            className="flex-1 min-w-0 min-h-0 overflow-y-auto relative bg-bg print:block print:h-auto print:overflow-visible print:bg-white"
             style={zoom === 100 ? undefined : { zoom: zoom / 100 }}
           >
             <FindReplaceBar editorRef={editorRef} />
@@ -170,7 +179,11 @@ export function App() {
       <QuickOpenModal />
       <PreferencesModal />
       <WebDavModal />
-      {toast !== null ? <div className="ty-toast">{toast}</div> : null}
+      {toast !== null ? (
+        <div className="fixed bottom-11 left-1/2 -translate-x-1/2 z-70 py-[7px] px-4 bg-panel border border-border rounded-full shadow-panel text-xs text-fg pointer-events-none print:hidden">
+          {toast}
+        </div>
+      ) : null}
     </div>
   );
 }

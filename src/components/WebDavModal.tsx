@@ -45,45 +45,51 @@ export function WebDavModal() {
   };
 
   return (
-    <div id="typora-webdav-backdrop" onClick={() => setOpen(false)}>
+    <div
+      className="fixed inset-0 z-[60] bg-black/32 flex items-center justify-center print:hidden"
+      onClick={() => setOpen(false)}
+    >
       <div
-        id="typora-webdav"
         role="dialog"
         aria-labelledby="typora-webdav-title"
+        className="flex flex-col gap-3 w-[460px] max-w-[calc(100vw-48px)] max-h-[calc(100vh-72px)] overflow-auto pt-4.5 px-5.5 pb-4 bg-panel border border-border rounded-[10px] shadow-panel"
         onClick={(event) => event.stopPropagation()}
       >
-        <h2 id="typora-webdav-title" className="webdav-title">
+        <h2 id="typora-webdav-title" className="m-0 text-[15px] font-semibold">
           {m.webdavTitle}
         </h2>
-        <label className="webdav-field">
+        <label className="flex flex-col gap-1 text-[13px]">
           <span>{m.webdavServerUrl}</span>
           <input
             type="text"
             placeholder="https://dav.jianguoyun.com/dav/"
             value={webdav.url}
+            className="w-full text-[13px] text-fg bg-bg border border-border rounded-md py-[5px] px-2 outline-none focus:border-accent"
             onChange={(event) => {
               updateWebdavConfig({ url: event.target.value });
               clearTest();
             }}
           />
         </label>
-        <label className="webdav-field">
+        <label className="flex flex-col gap-1 text-[13px]">
           <span>{m.webdavUsername}</span>
           <input
             type="text"
             value={webdav.username}
+            className="w-full text-[13px] text-fg bg-bg border border-border rounded-md py-[5px] px-2 outline-none focus:border-accent"
             onChange={(event) => {
               updateWebdavConfig({ username: event.target.value });
               clearTest();
             }}
           />
         </label>
-        <label className="webdav-field">
+        <label className="flex flex-col gap-1 text-[13px]">
           <span>{m.webdavPassword}</span>
-          <span className="webdav-password">
+          <span className="flex items-center gap-1.5">
             <input
               type={showPassword ? 'text' : 'password'}
               value={webdav.password}
+              className="w-full flex-1 min-w-0 text-[13px] text-fg bg-bg border border-border rounded-md py-[5px] px-2 outline-none focus:border-accent"
               onChange={(event) => {
                 updateWebdavConfig({ password: event.target.value });
                 clearTest();
@@ -91,7 +97,7 @@ export function WebDavModal() {
             />
             <button
               type="button"
-              className="webdav-eye"
+              className="inline-flex items-center justify-center w-7 h-7 shrink-0 border border-border rounded-md text-muted hover:bg-hover hover:text-fg"
               title={showPassword ? m.webdavHidePassword : m.webdavShowPassword}
               onClick={() => setShowPassword((visible) => !visible)}
             >
@@ -99,18 +105,19 @@ export function WebDavModal() {
             </button>
           </span>
         </label>
-        <label className="webdav-field">
+        <label className="flex flex-col gap-1 text-[13px]">
           <span>{m.webdavRemotePath}</span>
           <input
             type="text"
             value={webdav.remotePath}
+            className="w-full text-[13px] text-fg bg-bg border border-border rounded-md py-[5px] px-2 outline-none focus:border-accent"
             onChange={(event) => {
               updateWebdavConfig({ remotePath: event.target.value });
               clearTest();
             }}
           />
         </label>
-        <label className="webdav-check">
+        <label className="flex items-center justify-between gap-4 text-[13px]">
           <span>{m.webdavAutoSync}</span>
           <input
             type="checkbox"
@@ -118,10 +125,10 @@ export function WebDavModal() {
             onChange={(event) => updateWebdavConfig({ autoSyncOnSave: event.target.checked })}
           />
         </label>
-        <label className="webdav-row">
+        <label className="flex items-center justify-between gap-4 text-[13px]">
           <span>{m.webdavIntervalSync}</span>
           <select
-            className="webdav-select"
+            className="min-w-[120px] text-[13px] text-fg bg-bg border border-border rounded-md py-[5px] px-2 outline-none focus:border-accent"
             value={webdav.syncIntervalMinutes}
             onChange={(event) =>
               updateWebdavConfig({ syncIntervalMinutes: Number(event.target.value) })
@@ -135,12 +142,12 @@ export function WebDavModal() {
             ))}
           </select>
         </label>
-        <div className="webdav-row">
+        <div className="flex items-center justify-between gap-4 text-[13px]">
           <span>{m.webdavDailySync}</span>
-          <div className="webdav-daily-controls">
+          <div className="flex items-center gap-2">
             <input
               type="time"
-              className="webdav-time"
+              className="min-w-[120px] text-[13px] text-fg bg-bg border border-border rounded-md py-[5px] px-2 outline-none focus:border-accent disabled:opacity-50"
               aria-label={m.webdavDailySync}
               value={webdav.syncDailyTime !== '' ? webdav.syncDailyTime : dailyDraft}
               disabled={webdav.syncDailyTime === ''}
@@ -161,14 +168,16 @@ export function WebDavModal() {
             />
           </div>
         </div>
-        <p className="webdav-meta">
+        <p className="m-0 text-xs text-muted leading-normal break-all">
           {m.webdavWorkspace}
           {' · '}
           {folderPath ?? m.noFolderOpened}
         </p>
-        {lastError !== null ? <p className="webdav-meta webdav-error">{lastError}</p> : null}
+        {lastError !== null ? (
+          <p className="m-0 text-xs leading-normal break-all text-[#c2410c]">{lastError}</p>
+        ) : null}
         {lastSummary !== null ? (
-          <div className="webdav-meta">
+          <div className="m-0 text-xs text-muted leading-normal break-all">
             <div>
               {m.webdavLastSummary}
               {lastAt !== null
@@ -181,9 +190,10 @@ export function WebDavModal() {
             ) : null}
           </div>
         ) : null}
-        <div className="webdav-actions">
+        <div className="flex items-center gap-2">
           <button
             type="button"
+            className="py-[5px] px-3 border border-border rounded-md text-xs whitespace-nowrap hover:enabled:bg-hover disabled:opacity-50 disabled:cursor-default"
             disabled={testState === 'testing'}
             onClick={() => {
               setTestState('testing');
@@ -205,14 +215,27 @@ export function WebDavModal() {
           >
             {testState === 'testing' ? m.webdavTesting : m.webdavTest}
           </button>
-          {testState === 'ok' ? <span className="webdav-feedback ok">{m.webdavTestOk}</span> : null}
-          {testState === 'fail' ? (
-            <span className="webdav-feedback fail">{testError ?? m.webdavTestFail}</span>
+          {testState === 'ok' ? (
+            <span className="flex-1 min-w-0 text-xs text-accent break-all">{m.webdavTestOk}</span>
           ) : null}
-          <button type="button" disabled={syncing} onClick={() => void syncWebdav()}>
+          {testState === 'fail' ? (
+            <span className="flex-1 min-w-0 text-xs text-[#c2410c] break-all">
+              {testError ?? m.webdavTestFail}
+            </span>
+          ) : null}
+          <button
+            type="button"
+            className="py-[5px] px-3 border border-border rounded-md text-xs whitespace-nowrap hover:enabled:bg-hover disabled:opacity-50 disabled:cursor-default"
+            disabled={syncing}
+            onClick={() => void syncWebdav()}
+          >
             {syncing ? m.webdavSyncing : m.webdavSync}
           </button>
-          <button type="button" onClick={() => setOpen(false)}>
+          <button
+            type="button"
+            className="py-[5px] px-3 border border-border rounded-md text-xs whitespace-nowrap hover:enabled:bg-hover disabled:opacity-50 disabled:cursor-default"
+            onClick={() => setOpen(false)}
+          >
             {m.close}
           </button>
         </div>

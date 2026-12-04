@@ -132,48 +132,60 @@ export function FileTree() {
 
   useEffect(() => {
     if (filePath === null) return;
-    const el = document.querySelector(
-      '#typora-sidebar .article-card.active, #typora-sidebar .file-tree-row.active',
-    );
+    const el = document.querySelector('#typora-sidebar [data-active="true"]');
     if (el instanceof HTMLElement) el.scrollIntoView({ block: 'nearest' });
   }, [filePath, fileTree, fileViewMode]);
 
   if (folderPath === null && fileTree.length === 0) {
     return (
-      <div className="sidebar-empty sidebar-empty-folder">
-        <FolderOpen size={28} strokeWidth={1.5} className="sidebar-empty-icon" />
-        <p className="sidebar-empty-text">{m.noFolderOpened}</p>
-        <button type="button" className="sidebar-open-btn" onClick={() => void openFolderDialog()}>
+      <div className="flex flex-col items-center pt-12 px-4 pb-5 gap-2.5 text-xs text-muted text-center">
+        <FolderOpen size={28} strokeWidth={1.5} className="text-muted opacity-45" />
+        <p className="m-0 text-[13px] text-muted">{m.noFolderOpened}</p>
+        <button
+          type="button"
+          className="mt-1 h-[30px] px-3.5 rounded-md text-[12.5px] font-medium text-fg bg-panel border border-border shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-[border-color,color,background] duration-150 hover:border-accent hover:text-accent active:bg-hover"
+          onClick={() => void openFolderDialog()}
+        >
           {m.openFolderEllipsis}
         </button>
         {recentFolders.length > 0 || recentFiles.length > 0 ? (
-          <div className="recent-section">
+          <div className="w-full mt-[22px] pt-3 border-t border-border text-left">
             {recentFolders.length > 0 ? (
-              <div className="recent-label">{m.recentFolders}</div>
+              <div className="mt-2 mb-1 px-2 text-[11px] font-medium text-muted">
+                {m.recentFolders}
+              </div>
             ) : null}
             {recentFolders.map((path) => (
               <button
                 key={path}
                 type="button"
-                className="recent-item"
+                className="flex items-center gap-[7px] w-full h-7 px-2 rounded-md text-[12.5px] text-left text-fg hover:bg-hover"
                 title={path}
                 onClick={() => void openFolder(path)}
               >
-                <Folder size={13} />
-                <span>{path.slice(path.lastIndexOf('/') + 1)}/</span>
+                <Folder size={13} className="shrink-0 text-muted" />
+                <span className="flex-1 min-w-0 truncate">
+                  {path.slice(path.lastIndexOf('/') + 1)}/
+                </span>
               </button>
             ))}
-            {recentFiles.length > 0 ? <div className="recent-label">{m.recentFiles}</div> : null}
+            {recentFiles.length > 0 ? (
+              <div className="mt-2 mb-1 px-2 text-[11px] font-medium text-muted">
+                {m.recentFiles}
+              </div>
+            ) : null}
             {recentFiles.map((path) => (
               <button
                 key={path}
                 type="button"
-                className="recent-item"
+                className="flex items-center gap-[7px] w-full h-7 px-2 rounded-md text-[12.5px] text-left text-fg hover:bg-hover"
                 title={path}
                 onClick={() => void openFile(path)}
               >
-                <File size={13} />
-                <span>{path.slice(path.lastIndexOf('/') + 1)}</span>
+                <File size={13} className="shrink-0 text-muted" />
+                <span className="flex-1 min-w-0 truncate">
+                  {path.slice(path.lastIndexOf('/') + 1)}
+                </span>
               </button>
             ))}
           </div>
@@ -181,6 +193,11 @@ export function FileTree() {
       </div>
     );
   }
+
+  const renameInput =
+    'w-full min-w-0 text-[13px] bg-panel border border-accent rounded py-px px-1 outline-none';
+  const rowIconBtn =
+    'inline-flex items-center justify-center w-5 h-5 rounded hover:text-fg hover:bg-hover';
 
   const startRename = (entry: FileEntry) => {
     setRenamingPath(entry.path);
@@ -195,11 +212,12 @@ export function FileTree() {
   };
 
   const renderActions = (entry: FileEntry) => (
-    <span className="file-row-actions">
+    <span className="absolute right-1 top-1/2 -translate-y-1/2 hidden group-hover:flex items-center gap-0.5 pl-3.5 bg-[linear-gradient(90deg,transparent,var(--side-bar-bg-color)_30%)] text-muted group-data-active:bg-[linear-gradient(90deg,transparent,var(--active-file-bg-color)_30%)]">
       {entry.isDir ? (
         <>
           <button
             type="button"
+            className={rowIconBtn}
             title={m.newFile}
             onClick={(e) => {
               e.stopPropagation();
@@ -212,6 +230,7 @@ export function FileTree() {
           </button>
           <button
             type="button"
+            className={rowIconBtn}
             title={m.newFolder}
             onClick={(e) => {
               e.stopPropagation();
@@ -226,6 +245,7 @@ export function FileTree() {
       ) : null}
       <button
         type="button"
+        className={rowIconBtn}
         title={m.rename}
         onClick={(e) => {
           e.stopPropagation();
@@ -236,6 +256,7 @@ export function FileTree() {
       </button>
       <button
         type="button"
+        className={rowIconBtn}
         title={m.delete}
         onClick={(e) => {
           e.stopPropagation();
@@ -250,9 +271,11 @@ export function FileTree() {
 
   const renderRow = (entry: FileEntry, paddingLeft?: number) => {
     const renaming = renamingPath === entry.path;
+    const active = filePath === entry.path;
     return (
       <div
-        className={`file-tree-row${filePath === entry.path ? ' active' : ''}`}
+        data-active={active || undefined}
+        className="group relative flex items-center gap-[7px] w-full h-7 px-2 rounded-md text-[13px] leading-[1.35] text-fg text-left whitespace-nowrap overflow-hidden cursor-pointer hover:bg-hover data-active:bg-active-bg data-active:text-accent data-active:font-medium data-active:hover:bg-active-bg [&>svg]:shrink-0 [&>svg]:text-muted data-active:[&>svg]:text-accent"
         style={paddingLeft === undefined ? undefined : { paddingLeft }}
         onMouseDown={(e) => {
           if (e.button === 1) e.preventDefault();
@@ -292,7 +315,7 @@ export function FileTree() {
         )}
         {renaming ? (
           <input
-            className="inline-rename-input"
+            className={renameInput}
             value={renameValue}
             autoFocus
             onClick={(e) => e.stopPropagation()}
@@ -305,7 +328,7 @@ export function FileTree() {
           />
         ) : (
           <>
-            <span>{entry.name}</span>
+            <span className="flex-1 min-w-0 truncate">{entry.name}</span>
             {renderActions(entry)}
           </>
         )}
@@ -315,7 +338,7 @@ export function FileTree() {
 
   const renderTree = (entries: FileEntry[], depth: number) =>
     sortTreeLevel(entries, fileSortBy, fileSortOrder).map((entry) => (
-      <div key={entry.path} className="file-tree-item">
+      <div key={entry.path} className="select-none">
         {renderRow(entry, 8 + depth * 14)}
         {entry.isDir && expanded.has(entry.path)
           ? renderTree(entry.children ?? [], depth + 1)
@@ -328,7 +351,7 @@ export function FileTree() {
       compareEntries(a, b, fileSortBy, fileSortOrder),
     );
     return (
-      <div className="article-list">
+      <div className="-m-1.5">
         {files.map((entry) => {
           const renaming = renamingPath === entry.path;
           const active = filePath === entry.path;
@@ -338,7 +361,8 @@ export function FileTree() {
           return (
             <div
               key={entry.path}
-              className={`article-card${active ? ' active' : ''}`}
+              data-active={active || undefined}
+              className="group relative pt-[11px] px-4 pb-3 border-b border-border cursor-pointer select-none hover:bg-hover data-active:bg-active-bg data-active:hover:bg-active-bg"
               onMouseDown={(e) => {
                 if (e.button === 1) e.preventDefault();
               }}
@@ -350,13 +374,13 @@ export function FileTree() {
                 if (!renaming) void openFile(entry.path, { inNewTab: e.metaKey || e.ctrlKey });
               }}
             >
-              <div className="article-card-meta">
-                <span className="article-card-folder">{folder}</span>
-                <span className="article-card-date">{date}</span>
+              <div className="flex items-center justify-between gap-2 mb-[3px] text-[11px] leading-[1.3] text-muted opacity-[0.78]">
+                <span className="min-w-0 truncate">{folder}</span>
+                <span className="shrink-0 tabular-nums">{date}</span>
               </div>
               {renaming ? (
                 <input
-                  className="inline-rename-input"
+                  className={renameInput}
                   value={renameValue}
                   autoFocus
                   onClick={(e) => e.stopPropagation()}
@@ -368,16 +392,21 @@ export function FileTree() {
                   }}
                 />
               ) : (
-                <div className="article-card-title">
+                <div className="text-[13.5px] font-semibold leading-[1.4] text-fg truncate mb-[3px]">
                   <span>{stem}</span>
-                  {ext ? <span className="article-card-ext">{ext}</span> : null}
+                  {ext ? <span className="font-normal opacity-35">{ext}</span> : null}
                 </div>
               )}
-              {entry.excerpt ? <div className="article-card-excerpt">{entry.excerpt}</div> : null}
+              {entry.excerpt ? (
+                <div className="text-xs leading-[1.48] text-muted line-clamp-2 whitespace-pre-line break-words">
+                  {entry.excerpt}
+                </div>
+              ) : null}
               {!renaming ? (
-                <span className="article-card-actions">
+                <span className="absolute top-2 right-2.5 hidden group-hover:flex items-center gap-0.5 py-0.5 px-1 rounded-[5px] bg-sidebar shadow-[0_1px_4px_rgba(0,0,0,0.08)] text-muted group-data-active:bg-active-bg">
                   <button
                     type="button"
+                    className={rowIconBtn}
                     title={m.rename}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -388,6 +417,7 @@ export function FileTree() {
                   </button>
                   <button
                     type="button"
+                    className={rowIconBtn}
                     title={m.delete}
                     onClick={(e) => {
                       e.stopPropagation();

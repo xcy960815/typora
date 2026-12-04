@@ -33,11 +33,11 @@ export function StatusBar() {
   };
 
   return (
-    <footer id="ty-status-bar" style={{ position: 'relative' }}>
-      <div className="status-group">
+    <footer className="relative flex items-center justify-between h-7 px-2.5 text-[11px] text-muted bg-sidebar border-t border-border select-none print:hidden">
+      <div className="flex items-center gap-1">
         <button
           type="button"
-          className="status-btn"
+          className="flex items-center gap-[3px] py-0.5 px-1.5 rounded hover:bg-hover hover:text-fg"
           title={m.toggleSidebar}
           aria-pressed={sidebarOpen}
           onClick={toggleSidebar}
@@ -46,17 +46,25 @@ export function StatusBar() {
         </button>
         <button
           type="button"
-          className="status-btn"
+          className="flex items-center gap-[3px] py-0.5 px-1.5 rounded hover:bg-hover hover:text-fg"
           title={m.sourceCodeMode}
           onClick={() => setEditorMode(editorMode === 'wysiwyg' ? 'source' : 'wysiwyg')}
         >
           {'</>'}
         </button>
-        {focusMode ? <span className="mode-pill">{m.focusMode}</span> : null}
-        {typewriterMode ? <span className="mode-pill">{m.typewriterMode}</span> : null}
+        {focusMode ? (
+          <span className="px-2 py-px border border-border rounded-full text-[11px]">
+            {m.focusMode}
+          </span>
+        ) : null}
+        {typewriterMode ? (
+          <span className="px-2 py-px border border-border rounded-full text-[11px]">
+            {m.typewriterMode}
+          </span>
+        ) : null}
         <button
           type="button"
-          className="status-btn"
+          className="flex items-center gap-[3px] py-0.5 px-1.5 rounded hover:bg-hover hover:text-fg"
           title={m.preferences}
           onClick={() => setPreferencesOpen(true)}
         >
@@ -64,17 +72,17 @@ export function StatusBar() {
         </button>
         <button
           type="button"
-          className={`status-btn${webdavSyncing ? ' is-syncing' : ''}`}
+          className={`flex items-center gap-[3px] py-0.5 px-1.5 rounded hover:bg-hover hover:text-fg${webdavSyncing ? ' text-accent' : ''}`}
           title={m.webdavConfig}
           onClick={() => setWebdavModalOpen(true)}
         >
-          <Cloud size={14} />
+          <Cloud size={14} className={webdavSyncing ? 'animate-spin' : undefined} />
         </button>
       </div>
-      <div className="status-group">
+      <div className="flex items-center gap-1">
         <button
           type="button"
-          className="status-btn"
+          className="flex items-center gap-[3px] py-0.5 px-1.5 rounded hover:bg-hover hover:text-fg"
           onClick={() =>
             setTheme(
               theme === 'github'
@@ -95,7 +103,7 @@ export function StatusBar() {
         </button>
         <button
           type="button"
-          className="status-btn"
+          className="flex items-center gap-[3px] py-0.5 px-1.5 rounded hover:bg-hover hover:text-fg"
           title={m.switchLanguage}
           onClick={() => setLocale(locale === 'zh-CN' ? 'en' : 'zh-CN')}
         >
@@ -104,46 +112,50 @@ export function StatusBar() {
         {zoom !== 100 ? (
           <button
             type="button"
-            className="status-btn"
+            className="flex items-center gap-[3px] py-0.5 px-1.5 rounded hover:bg-hover hover:text-fg"
             title={m.resetZoom}
             onClick={() => setZoom(100)}
           >
             {`${zoom}%`}
           </button>
         ) : null}
-        <button type="button" className="status-btn" onClick={() => setStatsOpen(!statsOpen)}>
+        <button
+          type="button"
+          className="flex items-center gap-[3px] py-0.5 px-1.5 rounded hover:bg-hover hover:text-fg"
+          onClick={() => setStatsOpen(!statsOpen)}
+        >
           {m.wordCountBadge(stats.words)}
         </button>
       </div>
       {statsOpen ? (
-        <div className="word-count-popover">
-          <div className="stat-line">
+        <div className="absolute bottom-8 right-2.5 z-50 flex flex-col gap-1 min-w-[180px] py-2.5 px-3 bg-panel border border-border rounded-lg shadow-panel text-xs text-fg [&_span:last-child]:text-accent">
+          <div className="flex justify-between gap-4">
             <span>{m.words}</span>
             <span>{stats.words}</span>
           </div>
-          <div className="stat-line">
+          <div className="flex justify-between gap-4">
             <span>{m.chars}</span>
             <span>{stats.chars}</span>
           </div>
-          <div className="stat-line">
+          <div className="flex justify-between gap-4">
             <span>{m.charsNoSpaces}</span>
             <span>{stats.charsNoSpaces}</span>
           </div>
-          <div className="stat-line">
+          <div className="flex justify-between gap-4">
             <span>{m.lines}</span>
             <span>{stats.lines}</span>
           </div>
-          <div className="stat-line">
+          <div className="flex justify-between gap-4">
             <span>{m.readingTime}</span>
             <span>{m.minutes(stats.readingMinutes)}</span>
           </div>
           {stats.selectionWords > 0 || stats.selectionChars > 0 ? (
             <>
-              <div className="stat-line">
+              <div className="flex justify-between gap-4">
                 <span>{m.selectionWords}</span>
                 <span>{stats.selectionWords}</span>
               </div>
-              <div className="stat-line">
+              <div className="flex justify-between gap-4">
                 <span>{m.selectionChars}</span>
                 <span>{stats.selectionChars}</span>
               </div>

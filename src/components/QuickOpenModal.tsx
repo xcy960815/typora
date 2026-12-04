@@ -52,12 +52,19 @@ export function QuickOpenModal() {
   };
 
   return (
-    <div id="typora-quick-open-backdrop" onClick={() => setQuickOpenVisible(false)}>
-      <div id="typora-quick-open" onClick={(e) => e.stopPropagation()}>
+    <div
+      className="fixed inset-0 z-[60] bg-black/32 flex items-start justify-center pt-[12vh] print:hidden"
+      onClick={() => setQuickOpenVisible(false)}
+    >
+      <div
+        className="flex flex-col w-full max-w-[560px] max-h-[60vh] bg-panel border border-border rounded-[10px] shadow-panel overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
         <input
           autoFocus
           value={query}
           placeholder={m.quickOpenPlaceholder}
+          className="text-sm py-3 px-3.5 bg-transparent border-b border-border outline-none"
           onChange={(e) => {
             setQuery(e.target.value);
             setSelectedIndex(0);
@@ -82,16 +89,16 @@ export function QuickOpenModal() {
             }
           }}
         />
-        <div className="quick-open-list">
+        <div className="flex-1 min-h-0 overflow-y-auto p-1">
           {items.map((path, index) => (
             <button
               type="button"
               key={path}
-              className={`quick-open-item${index === selectedIndex ? ' selected' : ''}`}
+              className={`flex flex-col gap-px w-full py-1.5 px-2.5 rounded-md text-left text-[13px] text-fg${index === selectedIndex ? ' bg-active-bg' : ''}`}
               onClick={() => openSelected(path)}
             >
               <span>{path.slice(path.lastIndexOf('/') + 1)}</span>
-              <span className="quick-open-item-path">{path}</span>
+              <span className="text-[11px] text-muted truncate">{path}</span>
             </button>
           ))}
         </div>

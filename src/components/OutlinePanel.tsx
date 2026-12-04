@@ -17,14 +17,12 @@ export function OutlinePanel({
 
   useEffect(() => {
     if (activeHeadingId === null) return;
-    const el = document.querySelector(
-      `.outline-item[data-heading-id="${CSS.escape(activeHeadingId)}"]`,
-    );
+    const el = document.querySelector(`[data-heading-id="${CSS.escape(activeHeadingId)}"]`);
     if (el instanceof HTMLElement) el.scrollIntoView({ block: 'nearest' });
   }, [activeHeadingId]);
 
   if (outline.length === 0) {
-    return <div className="sidebar-empty">{m.outlineEmpty}</div>;
+    return <div className="py-6 px-3 text-xs text-muted text-center">{m.outlineEmpty}</div>;
   }
 
   const visible: { heading: OutlineHeading; hasChildren: boolean }[] = [];
@@ -46,14 +44,16 @@ export function OutlinePanel({
         <div
           key={heading.id}
           data-heading-id={heading.id}
-          className={`outline-item${hasChildren ? ' has-children' : ''}${
-            heading.id === activeHeadingId ? ' active' : ''
+          className={`flex items-center gap-1 w-full py-[3px] px-2 rounded-[5px] text-[13px] text-left whitespace-nowrap overflow-hidden text-ellipsis ${
+            heading.id === activeHeadingId
+              ? 'bg-active-bg text-accent font-semibold shadow-[inset_2px_0_0_var(--accent-color)]'
+              : 'text-fg hover:bg-hover'
           }`}
           style={{ paddingLeft: (heading.level - 1) * 14 + 8 }}
         >
           <button
             type="button"
-            className="outline-item-toggle"
+            className={`flex p-px rounded-[3px] text-muted hover:bg-hover hover:text-fg ${hasChildren ? 'visible' : 'invisible'}`}
             onClick={() => {
               setCollapsed((prev) => {
                 const next = new Set(prev);
@@ -65,7 +65,11 @@ export function OutlinePanel({
           >
             {collapsed.has(heading.id) ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
           </button>
-          <button type="button" onClick={() => onSelectHeading(heading)}>
+          <button
+            type="button"
+            className="flex-1 min-w-0 text-left truncate"
+            onClick={() => onSelectHeading(heading)}
+          >
             {heading.text}
           </button>
         </div>

@@ -43,11 +43,19 @@ export function TableToolbar({
   const left = tableRect.left - paneRect.left;
 
   return (
-    <div className="ty-table-toolbar" style={{ top, left }} onMouseDown={(e) => e.preventDefault()}>
+    <div
+      className="absolute z-30 flex items-center gap-0.5 py-1 px-1.5 bg-panel border border-border rounded-lg shadow-panel print:hidden"
+      style={{ top, left }}
+      onMouseDown={(e) => e.preventDefault()}
+    >
       <button
         type="button"
         title={m.alignLeft}
-        className={tableInfo.align === 'left' ? 'active' : undefined}
+        className={
+          tableInfo.align === 'left'
+            ? 'flex p-1 rounded-[5px] text-accent bg-active-bg'
+            : 'flex p-1 rounded-[5px] text-muted hover:text-fg hover:bg-hover'
+        }
         onClick={() => setTableColAlign('left')(view.state, view.dispatch, view)}
       >
         <AlignLeft size={14} />
@@ -55,7 +63,11 @@ export function TableToolbar({
       <button
         type="button"
         title={m.alignCenter}
-        className={tableInfo.align === 'center' ? 'active' : undefined}
+        className={
+          tableInfo.align === 'center'
+            ? 'flex p-1 rounded-[5px] text-accent bg-active-bg'
+            : 'flex p-1 rounded-[5px] text-muted hover:text-fg hover:bg-hover'
+        }
         onClick={() => setTableColAlign('center')(view.state, view.dispatch, view)}
       >
         <AlignCenter size={14} />
@@ -63,15 +75,20 @@ export function TableToolbar({
       <button
         type="button"
         title={m.alignRight}
-        className={tableInfo.align === 'right' ? 'active' : undefined}
+        className={
+          tableInfo.align === 'right'
+            ? 'flex p-1 rounded-[5px] text-accent bg-active-bg'
+            : 'flex p-1 rounded-[5px] text-muted hover:text-fg hover:bg-hover'
+        }
         onClick={() => setTableColAlign('right')(view.state, view.dispatch, view)}
       >
         <AlignRight size={14} />
       </button>
-      <span className="toolbar-divider" />
+      <span className="w-px h-4 mx-[3px] bg-border" />
       <button
         type="button"
         title={m.addRow}
+        className="flex p-1 rounded-[5px] text-muted hover:text-fg hover:bg-hover"
         onClick={() => addTableRowAfter(view.state, view.dispatch)}
       >
         <Rows3 size={14} />
@@ -80,6 +97,7 @@ export function TableToolbar({
       <button
         type="button"
         title={m.deleteRow}
+        className="flex p-1 rounded-[5px] text-muted hover:text-fg hover:bg-hover"
         onClick={() => deleteTableRow(view.state, view.dispatch)}
       >
         <Rows3 size={14} />
@@ -88,6 +106,7 @@ export function TableToolbar({
       <button
         type="button"
         title={m.addCol}
+        className="flex p-1 rounded-[5px] text-muted hover:text-fg hover:bg-hover"
         onClick={() => addTableColAfter(view.state, view.dispatch)}
       >
         <Columns3 size={14} />
@@ -96,6 +115,7 @@ export function TableToolbar({
       <button
         type="button"
         title={m.deleteCol}
+        className="flex p-1 rounded-[5px] text-muted hover:text-fg hover:bg-hover"
         onClick={() => deleteTableCol(view.state, view.dispatch)}
       >
         <Columns3 size={14} />
@@ -104,6 +124,7 @@ export function TableToolbar({
       <button
         type="button"
         title={m.deleteTable}
+        className="flex p-1 rounded-[5px] text-muted hover:text-fg hover:bg-hover"
         onClick={() => deleteTableCmd(view.state, view.dispatch)}
       >
         <Trash2 size={14} />

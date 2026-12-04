@@ -82,20 +82,28 @@ export function Sidebar({
 
   if (!sidebarOpen) return null;
 
+  const tabBtn =
+    'flex-1 flex items-center justify-center gap-[5px] py-[5px] px-2 rounded-md text-xs';
+  const footerIconBtn =
+    'inline-flex items-center justify-center w-6 h-6 rounded-[5px] text-muted hover:bg-hover hover:text-fg';
+  const contextItem =
+    'flex items-center justify-between gap-4 w-full py-[5px] px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover';
+
   return (
     <>
       <aside
         id="typora-sidebar"
+        className="flex flex-col min-w-[180px] max-w-[60vw] bg-sidebar border-r border-border overflow-hidden print:hidden"
         style={{ width: sidebarWidth }}
         onContextMenu={(event) => {
           event.preventDefault();
           setMenu({ x: event.clientX, y: event.clientY });
         }}
       >
-        <div className="sidebar-tabs">
+        <div className="flex gap-0.5 py-1.5 px-2 border-b border-border">
           <button
             type="button"
-            className={`sidebar-tab${sidebarTab === 'files' ? ' active' : ''}`}
+            className={`${tabBtn} ${sidebarTab === 'files' ? 'bg-active-bg text-accent' : 'text-muted hover:bg-hover hover:text-fg'}`}
             onClick={() => setSidebarTab('files')}
           >
             <Files size={14} />
@@ -103,7 +111,7 @@ export function Sidebar({
           </button>
           <button
             type="button"
-            className={`sidebar-tab${sidebarTab === 'outline' ? ' active' : ''}`}
+            className={`${tabBtn} ${sidebarTab === 'outline' ? 'bg-active-bg text-accent' : 'text-muted hover:bg-hover hover:text-fg'}`}
             onClick={() => setSidebarTab('outline')}
           >
             <ListTree size={14} />
@@ -111,14 +119,14 @@ export function Sidebar({
           </button>
           <button
             type="button"
-            className={`sidebar-tab${sidebarTab === 'search' ? ' active' : ''}`}
+            className={`${tabBtn} ${sidebarTab === 'search' ? 'bg-active-bg text-accent' : 'text-muted hover:bg-hover hover:text-fg'}`}
             onClick={() => setSidebarTab('search')}
           >
             <Search size={14} />
             {m.tabSearch}
           </button>
         </div>
-        <div className="sidebar-body">
+        <div className="flex-1 min-h-0 overflow-y-auto p-1.5">
           {sidebarTab === 'files' ? (
             <FileTree />
           ) : sidebarTab === 'outline' ? (
@@ -128,13 +136,19 @@ export function Sidebar({
           )}
         </div>
         {sidebarTab === 'files' ? (
-          <div className="sidebar-footer">
-            <div className="sidebar-footer-actions">
-              <button type="button" title={m.openFolder} onClick={() => void openFolderDialog()}>
+          <div className="flex items-center justify-between gap-1.5 h-[34px] py-[5px] px-2 border-t border-border">
+            <div className="flex items-center gap-0.5 shrink-0">
+              <button
+                type="button"
+                className={footerIconBtn}
+                title={m.openFolder}
+                onClick={() => void openFolderDialog()}
+              >
                 <FolderOpen size={14} />
               </button>
               <button
                 type="button"
+                className={footerIconBtn}
                 title={m.newFile}
                 onClick={() => {
                   if (folderPath === null) return;
@@ -145,20 +159,26 @@ export function Sidebar({
               >
                 <FilePlus size={14} />
               </button>
-              <button type="button" title={m.refresh} onClick={() => void refreshFolder()}>
+              <button
+                type="button"
+                className={footerIconBtn}
+                title={m.refresh}
+                onClick={() => void refreshFolder()}
+              >
                 <RefreshCw size={14} />
               </button>
               <button
                 type="button"
+                className={footerIconBtn}
                 title={fileViewMode === 'tree' ? m.treeView : m.listView}
                 onClick={() => setFileViewMode(fileViewMode === 'tree' ? 'list' : 'tree')}
               >
                 {fileViewMode === 'tree' ? <ListTree size={14} /> : <List size={14} />}
               </button>
             </div>
-            <div className="sidebar-sort-wrap">
+            <div className="relative inline-flex items-center min-w-0 rounded-[5px] hover:bg-hover">
               <select
-                className="sidebar-footer-select"
+                className="appearance-none h-6 max-w-[124px] py-0 pr-[18px] pl-1.5 text-[11.5px] leading-6 text-muted bg-transparent border border-transparent rounded-[5px] cursor-pointer outline-none text-right truncate hover:text-fg hover:border-border focus:text-fg focus:border-border"
                 value={`${fileSortBy}:${fileSortOrder}`}
                 onChange={(e) => {
                   const value = e.target.value;
@@ -173,14 +193,16 @@ export function Sidebar({
                 <option value="modified:desc">{m.sortModDesc}</option>
                 <option value="modified:asc">{m.sortModAsc}</option>
               </select>
-              <ChevronDown size={12} className="sidebar-sort-chevron" />
+              <ChevronDown
+                size={12}
+                className="absolute right-[5px] text-muted pointer-events-none"
+              />
             </div>
           </div>
         ) : null}
       </aside>
       <div
-        id="typora-sidebar-resizer"
-        className={dragging ? 'dragging' : undefined}
+        className={`w-1 shrink-0 cursor-col-resize print:hidden ${dragging ? 'bg-accent' : 'bg-transparent hover:bg-accent'}`}
         onMouseDown={(e) => {
           e.preventDefault();
           setDragging(true);
@@ -197,13 +219,13 @@ export function Sidebar({
       {menu ? (
         <div
           ref={menuRef}
-          className="ty-context-menu"
+          className="fixed z-[80] min-w-[188px] p-1 bg-panel border border-border rounded-lg shadow-panel print:hidden"
           style={{ left: menu.x, top: menu.y }}
           onMouseDown={(event) => event.stopPropagation()}
         >
           <button
             type="button"
-            className="ty-context-item"
+            className={contextItem}
             onMouseDown={(event) => {
               event.preventDefault();
               setMenu(null);
@@ -215,7 +237,7 @@ export function Sidebar({
           {webdav.url.trim() !== '' ? (
             <button
               type="button"
-              className="ty-context-item"
+              className={contextItem}
               onMouseDown={(event) => {
                 event.preventDefault();
                 setMenu(null);

@@ -52,45 +52,51 @@ export function PreferencesModal() {
   if (!preferencesOpen) return null;
 
   return (
-    <div id="typora-prefs-backdrop" onClick={() => setPreferencesOpen(false)}>
-      <div id="typora-prefs" onClick={(e) => e.stopPropagation()}>
-        <nav className="prefs-nav">
+    <div
+      className="fixed inset-0 z-[60] bg-black/32 flex items-center justify-center print:hidden"
+      onClick={() => setPreferencesOpen(false)}
+    >
+      <div
+        className="flex w-[740px] max-w-[calc(100vw-48px)] h-[520px] max-h-[calc(100vh-72px)] bg-panel border border-border rounded-[10px] shadow-panel overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <nav className="flex flex-col gap-0.5 w-[148px] shrink-0 py-3 px-2 bg-sidebar border-r border-border">
           <button
             type="button"
-            className={`prefs-nav-btn${section === 'general' ? ' active' : ''}`}
+            className={`py-[7px] px-2.5 rounded-md text-[13px] text-left${section === 'general' ? ' bg-active-bg text-accent' : ' text-muted hover:bg-hover hover:text-fg'}`}
             onClick={() => setSection('general')}
           >
             {m.prefsGeneral}
           </button>
           <button
             type="button"
-            className={`prefs-nav-btn${section === 'appearance' ? ' active' : ''}`}
+            className={`py-[7px] px-2.5 rounded-md text-[13px] text-left${section === 'appearance' ? ' bg-active-bg text-accent' : ' text-muted hover:bg-hover hover:text-fg'}`}
             onClick={() => setSection('appearance')}
           >
             {m.prefsAppearance}
           </button>
           <button
             type="button"
-            className={`prefs-nav-btn${section === 'editor' ? ' active' : ''}`}
+            className={`py-[7px] px-2.5 rounded-md text-[13px] text-left${section === 'editor' ? ' bg-active-bg text-accent' : ' text-muted hover:bg-hover hover:text-fg'}`}
             onClick={() => setSection('editor')}
           >
             {m.prefsEditor}
           </button>
           <button
             type="button"
-            className={`prefs-nav-btn${section === 'image' ? ' active' : ''}`}
+            className={`py-[7px] px-2.5 rounded-md text-[13px] text-left${section === 'image' ? ' bg-active-bg text-accent' : ' text-muted hover:bg-hover hover:text-fg'}`}
             onClick={() => setSection('image')}
           >
             {m.prefsImage}
           </button>
         </nav>
-        <div className="prefs-body">
+        <div className="flex-1 min-w-0 overflow-y-auto pt-4.5 px-5.5 pb-6 flex flex-col gap-3">
           {section === 'general' ? (
             <>
-              <label className="prefs-row">
+              <label className="flex items-center justify-between gap-4 text-[13px]">
                 <span>{m.prefsLanguage}</span>
                 <select
-                  className="prefs-select"
+                  className="min-w-[180px] text-[13px] text-fg bg-bg border border-border rounded-md py-[5px] px-2 outline-none focus:border-accent"
                   value={locale}
                   onChange={(e) => {
                     if (e.target.value === 'en') setLocale('en');
@@ -101,7 +107,7 @@ export function PreferencesModal() {
                   <option value="en">{m.langEn}</option>
                 </select>
               </label>
-              <label className="prefs-row">
+              <label className="flex items-center justify-between gap-4 text-[13px]">
                 <span>{m.autoSave}</span>
                 <input
                   type="checkbox"
@@ -109,7 +115,7 @@ export function PreferencesModal() {
                   onChange={(e) => updatePreferences({ autoSave: e.target.checked })}
                 />
               </label>
-              <label className="prefs-row">
+              <label className="flex items-center justify-between gap-4 text-[13px]">
                 <span>{m.autoReload}</span>
                 <input
                   type="checkbox"
@@ -121,28 +127,28 @@ export function PreferencesModal() {
           ) : null}
           {section === 'appearance' ? (
             <>
-              <div className="prefs-theme-grid">
+              <div className="grid grid-cols-3 gap-2">
                 {THEME_CARDS.map((card) => (
                   <button
                     type="button"
                     key={card.id}
-                    className={`prefs-theme-card${theme === card.id ? ' selected' : ''}`}
+                    className={`flex flex-col gap-2 p-2 border rounded-lg text-left text-xs text-fg${theme === card.id ? ' border-accent bg-active-bg' : ' border-border hover:bg-hover'}`}
                     onClick={() => setTheme(card.id)}
                   >
                     <span
-                      className="prefs-theme-swatch"
+                      className="block h-10 rounded-[5px] border border-border"
                       style={{ background: card.bg, boxShadow: `inset 0 -4px 0 ${card.accent}` }}
                     />
                     {themeNames[card.id]}
                   </button>
                 ))}
               </div>
-              <label className="prefs-row">
+              <label className="flex items-center justify-between gap-4 text-[13px]">
                 <span>{m.fontSize}</span>
-                <span className="prefs-inline">
+                <span className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    className="prefs-choice"
+                    className="py-1 px-2.5 border border-border rounded-md text-xs text-muted hover:text-fg hover:bg-hover aria-[pressed=true]:text-accent aria-[pressed=true]:border-accent aria-[pressed=true]:bg-active-bg"
                     aria-pressed={preferences.fontSize === 0}
                     onClick={() => updatePreferences({ fontSize: 0 })}
                   >
@@ -150,7 +156,7 @@ export function PreferencesModal() {
                   </button>
                   <button
                     type="button"
-                    className="prefs-choice"
+                    className="py-1 px-2.5 border border-border rounded-md text-xs text-muted hover:text-fg hover:bg-hover aria-[pressed=true]:text-accent aria-[pressed=true]:border-accent aria-[pressed=true]:bg-active-bg"
                     aria-pressed={preferences.fontSize !== 0}
                     onClick={() =>
                       updatePreferences({
@@ -163,9 +169,9 @@ export function PreferencesModal() {
                 </span>
               </label>
               {preferences.fontSize !== 0 ? (
-                <label className="prefs-row">
+                <label className="flex items-center justify-between gap-4 text-[13px]">
                   <input
-                    className="prefs-range"
+                    className="flex-1 min-w-0 accent-accent"
                     type="range"
                     min={12}
                     max={24}
@@ -175,11 +181,11 @@ export function PreferencesModal() {
                   <span>{`${preferences.fontSize}px`}</span>
                 </label>
               ) : null}
-              <label className="prefs-row">
+              <label className="flex items-center justify-between gap-4 text-[13px]">
                 <span>{m.editorMaxWidth}</span>
-                <span className="prefs-inline">
+                <span className="flex items-center gap-1.5">
                   <input
-                    className="prefs-range"
+                    className="flex-1 min-w-0 accent-accent"
                     type="range"
                     min={680}
                     max={1200}
@@ -193,20 +199,20 @@ export function PreferencesModal() {
           ) : null}
           {section === 'editor' ? (
             <>
-              <label className="prefs-row">
+              <label className="flex items-center justify-between gap-4 text-[13px]">
                 <span>{m.focusMode}</span>
                 <input type="checkbox" checked={focusMode} onChange={toggleFocusMode} />
               </label>
-              <label className="prefs-row">
+              <label className="flex items-center justify-between gap-4 text-[13px]">
                 <span>{m.typewriterMode}</span>
                 <input type="checkbox" checked={typewriterMode} onChange={toggleTypewriterMode} />
               </label>
-              <div className="prefs-row">
+              <div className="flex items-center justify-between gap-4 text-[13px]">
                 <span>{m.prefsEditorMode}</span>
-                <span className="prefs-inline">
+                <span className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    className="prefs-choice"
+                    className="py-1 px-2.5 border border-border rounded-md text-xs text-muted hover:text-fg hover:bg-hover aria-[pressed=true]:text-accent aria-[pressed=true]:border-accent aria-[pressed=true]:bg-active-bg"
                     aria-pressed={editorMode === 'wysiwyg'}
                     onClick={() => setEditorMode('wysiwyg')}
                   >
@@ -214,7 +220,7 @@ export function PreferencesModal() {
                   </button>
                   <button
                     type="button"
-                    className="prefs-choice"
+                    className="py-1 px-2.5 border border-border rounded-md text-xs text-muted hover:text-fg hover:bg-hover aria-[pressed=true]:text-accent aria-[pressed=true]:border-accent aria-[pressed=true]:bg-active-bg"
                     aria-pressed={editorMode === 'source'}
                     onClick={() => setEditorMode('source')}
                   >
@@ -226,10 +232,10 @@ export function PreferencesModal() {
           ) : null}
           {section === 'image' ? (
             <>
-              <label className="prefs-row">
+              <label className="flex items-center justify-between gap-4 text-[13px]">
                 <span>{m.imageInsertAction}</span>
                 <select
-                  className="prefs-select"
+                  className="min-w-[180px] text-[13px] text-fg bg-bg border border-border rounded-md py-[5px] px-2 outline-none focus:border-accent"
                   value={preferences.imageInsertAction}
                   onChange={(e) => {
                     const value = e.target.value;
@@ -253,18 +259,18 @@ export function PreferencesModal() {
               </label>
               {preferences.imageInsertAction === 'copy-custom' ? (
                 <>
-                  <label className="prefs-row">
+                  <label className="flex items-center justify-between gap-4 text-[13px]">
                     <span>{m.imageCustomFolder}</span>
                     <input
-                      className="prefs-input"
+                      className="flex-1 min-w-0 text-[13px] text-fg bg-bg border border-border rounded-md py-[5px] px-2 outline-none focus:border-accent"
                       value={preferences.imageCustomFolder}
                       onChange={(e) => updatePreferences({ imageCustomFolder: e.target.value })}
                     />
                   </label>
-                  <p className="prefs-hint">{m.imageCustomFolderHint}</p>
+                  <p className="m-0 text-xs text-muted leading-normal">{m.imageCustomFolderHint}</p>
                 </>
               ) : null}
-              <label className="prefs-row">
+              <label className="flex items-center justify-between gap-4 text-[13px]">
                 <span>{m.imageUseRelativePath}</span>
                 <input
                   type="checkbox"
@@ -272,7 +278,7 @@ export function PreferencesModal() {
                   onChange={(e) => updatePreferences({ imageUseRelativePath: e.target.checked })}
                 />
               </label>
-              <label className="prefs-row">
+              <label className="flex items-center justify-between gap-4 text-[13px]">
                 <span>{m.imageAddDotSlash}</span>
                 <input
                   type="checkbox"

@@ -163,7 +163,7 @@ export function FloatingPopover({
 
   return (
     <div
-      className="ty-floating-popover"
+      className="absolute z-[36] flex flex-col gap-1.5 w-[280px] p-2 bg-panel border border-border rounded-lg shadow-panel print:hidden"
       style={{ top: anchor.top, left: anchor.left }}
       onMouseDown={(event) => {
         if (event.target instanceof HTMLInputElement) return;
@@ -173,6 +173,7 @@ export function FloatingPopover({
       {image ? (
         <>
           <input
+            className="w-full text-[13px] py-1 px-1.5 border border-border rounded bg-bg outline-none focus:border-accent"
             value={draft.src}
             placeholder={m.imagePath}
             onChange={(event) => setDraft((prev) => ({ ...prev, src: event.target.value }))}
@@ -183,6 +184,7 @@ export function FloatingPopover({
             }}
           />
           <input
+            className="w-full text-[13px] py-1 px-1.5 border border-border rounded bg-bg outline-none focus:border-accent"
             value={draft.alt}
             placeholder={m.imageAlt}
             onChange={(event) => setDraft((prev) => ({ ...prev, alt: event.target.value }))}
@@ -192,7 +194,7 @@ export function FloatingPopover({
               patchImage({ src: draft.src, alt: draft.alt === '' ? null : draft.alt });
             }}
           />
-          <div className="ty-floating-row">
+          <div className="flex items-center gap-0.5">
             {IMAGE_ZOOMS.map((percent) => (
               <button
                 key={percent}
@@ -200,8 +202,8 @@ export function FloatingPopover({
                 title={m.imageZoom}
                 className={
                   (image.zoom === null ? percent === 100 : image.zoom === percent)
-                    ? 'active'
-                    : undefined
+                    ? 'flex items-center gap-1 py-1 px-1.5 rounded-[5px] text-xs text-accent bg-active-bg'
+                    : 'flex items-center gap-1 py-1 px-1.5 rounded-[5px] text-xs text-muted hover:text-fg hover:bg-hover'
                 }
                 onClick={() => patchImage({ zoom: percent === 100 ? null : percent })}
               >
@@ -209,9 +211,10 @@ export function FloatingPopover({
               </button>
             ))}
           </div>
-          <div className="ty-floating-row">
+          <div className="flex items-center gap-0.5">
             <button
               type="button"
+              className="flex items-center gap-1 py-1 px-1.5 rounded-[5px] text-xs text-muted hover:text-fg hover:bg-hover"
               onClick={() =>
                 patchImage({ src: draft.src, alt: draft.alt === '' ? null : draft.alt })
               }
@@ -221,6 +224,7 @@ export function FloatingPopover({
             <button
               type="button"
               title={m.deleteImage}
+              className="flex items-center gap-1 py-1 px-1.5 rounded-[5px] text-xs text-muted hover:text-fg hover:bg-hover"
               onClick={() => {
                 const node = view.state.doc.nodeAt(image.pos);
                 if (node?.type.name !== 'image') return;
@@ -237,6 +241,7 @@ export function FloatingPopover({
         <>
           <input
             ref={hrefRef}
+            className="w-full text-[13px] py-1 px-1.5 border border-border rounded bg-bg outline-none focus:border-accent"
             value={draft.href}
             placeholder={m.linkUrl}
             onChange={(event) => setDraft((prev) => ({ ...prev, href: event.target.value }))}
@@ -246,10 +251,11 @@ export function FloatingPopover({
               applyLink();
             }}
           />
-          <div className="ty-floating-row">
+          <div className="flex items-center gap-0.5">
             <button
               type="button"
               title={m.openLink}
+              className="flex items-center gap-1 py-1 px-1.5 rounded-[5px] text-xs text-muted hover:text-fg hover:bg-hover"
               onClick={() => {
                 const href = draft.href.trim();
                 if (href === '') return;
@@ -261,6 +267,7 @@ export function FloatingPopover({
             <button
               type="button"
               title={m.copyLink}
+              className="flex items-center gap-1 py-1 px-1.5 rounded-[5px] text-xs text-muted hover:text-fg hover:bg-hover"
               onClick={() => {
                 const href = draft.href.trim();
                 if (href === '') return;
@@ -275,6 +282,7 @@ export function FloatingPopover({
               <button
                 type="button"
                 title={m.removeLink}
+                className="flex items-center gap-1 py-1 px-1.5 rounded-[5px] text-xs text-muted hover:text-fg hover:bg-hover"
                 onClick={() => {
                   view.dispatch(
                     view.state.tr
@@ -286,7 +294,11 @@ export function FloatingPopover({
                 <Unlink size={14} />
               </button>
             ) : null}
-            <button type="button" onClick={applyLink}>
+            <button
+              type="button"
+              className="flex items-center gap-1 py-1 px-1.5 rounded-[5px] text-xs text-muted hover:text-fg hover:bg-hover"
+              onClick={applyLink}
+            >
               {m.apply}
             </button>
           </div>
