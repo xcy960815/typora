@@ -23,6 +23,8 @@ import { computeDocumentStats } from '../markdown/stats';
 
 const PREFS_KEY = 'typora_prefs_v2';
 const LEGACY_PREFS_KEY = 'typora_prefs_v1';
+const WEBDAV_INTERVAL_OPTIONS = new Set([0, 5, 15, 30, 60]);
+const DAILY_TIME_RE = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 
 interface StoredPrefs {
   theme: ThemeName;
@@ -72,6 +74,8 @@ const DEFAULT_PREFS: StoredPrefs = {
     password: '',
     remotePath: '/Typora',
     autoSyncOnSave: false,
+    syncIntervalMinutes: 0,
+    syncDailyTime: '',
   },
 };
 
@@ -176,12 +180,20 @@ function loadPrefs(): StoredPrefs {
 function readWebdav(value: unknown): WebDavConfig {
   const raw = isRecord(value) ? value : {};
   const remotePath = raw.remotePath;
+  const syncIntervalMinutes = raw.syncIntervalMinutes;
+  const syncDailyTime = raw.syncDailyTime;
   return {
     url: typeof raw.url === 'string' ? raw.url : '',
     username: typeof raw.username === 'string' ? raw.username : '',
     password: typeof raw.password === 'string' ? raw.password : '',
     remotePath: typeof remotePath === 'string' && remotePath.trim() !== '' ? remotePath : '/Typora',
     autoSyncOnSave: raw.autoSyncOnSave === true,
+    syncIntervalMinutes:
+      typeof syncIntervalMinutes === 'number' && WEBDAV_INTERVAL_OPTIONS.has(syncIntervalMinutes)
+        ? syncIntervalMinutes
+        : 0,
+    syncDailyTime:
+      typeof syncDailyTime === 'string' && DAILY_TIME_RE.test(syncDailyTime) ? syncDailyTime : '',
   };
 }
 
@@ -345,7 +357,7 @@ interface AppState {
   webdavLastError: string | null;
   setWebdavModalOpen: (open: boolean) => void;
   updateWebdavConfig: (patch: Partial<WebDavConfig>) => void;
-  syncWebdav: () => Promise<void>;
+  syncWebdav: (opts?: { silent?: boolean }) => Promise<void>;
   showToast: (message: string) => void;
 }
 
@@ -875,15 +887,16 @@ export const useAppStore = create<AppState>((set, get) => ({
     set((state) => ({ webdav: { ...state.webdav, ...patch } }));
     persistPrefs(get());
   },
-  syncWebdav: async () => {
+  syncWebdav: async (opts) => {
+    const silent = opts?.silent === true;
     if (get().webdavSyncing) return;
     if (get().webdav.url.trim() === '') {
-      set({ webdavModalOpen: true });
+      if (!silent) set({ webdavModalOpen: true });
       return;
     }
     const folderPath = get().folderPath;
     if (folderPath === null) {
-      get().showToast(getMessages(get().locale).webdavOpenFolderFirst);
+      if (!silent) get().showToast(getMessages(get().locale).webdavOpenFolderFirst);
       return;
     }
     set({ webdavSyncing: true, webdavLastError: null });
@@ -901,11 +914,16 @@ export const useAppStore = create<AppState>((set, get) => ({
         webdavLastSyncAt: Date.now(),
         webdavLastSummary: summary,
       });
-      get().showToast(
-        summary.conflicts.length > 0
-          ? messages.webdavConflicts(summary.conflicts)
-          : messages.webdavSummary(summary),
-      );
+      const changed =
+        summary.uploaded + summary.downloaded + summary.deletedRemote + summary.deletedLocal > 0 ||
+        summary.conflicts.length > 0;
+      if (!silent || changed) {
+        get().showToast(
+          summary.conflicts.length > 0
+            ? messages.webdavConflicts(summary.conflicts)
+            : messages.webdavSummary(summary),
+        );
+      }
     } catch (error: unknown) {
       const message =
         error instanceof Error

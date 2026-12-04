@@ -1179,12 +1179,41 @@ input {
   color: var(--text-color);
 }
 
-.webdav-check {
+.webdav-check,
+.webdav-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   font-size: 13px;
+}
+
+.webdav-daily-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.webdav-select,
+.webdav-time {
+  min-width: 120px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text-color);
+  background: var(--bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 5px 8px;
+  outline: none;
+}
+
+.webdav-select:focus,
+.webdav-time:focus {
+  border-color: var(--accent-color);
+}
+
+.webdav-time:disabled {
+  opacity: 0.5;
 }
 
 .webdav-meta {

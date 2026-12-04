@@ -11,6 +11,7 @@ import { WebDavModal } from './components/WebDavModal';
 import { SourceEditor } from './editor/SourceEditor';
 import { WysiwygEditor } from './editor/WysiwygEditor';
 import { useFileWatcher } from './hooks/useFileWatcher';
+import { useWebdavScheduler } from './hooks/useWebdavScheduler';
 import { useMenuBridge } from './hooks/useMenuBridge';
 import { getMessages } from './i18n';
 import { fsBridge } from './services/fsBridge';
@@ -47,6 +48,7 @@ export function App() {
 
   useMenuBridge(editorRef);
   useFileWatcher();
+  useWebdavScheduler();
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;

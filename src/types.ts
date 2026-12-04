@@ -75,6 +75,8 @@ export interface WebDavConfig {
   password: string;
   remotePath: string;
   autoSyncOnSave: boolean;
+  syncIntervalMinutes: number;
+  syncDailyTime: string;
 }
 
 export interface WebDavSyncSummary {

@@ -20,6 +20,9 @@ export function WebDavModal() {
   const [showPassword, setShowPassword] = useState(false);
   const [testState, setTestState] = useState<'idle' | 'testing' | 'ok' | 'fail'>('idle');
   const [testError, setTestError] = useState<string | null>(null);
+  const [dailyDraft, setDailyDraft] = useState(
+    webdav.syncDailyTime !== '' ? webdav.syncDailyTime : '22:00',
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -115,6 +118,49 @@ export function WebDavModal() {
             onChange={(event) => updateWebdavConfig({ autoSyncOnSave: event.target.checked })}
           />
         </label>
+        <label className="webdav-row">
+          <span>{m.webdavIntervalSync}</span>
+          <select
+            className="webdav-select"
+            value={webdav.syncIntervalMinutes}
+            onChange={(event) =>
+              updateWebdavConfig({ syncIntervalMinutes: Number(event.target.value) })
+            }
+          >
+            <option value={0}>{m.webdavScheduleOff}</option>
+            {[5, 15, 30, 60].map((n) => (
+              <option key={n} value={n}>
+                {m.webdavEveryMinutes(n)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="webdav-row">
+          <span>{m.webdavDailySync}</span>
+          <div className="webdav-daily-controls">
+            <input
+              type="time"
+              className="webdav-time"
+              aria-label={m.webdavDailySync}
+              value={webdav.syncDailyTime !== '' ? webdav.syncDailyTime : dailyDraft}
+              disabled={webdav.syncDailyTime === ''}
+              onChange={(event) => {
+                const next = event.target.value;
+                if (next === '') return;
+                setDailyDraft(next);
+                updateWebdavConfig({ syncDailyTime: next });
+              }}
+            />
+            <input
+              type="checkbox"
+              aria-label={m.webdavDailySync}
+              checked={webdav.syncDailyTime !== ''}
+              onChange={(event) =>
+                updateWebdavConfig({ syncDailyTime: event.target.checked ? dailyDraft : '' })
+              }
+            />
+          </div>
+        </div>
         <p className="webdav-meta">
           {m.webdavWorkspace}
           {' · '}
