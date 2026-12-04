@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FilePlus, Files, FolderOpen, List, ListTree, RefreshCw, Search } from 'lucide-react';
+import { ChevronDown, FilePlus, Files, FolderOpen, List, ListTree, RefreshCw, Search } from 'lucide-react';
 import { getMessages } from '../i18n';
 import type { OutlineHeading } from '../types';
 import { useAppStore } from '../store/appStore';
@@ -70,47 +70,52 @@ export function Sidebar({ onSelectHeading }: { onSelectHeading: (heading: Outlin
         </div>
         {sidebarTab === 'files' ? (
           <div className="sidebar-footer">
-            <button type="button" title={m.openFolder} onClick={() => void openFolderDialog()}>
-              <FolderOpen size={14} />
-            </button>
-            <button
-              type="button"
-              title={m.newFile}
-              onClick={() => {
-                if (folderPath === null) return;
-                const name = window.prompt(m.promptFileName)?.trim();
-                if (!name) return;
-                void createWorkspaceFile(folderPath, name);
-              }}
-            >
-              <FilePlus size={14} />
-            </button>
-            <button type="button" title={m.refresh} onClick={() => void refreshFolder()}>
-              <RefreshCw size={14} />
-            </button>
-            <button
-              type="button"
-              title={fileViewMode === 'tree' ? m.treeView : m.listView}
-              onClick={() => setFileViewMode(fileViewMode === 'tree' ? 'list' : 'tree')}
-            >
-              {fileViewMode === 'tree' ? <ListTree size={14} /> : <List size={14} />}
-            </button>
-            <select
-              className="sidebar-footer-select"
-              value={`${fileSortBy}:${fileSortOrder}`}
-              onChange={(e) => {
-                const value = e.target.value;
-                if (value === 'name:asc') setFileSort('name', 'asc');
-                else if (value === 'name:desc') setFileSort('name', 'desc');
-                else if (value === 'modified:desc') setFileSort('modified', 'desc');
-                else if (value === 'modified:asc') setFileSort('modified', 'asc');
-              }}
-            >
-              <option value="name:asc">{m.sortNameAsc}</option>
-              <option value="name:desc">{m.sortNameDesc}</option>
-              <option value="modified:desc">{m.sortModDesc}</option>
-              <option value="modified:asc">{m.sortModAsc}</option>
-            </select>
+            <div className="sidebar-footer-actions">
+              <button type="button" title={m.openFolder} onClick={() => void openFolderDialog()}>
+                <FolderOpen size={14} />
+              </button>
+              <button
+                type="button"
+                title={m.newFile}
+                onClick={() => {
+                  if (folderPath === null) return;
+                  const name = window.prompt(m.promptFileName)?.trim();
+                  if (!name) return;
+                  void createWorkspaceFile(folderPath, name);
+                }}
+              >
+                <FilePlus size={14} />
+              </button>
+              <button type="button" title={m.refresh} onClick={() => void refreshFolder()}>
+                <RefreshCw size={14} />
+              </button>
+              <button
+                type="button"
+                title={fileViewMode === 'tree' ? m.treeView : m.listView}
+                onClick={() => setFileViewMode(fileViewMode === 'tree' ? 'list' : 'tree')}
+              >
+                {fileViewMode === 'tree' ? <ListTree size={14} /> : <List size={14} />}
+              </button>
+            </div>
+            <div className="sidebar-sort-wrap">
+              <select
+                className="sidebar-footer-select"
+                value={`${fileSortBy}:${fileSortOrder}`}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  if (value === 'name:asc') setFileSort('name', 'asc');
+                  else if (value === 'name:desc') setFileSort('name', 'desc');
+                  else if (value === 'modified:desc') setFileSort('modified', 'desc');
+                  else if (value === 'modified:asc') setFileSort('modified', 'asc');
+                }}
+              >
+                <option value="name:asc">{m.sortNameAsc}</option>
+                <option value="name:desc">{m.sortNameDesc}</option>
+                <option value="modified:desc">{m.sortModDesc}</option>
+                <option value="modified:asc">{m.sortModAsc}</option>
+              </select>
+              <ChevronDown size={12} className="sidebar-sort-chevron" />
+            </div>
           </div>
         ) : null}
       </aside>
