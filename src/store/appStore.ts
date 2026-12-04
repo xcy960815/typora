@@ -4,6 +4,7 @@ import { getMessages, WELCOME_MARKDOWN } from '../i18n';
 import type {
   AppPreferences,
   DocumentStats,
+  DocumentTab,
   EditorMode,
   FileEntry,
   FileSortBy,
@@ -28,6 +29,7 @@ interface StoredPrefs {
   fileSortBy: FileSortBy;
   fileSortOrder: SortOrder;
   recentFiles: string[];
+  recentFolders: string[];
   locale: Locale;
   focusMode: boolean;
   typewriterMode: boolean;
@@ -41,6 +43,7 @@ const DEFAULT_PREFS: StoredPrefs = {
   fileSortBy: 'modified',
   fileSortOrder: 'desc',
   recentFiles: [],
+  recentFolders: [],
   locale: 'zh-CN',
   focusMode: false,
   typewriterMode: false,
@@ -74,6 +77,7 @@ function loadPrefs(): StoredPrefs {
   if (!isRecord(parsed)) return DEFAULT_PREFS;
   const width = parsed.sidebarWidth;
   const recent = parsed.recentFiles;
+  const folders = parsed.recentFolders;
   const fromV2 = raw !== null;
   const nested = parsed.preferences;
   const p = isRecord(nested) ? nested : {};
@@ -99,6 +103,9 @@ function loadPrefs(): StoredPrefs {
     fileSortOrder: fromV2 ? (parsed.fileSortOrder === 'asc' ? 'asc' : 'desc') : 'desc',
     recentFiles: Array.isArray(recent)
       ? recent.filter((path): path is string => typeof path === 'string').slice(0, 15)
+      : [],
+    recentFolders: Array.isArray(folders)
+      ? folders.filter((path): path is string => typeof path === 'string').slice(0, 6)
       : [],
     locale: parsed.locale === 'en' ? 'en' : 'zh-CN',
     focusMode: typeof parsed.focusMode === 'boolean' ? parsed.focusMode : false,
@@ -145,6 +152,7 @@ function persistPrefs(state: StoredPrefs): void {
       fileSortBy: state.fileSortBy,
       fileSortOrder: state.fileSortOrder,
       recentFiles: state.recentFiles,
+      recentFolders: state.recentFolders,
       locale: state.locale,
       focusMode: state.focusMode,
       typewriterMode: state.typewriterMode,
@@ -161,8 +169,42 @@ function joinUnder(dirPath: string, name: string): string {
   return dirPath === '/' ? `/${name}` : `${dirPath}/${name}`;
 }
 
+function syncActiveTab(
+  state: { activeTabId: string; tabs: DocumentTab[] },
+  patch: Partial<DocumentTab>,
+): Partial<DocumentTab> & { tabs: DocumentTab[] } {
+  return {
+    ...patch,
+    tabs: state.tabs.map((tab) => (tab.id === state.activeTabId ? { ...tab, ...patch } : tab)),
+  };
+}
+
+function syncMenu(locale: Locale, recentFiles: string[], recentFolders: string[]): void {
+  if (!fsBridge.isTauri()) return;
+  void invoke('sync_menu', { locale, recentFiles, recentFolders });
+}
+
+let tabSeq = 0;
+
+function createTab(fileName: string, content: string): DocumentTab {
+  tabSeq += 1;
+  return {
+    id: `tab-${tabSeq}`,
+    filePath: null,
+    fileName,
+    content,
+    savedContent: content,
+    isDirty: false,
+    outline: extractOutlineFromMarkdown(content),
+    stats: computeDocumentStats(content),
+    lastKnownMtime: null,
+    externalChangePending: false,
+  };
+}
+
 const prefs = loadPrefs();
 const welcome = WELCOME_MARKDOWN[prefs.locale];
+const initialTab = createTab(getMessages(prefs.locale).untitled, welcome);
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -172,10 +214,15 @@ interface AppState {
   content: string;
   savedContent: string;
   isDirty: boolean;
+  lastKnownMtime: number | null;
+  externalChangePending: boolean;
   docVersion: number;
+  tabs: DocumentTab[];
+  activeTabId: string;
   folderPath: string | null;
   fileTree: FileEntry[];
   recentFiles: string[];
+  recentFolders: string[];
   editorMode: EditorMode;
   sidebarOpen: boolean;
   sidebarTab: SidebarTab;
@@ -199,13 +246,19 @@ interface AppState {
   preferencesOpen: boolean;
   updateDocumentContent: (content: string, outline: OutlineHeading[], stats: DocumentStats) => void;
   updateSelectionStats: (selectionText: string) => void;
-  openFile: (path: string) => Promise<void>;
+  openFile: (path: string, opts?: { inNewTab?: boolean }) => Promise<void>;
   openFileDialog: () => Promise<void>;
   openFolder: (path: string) => Promise<void>;
   openFolderDialog: () => Promise<void>;
   newFile: () => void;
-  saveFile: () => Promise<void>;
-  saveFileAs: () => Promise<void>;
+  newTab: () => void;
+  switchTab: (id: string) => void;
+  closeTab: (id: string) => void;
+  saveFile: (opts?: { silent?: boolean }) => Promise<void>;
+  saveFileAs: (opts?: { silent?: boolean }) => Promise<void>;
+  reloadCurrentFile: () => Promise<void>;
+  dismissExternalChange: () => Promise<void>;
+  clearRecentHistory: () => void;
   refreshFolder: () => Promise<void>;
   createWorkspaceFile: (dirPath: string, name: string) => Promise<void>;
   createWorkspaceDir: (dirPath: string, name: string) => Promise<void>;
@@ -231,15 +284,20 @@ interface AppState {
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
-  filePath: null,
-  fileName: getMessages(prefs.locale).untitled,
-  content: welcome,
-  savedContent: welcome,
-  isDirty: false,
+  filePath: initialTab.filePath,
+  fileName: initialTab.fileName,
+  content: initialTab.content,
+  savedContent: initialTab.savedContent,
+  isDirty: initialTab.isDirty,
+  lastKnownMtime: initialTab.lastKnownMtime,
+  externalChangePending: initialTab.externalChangePending,
   docVersion: 0,
+  tabs: [initialTab],
+  activeTabId: initialTab.id,
   folderPath: null,
   fileTree: [],
   recentFiles: prefs.recentFiles,
+  recentFolders: prefs.recentFolders,
   editorMode: 'wysiwyg',
   sidebarOpen: true,
   sidebarTab: 'files',
@@ -263,40 +321,74 @@ export const useAppStore = create<AppState>((set, get) => ({
   preferencesOpen: false,
 
   updateDocumentContent: (content, outline, stats) =>
-    set((state) => ({
-      content,
-      outline,
-      stats,
-      isDirty: content !== state.savedContent,
-    })),
+    set((state) =>
+      syncActiveTab(state, {
+        content,
+        outline,
+        stats,
+        isDirty: content !== state.savedContent,
+      }),
+    ),
 
   updateSelectionStats: (selectionText) => {
     const counted = computeDocumentStats(selectionText);
-    set((state) => ({
-      stats: {
-        ...state.stats,
-        selectionWords: counted.words,
-        selectionChars: counted.chars,
-      },
-    }));
+    set((state) =>
+      syncActiveTab(state, {
+        stats: {
+          ...state.stats,
+          selectionWords: counted.words,
+          selectionChars: counted.chars,
+        },
+      }),
+    );
   },
 
-  openFile: async (path) => {
-    if (get().isDirty && !window.confirm(getMessages(get().locale).discardChanges)) return;
+  openFile: async (path, opts) => {
+    const opened = get().tabs.find((tab) => tab.filePath === path);
+    if (opened !== undefined) {
+      get().switchTab(opened.id);
+      return;
+    }
+    if (
+      opts?.inNewTab !== true &&
+      get().isDirty &&
+      !window.confirm(getMessages(get().locale).discardChanges)
+    ) {
+      return;
+    }
     const content = await fsBridge.readTextFile(path);
+    const lastKnownMtime = await fsBridge.getFileMtime(path);
     const recentFiles = [path, ...get().recentFiles.filter((item) => item !== path)].slice(0, 15);
-    set((state) => ({
+    const loaded = {
       filePath: path,
       fileName: fileNameOf(path),
       content,
       savedContent: content,
       isDirty: false,
-      docVersion: state.docVersion + 1,
       outline: extractOutlineFromMarkdown(content),
       stats: computeDocumentStats(content),
-      recentFiles,
-    }));
+      lastKnownMtime,
+      externalChangePending: false,
+    };
+    if (opts?.inNewTab === true) {
+      tabSeq += 1;
+      const tab: DocumentTab = { id: `tab-${tabSeq}`, ...loaded };
+      set((state) => ({
+        ...loaded,
+        tabs: [...state.tabs, tab],
+        activeTabId: tab.id,
+        recentFiles,
+        docVersion: state.docVersion + 1,
+      }));
+    } else {
+      set((state) => ({
+        ...syncActiveTab(state, loaded),
+        recentFiles,
+        docVersion: state.docVersion + 1,
+      }));
+    }
     persistPrefs(get());
+    syncMenu(get().locale, get().recentFiles, get().recentFolders);
   },
 
   openFileDialog: async () => {
@@ -307,7 +399,13 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   openFolder: async (path) => {
     const fileTree = await fsBridge.listDirectoryTree(path);
-    set({ folderPath: path, fileTree, sidebarOpen: true, sidebarTab: 'files' });
+    const recentFolders = [path, ...get().recentFolders.filter((item) => item !== path)].slice(
+      0,
+      6,
+    );
+    set({ folderPath: path, fileTree, sidebarOpen: true, sidebarTab: 'files', recentFolders });
+    persistPrefs(get());
+    syncMenu(get().locale, get().recentFiles, recentFolders);
   },
 
   openFolderDialog: async () => {
@@ -318,54 +416,196 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   newFile: () => {
     if (get().isDirty && !window.confirm(getMessages(get().locale).discardChanges)) return;
+    const fileName = getMessages(get().locale).untitled;
     set((state) => ({
-      filePath: null,
-      fileName: getMessages(get().locale).untitled,
-      content: '',
-      savedContent: '',
-      isDirty: false,
       docVersion: state.docVersion + 1,
-      outline: [],
-      stats: computeDocumentStats(''),
+      ...syncActiveTab(state, {
+        filePath: null,
+        fileName,
+        content: '',
+        savedContent: '',
+        isDirty: false,
+        outline: [],
+        stats: computeDocumentStats(''),
+        lastKnownMtime: null,
+        externalChangePending: false,
+      }),
     }));
   },
 
-  saveFile: async () => {
+  newTab: () => {
+    const tab = createTab(getMessages(get().locale).untitled, '');
+    set((state) => ({
+      tabs: [...state.tabs, tab],
+      activeTabId: tab.id,
+      filePath: tab.filePath,
+      fileName: tab.fileName,
+      content: tab.content,
+      savedContent: tab.savedContent,
+      isDirty: tab.isDirty,
+      outline: tab.outline,
+      stats: tab.stats,
+      lastKnownMtime: tab.lastKnownMtime,
+      externalChangePending: tab.externalChangePending,
+      docVersion: state.docVersion + 1,
+    }));
+  },
+
+  switchTab: (id) => {
+    const tab = get().tabs.find((item) => item.id === id);
+    if (tab === undefined || tab.id === get().activeTabId) return;
+    set((state) => ({
+      activeTabId: tab.id,
+      filePath: tab.filePath,
+      fileName: tab.fileName,
+      content: tab.content,
+      savedContent: tab.savedContent,
+      isDirty: tab.isDirty,
+      outline: tab.outline,
+      stats: tab.stats,
+      lastKnownMtime: tab.lastKnownMtime,
+      externalChangePending: tab.externalChangePending,
+      docVersion: state.docVersion + 1,
+    }));
+  },
+
+  closeTab: (id) => {
+    const state = get();
+    const index = state.tabs.findIndex((tab) => tab.id === id);
+    const target = state.tabs[index];
+    if (target === undefined) return;
+    if (target.isDirty && !window.confirm(getMessages(state.locale).discardChanges)) return;
+    if (state.tabs.length === 1) {
+      const fileName = getMessages(state.locale).untitled;
+      set((current) => ({
+        docVersion: current.docVersion + 1,
+        ...syncActiveTab(current, {
+          filePath: null,
+          fileName,
+          content: '',
+          savedContent: '',
+          isDirty: false,
+          outline: [],
+          stats: computeDocumentStats(''),
+          lastKnownMtime: null,
+          externalChangePending: false,
+        }),
+      }));
+      return;
+    }
+    const tabs = state.tabs.filter((tab) => tab.id !== id);
+    const next =
+      id === state.activeTabId
+        ? tabs[Math.min(index, tabs.length - 1)]
+        : tabs.find((tab) => tab.id === state.activeTabId);
+    if (next === undefined) return;
+    set((current) => ({
+      tabs,
+      activeTabId: next.id,
+      filePath: next.filePath,
+      fileName: next.fileName,
+      content: next.content,
+      savedContent: next.savedContent,
+      isDirty: next.isDirty,
+      outline: next.outline,
+      stats: next.stats,
+      lastKnownMtime: next.lastKnownMtime,
+      externalChangePending: next.externalChangePending,
+      docVersion: current.docVersion + 1,
+    }));
+  },
+
+  saveFile: async (opts) => {
     const { filePath, content, fileName } = get();
+    const silent = opts?.silent === true;
+    const commit = async (path: string, name: string) => {
+      const lastKnownMtime = await fsBridge.getFileMtime(path);
+      set((state) =>
+        syncActiveTab(state, {
+          filePath: path,
+          fileName: name,
+          savedContent: content,
+          isDirty: false,
+          lastKnownMtime,
+          externalChangePending: false,
+        }),
+      );
+      if (!silent) get().showToast(getMessages(get().locale).saved);
+    };
     if (filePath !== null) {
       await fsBridge.writeTextFile(filePath, content);
-      set({ savedContent: content, isDirty: false });
-      get().showToast(getMessages(get().locale).saved);
+      await commit(filePath, fileName);
       return;
     }
     if (fsBridge.isTauri()) {
-      await get().saveFileAs();
+      await get().saveFileAs(opts);
       return;
     }
     const name = fileName.endsWith('.md') ? fileName : `${fileName}.md`;
     const path = `/${name}`;
     await fsBridge.writeTextFile(path, content);
-    set({ filePath: path, fileName: name, savedContent: content, isDirty: false });
-    get().showToast(getMessages(get().locale).saved);
+    await commit(path, name);
     await get().refreshFolder();
   },
 
-  saveFileAs: async () => {
+  saveFileAs: async (opts) => {
     const { content, fileName } = get();
+    const silent = opts?.silent === true;
     const defaultName = fileName.endsWith('.md') ? fileName : `${fileName}.md`;
     const path = fsBridge.isTauri()
       ? await fsBridge.saveFileDialog(defaultName)
       : window.prompt(getMessages(get().locale).saveAs, defaultName);
     if (path === null) return;
     await fsBridge.writeTextFile(path, content);
-    set({
-      filePath: path,
-      fileName: fileNameOf(path),
-      savedContent: content,
-      isDirty: false,
-    });
-    get().showToast(getMessages(get().locale).saved);
+    const lastKnownMtime = await fsBridge.getFileMtime(path);
+    set((state) =>
+      syncActiveTab(state, {
+        filePath: path,
+        fileName: fileNameOf(path),
+        savedContent: content,
+        isDirty: false,
+        lastKnownMtime,
+        externalChangePending: false,
+      }),
+    );
+    if (!silent) get().showToast(getMessages(get().locale).saved);
     await get().refreshFolder();
+  },
+
+  reloadCurrentFile: async () => {
+    const { filePath } = get();
+    if (filePath === null) return;
+    const content = await fsBridge.readTextFile(filePath);
+    const lastKnownMtime = await fsBridge.getFileMtime(filePath);
+    set((state) => ({
+      docVersion: state.docVersion + 1,
+      ...syncActiveTab(state, {
+        content,
+        savedContent: content,
+        isDirty: false,
+        outline: extractOutlineFromMarkdown(content),
+        stats: computeDocumentStats(content),
+        lastKnownMtime,
+        externalChangePending: false,
+      }),
+    }));
+  },
+
+  dismissExternalChange: async () => {
+    const { filePath } = get();
+    const mtime = filePath === null ? null : await fsBridge.getFileMtime(filePath);
+    set((state) =>
+      syncActiveTab(state, {
+        externalChangePending: false,
+        ...(mtime === null ? {} : { lastKnownMtime: mtime }),
+      }),
+    );
+  },
+
+  clearRecentHistory: () => {
+    set({ recentFiles: [], recentFolders: [] });
+    persistPrefs(get());
+    syncMenu(get().locale, [], []);
   },
 
   refreshFolder: async () => {
@@ -388,20 +628,38 @@ export const useAppStore = create<AppState>((set, get) => ({
     const slash = oldPath.lastIndexOf('/');
     const newPath = joinUnder(slash <= 0 ? '/' : oldPath.slice(0, slash), newName);
     await fsBridge.renamePath(oldPath, newPath);
-    const { filePath } = get();
-    if (filePath === oldPath) set({ filePath: newPath, fileName: newName });
-    else if (filePath !== null && filePath.startsWith(oldPath + '/')) {
-      set({ filePath: newPath + filePath.slice(oldPath.length) });
-    }
+    set((state) => {
+      const tabs = state.tabs.map((tab) => {
+        if (tab.filePath === oldPath) return { ...tab, filePath: newPath, fileName: newName };
+        if (tab.filePath !== null && tab.filePath.startsWith(oldPath + '/')) {
+          return { ...tab, filePath: newPath + tab.filePath.slice(oldPath.length) };
+        }
+        return tab;
+      });
+      const active = tabs.find((tab) => tab.id === state.activeTabId);
+      if (active === undefined) return { tabs };
+      return { tabs, filePath: active.filePath, fileName: active.fileName };
+    });
     await get().refreshFolder();
   },
 
   deleteWorkspacePath: async (path) => {
     await fsBridge.deletePath(path);
-    const { filePath } = get();
-    if (filePath === path || (filePath !== null && filePath.startsWith(path + '/'))) {
-      set({ filePath: null, fileName: getMessages(get().locale).untitled });
-    }
+    const untitled = getMessages(get().locale).untitled;
+    set((state) => {
+      const tabs = state.tabs.map((tab) => {
+        if (
+          tab.filePath === path ||
+          (tab.filePath !== null && tab.filePath.startsWith(path + '/'))
+        ) {
+          return { ...tab, filePath: null, fileName: untitled };
+        }
+        return tab;
+      });
+      const active = tabs.find((tab) => tab.id === state.activeTabId);
+      if (active === undefined) return { tabs };
+      return { tabs, filePath: active.filePath, fileName: active.fileName };
+    });
     await get().refreshFolder();
   },
 
@@ -409,7 +667,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     set((state) => ({
       editorMode: mode,
       docVersion: state.docVersion + 1,
-      outline: extractOutlineFromMarkdown(state.content),
+      ...syncActiveTab(state, { outline: extractOutlineFromMarkdown(state.content) }),
     })),
 
   toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
@@ -439,23 +697,30 @@ export const useAppStore = create<AppState>((set, get) => ({
     persistPrefs(get());
   },
   setLocale: (locale) => {
-    const { locale: prevLocale, filePath, isDirty, content, docVersion } = get();
+    const { locale: prevLocale, filePath, isDirty, content } = get();
     if (filePath === null && !isDirty && content === WELCOME_MARKDOWN[prevLocale]) {
       const next = WELCOME_MARKDOWN[locale];
-      set({
+      set((state) => ({
         locale,
-        fileName: getMessages(locale).untitled,
-        content: next,
-        savedContent: next,
-        outline: extractOutlineFromMarkdown(next),
-        stats: computeDocumentStats(next),
-        docVersion: docVersion + 1,
-      });
+        docVersion: state.docVersion + 1,
+        ...syncActiveTab(state, {
+          fileName: getMessages(locale).untitled,
+          content: next,
+          savedContent: next,
+          outline: extractOutlineFromMarkdown(next),
+          stats: computeDocumentStats(next),
+        }),
+      }));
+    } else if (filePath === null) {
+      set((state) => ({
+        locale,
+        ...syncActiveTab(state, { fileName: getMessages(locale).untitled }),
+      }));
     } else {
-      set({ locale, ...(filePath === null ? { fileName: getMessages(locale).untitled } : {}) });
+      set({ locale });
     }
     persistPrefs(get());
-    if (fsBridge.isTauri()) void invoke('set_menu_locale', { locale });
+    syncMenu(locale, get().recentFiles, get().recentFolders);
   },
   setZoom: (zoom) => set({ zoom: Math.min(200, Math.max(60, zoom)) }),
   openFind: (replaceMode, initialQuery = '') =>

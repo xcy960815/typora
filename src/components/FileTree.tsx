@@ -78,7 +78,10 @@ export function FileTree() {
     fileViewMode,
     fileSortBy,
     fileSortOrder,
+    recentFiles,
+    recentFolders,
     openFile,
+    openFolder,
     openFolderDialog,
     createWorkspaceFile,
     createWorkspaceDir,
@@ -106,6 +109,34 @@ export function FileTree() {
         <button type="button" onClick={() => void openFolderDialog()}>
           {m.openFolderEllipsis}
         </button>
+        {recentFolders.length > 0 || recentFiles.length > 0 ? (
+          <div className="recent-section">
+            {recentFolders.length > 0 ? (
+              <div className="recent-label">{m.recentFolders}</div>
+            ) : null}
+            {recentFolders.map((path) => (
+              <button
+                key={path}
+                type="button"
+                className="recent-item"
+                onClick={() => void openFolder(path)}
+              >
+                {path.slice(path.lastIndexOf('/') + 1)}/
+              </button>
+            ))}
+            {recentFiles.length > 0 ? <div className="recent-label">{m.recentFiles}</div> : null}
+            {recentFiles.map((path) => (
+              <button
+                key={path}
+                type="button"
+                className="recent-item"
+                onClick={() => void openFile(path)}
+              >
+                {path.slice(path.lastIndexOf('/') + 1)}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
     );
   }
@@ -182,7 +213,14 @@ export function FileTree() {
       <div
         className={`file-tree-row${filePath === entry.path ? ' active' : ''}`}
         style={paddingLeft === undefined ? undefined : { paddingLeft }}
-        onClick={() => {
+        onMouseDown={(e) => {
+          if (e.button === 1) e.preventDefault();
+        }}
+        onAuxClick={(e) => {
+          if (e.button !== 1 || renaming || entry.isDir) return;
+          void openFile(entry.path, { inNewTab: true });
+        }}
+        onClick={(e) => {
           if (renaming) return;
           if (entry.isDir) {
             setExpanded((prev) => {
@@ -193,7 +231,7 @@ export function FileTree() {
             });
             return;
           }
-          void openFile(entry.path);
+          void openFile(entry.path, { inNewTab: e.metaKey || e.ctrlKey });
         }}
       >
         {entry.isDir ? (
@@ -260,8 +298,15 @@ export function FileTree() {
             <div
               key={entry.path}
               className={`article-card${active ? ' active' : ''}`}
-              onClick={() => {
-                if (!renaming) void openFile(entry.path);
+              onMouseDown={(e) => {
+                if (e.button === 1) e.preventDefault();
+              }}
+              onAuxClick={(e) => {
+                if (e.button !== 1 || renaming) return;
+                void openFile(entry.path, { inNewTab: true });
+              }}
+              onClick={(e) => {
+                if (!renaming) void openFile(entry.path, { inNewTab: e.metaKey || e.ctrlKey });
               }}
             >
               <div className="article-card-meta">

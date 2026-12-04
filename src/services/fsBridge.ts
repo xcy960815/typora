@@ -24,6 +24,20 @@ export const saveFileDialog = (defaultName: string): Promise<string | null> =>
     ? save({ defaultPath: defaultName, filters: [MARKDOWN_FILTER] })
     : Promise.resolve(null);
 
+export const saveHtmlDialog = (defaultName: string): Promise<string | null> =>
+  isTauri()
+    ? save({ defaultPath: defaultName, filters: [{ name: 'HTML', extensions: ['html'] }] })
+    : Promise.resolve(null);
+
+export const getFileMtime = (path: string): Promise<number | null> =>
+  isTauri() ? invoke<number>('get_file_mtime', { path }).catch(() => null) : Promise.resolve(null);
+
+export const createNewWindow = (): Promise<void> => {
+  if (isTauri()) return invoke<void>('create_new_window');
+  window.open(window.location.href, '_blank', 'noopener');
+  return Promise.resolve();
+};
+
 export const readTextFile = (path: string): Promise<string> =>
   isTauri() ? invoke<string>('read_text_file', { path }) : Promise.resolve(virtualRead(path));
 
@@ -141,6 +155,9 @@ export const fsBridge = {
   openFileDialog,
   openFolderDialog,
   saveFileDialog,
+  saveHtmlDialog,
+  getFileMtime,
+  createNewWindow,
   readTextFile,
   writeTextFile,
   listDirectoryTree,

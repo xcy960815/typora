@@ -1,5 +1,7 @@
+use std::path::Path;
+
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
-use tauri::{AppHandle, Emitter, Runtime};
+use tauri::{AppHandle, Emitter, Manager, Runtime};
 
 fn add_items<R: Runtime>(
     submenu: &Submenu<R>,
@@ -16,6 +18,8 @@ fn add_items<R: Runtime>(
 pub fn build_menu<R: tauri::Runtime>(
     app: &tauri::AppHandle<R>,
     locale: &str,
+    recent_files: &[String],
+    recent_folders: &[String],
 ) -> tauri::Result<Menu<R>> {
     let zh = locale != "en";
     let menu = Menu::new(app)?;
@@ -46,6 +50,16 @@ pub fn build_menu<R: tauri::Runtime>(
         &[
             ("file:new", if zh { "新建" } else { "New" }, Some("CmdOrCtrl+N")),
             (
+                "file:new-tab",
+                if zh { "新建标签页" } else { "New Tab" },
+                Some("CmdOrCtrl+T"),
+            ),
+            (
+                "file:new-window",
+                if zh { "新建窗口" } else { "New Window" },
+                Some("CmdOrCtrl+Shift+N"),
+            ),
+            (
                 "file:open",
                 if zh { "打开…" } else { "Open..." },
                 Some("CmdOrCtrl+O"),
@@ -62,6 +76,55 @@ pub fn build_menu<R: tauri::Runtime>(
             ),
         ],
     )?;
+    let recent = Submenu::new(app, if zh { "打开最近文件" } else { "Open Recent" }, true)?;
+    if recent_files.is_empty() && recent_folders.is_empty() {
+        recent.append(&MenuItem::with_id(
+            app,
+            "recent:empty",
+            if zh { "空" } else { "No Recent Files" },
+            false,
+            None::<&str>,
+        )?)?;
+    } else {
+        for (i, path) in recent_files.iter().take(10).enumerate() {
+            let name = Path::new(path)
+                .file_name()
+                .map(|n| n.to_string_lossy().into_owned())
+                .unwrap_or_else(|| path.clone());
+            recent.append(&MenuItem::with_id(
+                app,
+                format!("recent:file:{i}"),
+                name,
+                true,
+                None::<&str>,
+            )?)?;
+        }
+        if !recent_files.is_empty() && !recent_folders.is_empty() {
+            recent.append(&PredefinedMenuItem::separator(app)?)?;
+        }
+        for (i, path) in recent_folders.iter().take(6).enumerate() {
+            let name = Path::new(path)
+                .file_name()
+                .map(|n| n.to_string_lossy().into_owned())
+                .unwrap_or_else(|| path.clone());
+            recent.append(&MenuItem::with_id(
+                app,
+                format!("recent:folder:{i}"),
+                format!("{name}/"),
+                true,
+                None::<&str>,
+            )?)?;
+        }
+        recent.append(&PredefinedMenuItem::separator(app)?)?;
+        recent.append(&MenuItem::with_id(
+            app,
+            "recent:clear",
+            if zh { "清空历史记录" } else { "Clear Recent" },
+            true,
+            None::<&str>,
+        )?)?;
+    }
+    file.append(&recent)?;
     file.append(&PredefinedMenuItem::separator(app)?)?;
     add_items(
         &file,
@@ -74,6 +137,25 @@ pub fn build_menu<R: tauri::Runtime>(
                 Some("CmdOrCtrl+Shift+S"),
             ),
         ],
+    )?;
+    let export = Submenu::new(app, if zh { "导出" } else { "Export" }, true)?;
+    add_items(
+        &export,
+        app,
+        &[
+            ("file:export-html", "HTML…", None),
+            ("file:export-pdf", "PDF…", None),
+        ],
+    )?;
+    file.append(&export)?;
+    add_items(
+        &file,
+        app,
+        &[(
+            "file:close-tab",
+            if zh { "关闭标签页" } else { "Close Tab" },
+            Some("CmdOrCtrl+W"),
+        )],
     )?;
     #[cfg(not(target_os = "macos"))]
     {
@@ -420,8 +502,14 @@ pub fn build_menu<R: tauri::Runtime>(
 }
 
 #[tauri::command]
-pub fn set_menu_locale(app: tauri::AppHandle, locale: String) -> Result<(), String> {
-    let menu = build_menu(&app, &locale).map_err(|e| e.to_string())?;
+pub fn sync_menu(
+    app: tauri::AppHandle,
+    locale: String,
+    recent_files: Vec<String>,
+    recent_folders: Vec<String>,
+) -> Result<(), String> {
+    let menu =
+        build_menu(&app, &locale, &recent_files, &recent_folders).map_err(|e| e.to_string())?;
     app.set_menu(menu).map_err(|e| e.to_string())?;
     Ok(())
 }
@@ -430,5 +518,13 @@ pub fn handle_menu_event<R: tauri::Runtime>(
     app: &tauri::AppHandle<R>,
     event: tauri::menu::MenuEvent,
 ) {
-    let _ = app.emit("menu-action", event.id().as_ref());
+    if let Some(win) = app
+        .webview_windows()
+        .into_values()
+        .find(|w| w.is_focused().unwrap_or(false))
+    {
+        let _ = win.emit("menu-action", event.id().as_ref());
+    } else {
+        let _ = app.emit("menu-action", event.id().as_ref());
+    }
 }

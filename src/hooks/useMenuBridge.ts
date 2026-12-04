@@ -1,17 +1,26 @@
 import { useEffect, type RefObject } from 'react';
 import { listen } from '@tauri-apps/api/event';
+import { getMessages } from '../i18n';
 import type { EditorHandle, MenuAction } from '../types';
+import { exportHtmlFile, exportPdfFile } from '../services/exporter';
 import { useAppStore } from '../store/appStore';
 import { fsBridge } from '../services/fsBridge';
 
 function isMenuAction(value: string): value is MenuAction {
+  if (/^recent:(?:file|folder):\d+$/.test(value)) return true;
   switch (value) {
     case 'file:new':
+    case 'file:new-tab':
+    case 'file:close-tab':
+    case 'file:new-window':
     case 'file:open':
     case 'file:open-folder':
     case 'file:save':
     case 'file:save-as':
     case 'file:quick-open':
+    case 'file:export-html':
+    case 'file:export-pdf':
+    case 'recent:clear':
     case 'edit:undo':
     case 'edit:redo':
     case 'edit:find':
@@ -70,9 +79,39 @@ export function useMenuBridge(editorRef: RefObject<EditorHandle | null>): void {
   useEffect(() => {
     const dispatchMenuAction = (action: MenuAction): void => {
       const store = useAppStore.getState();
+      if (action.startsWith('recent:file:')) {
+        const path = store.recentFiles[Number(action.slice('recent:file:'.length))];
+        if (path !== undefined) void store.openFile(path);
+        return;
+      }
+      if (action.startsWith('recent:folder:')) {
+        const path = store.recentFolders[Number(action.slice('recent:folder:'.length))];
+        if (path !== undefined) void store.openFolder(path);
+        return;
+      }
       switch (action) {
         case 'file:new':
           store.newFile();
+          return;
+        case 'file:new-tab':
+          store.newTab();
+          return;
+        case 'file:close-tab':
+          store.closeTab(store.activeTabId);
+          return;
+        case 'file:new-window':
+          void fsBridge.createNewWindow();
+          return;
+        case 'file:export-html':
+          void exportHtmlFile(store.fileName, store.content, store.theme).then((ok) => {
+            if (ok) store.showToast(getMessages(useAppStore.getState().locale).exportedHtml);
+          });
+          return;
+        case 'file:export-pdf':
+          exportPdfFile();
+          return;
+        case 'recent:clear':
+          store.clearRecentHistory();
           return;
         case 'file:open':
           void store.openFileDialog();
@@ -212,7 +251,9 @@ export function useMenuBridge(editorRef: RefObject<EditorHandle | null>): void {
       let action: MenuAction | undefined;
       if (e.code === 'KeyS') action = e.shiftKey ? 'file:save-as' : 'file:save';
       else if (e.code === 'KeyO') action = e.shiftKey ? 'file:open-folder' : 'file:open';
-      else if (e.code === 'KeyN') action = 'file:new';
+      else if (e.code === 'KeyN') action = e.shiftKey ? 'file:new-window' : 'file:new';
+      else if (e.code === 'KeyT') action = 'file:new-tab';
+      else if (e.code === 'KeyW') action = 'file:close-tab';
       else if (e.code === 'KeyP') action = 'file:quick-open';
       else if (e.code === 'KeyF') action = e.altKey ? 'edit:find-replace' : 'edit:find';
       else if (e.code === 'KeyL' && e.shiftKey) action = 'view:toggle-sidebar';

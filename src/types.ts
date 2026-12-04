@@ -38,6 +38,19 @@ export interface DocumentStats {
   selectionChars: number;
 }
 
+export interface DocumentTab {
+  id: string;
+  filePath: string | null;
+  fileName: string;
+  content: string;
+  savedContent: string;
+  isDirty: boolean;
+  outline: OutlineHeading[];
+  stats: DocumentStats;
+  lastKnownMtime: number | null;
+  externalChangePending: boolean;
+}
+
 export type EditorMode = 'wysiwyg' | 'source';
 export type SidebarTab = 'files' | 'outline' | 'search';
 export type FileViewMode = 'tree' | 'list';
@@ -82,11 +95,19 @@ export interface FindStatus {
 
 export type MenuAction =
   | 'file:new'
+  | 'file:new-tab'
+  | 'file:close-tab'
+  | 'file:new-window'
   | 'file:open'
   | 'file:open-folder'
   | 'file:save'
   | 'file:save-as'
   | 'file:quick-open'
+  | 'file:export-html'
+  | 'file:export-pdf'
+  | 'recent:clear'
+  | `recent:file:${number}`
+  | `recent:folder:${number}`
   | 'edit:undo'
   | 'edit:redo'
   | 'edit:find'

@@ -3,8 +3,11 @@ use serde::{Deserialize, Serialize};
 use std::fs;
 use std::io::Read;
 use std::path::{Component, Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::UNIX_EPOCH;
 use walkdir::WalkDir;
+
+static NEXT_WINDOW_ID: AtomicUsize = AtomicUsize::new(1);
 
 const SUPPORTED_EXTENSIONS: &[&str] = &[
     "md", "markdown", "mmd", "mdown", "mkd", "mdwn", "mdtxt", "mdtext", "rmarkdown", "rmd", "apib",
@@ -74,6 +77,34 @@ pub fn write_text_file(path: String, content: String) -> Result<(), String> {
     let path = Path::new(&path);
     ensure_parent(path)?;
     fs::write(path, content).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn get_file_mtime(path: String) -> Result<u64, String> {
+    let path = Path::new(&path);
+    if !path.is_file() {
+        return Err(format!("not a file: {}", path.display()));
+    }
+    let meta = fs::metadata(path).map_err(|e| e.to_string())?;
+    Ok(meta
+        .modified()
+        .ok()
+        .and_then(|time| time.duration_since(UNIX_EPOCH).ok())
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0))
+}
+
+#[tauri::command]
+pub fn create_new_window(app: tauri::AppHandle) -> Result<(), String> {
+    let id = NEXT_WINDOW_ID.fetch_add(1, Ordering::Relaxed);
+    let label = format!("win-{id}");
+    tauri::WebviewWindowBuilder::new(&app, label, tauri::WebviewUrl::App("index.html".into()))
+        .title("Typora")
+        .inner_size(1180.0, 780.0)
+        .min_inner_size(640.0, 420.0)
+        .build()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -525,6 +556,19 @@ mod tests {
             read_text_file(path.to_string_lossy().into_owned()).unwrap(),
             "# hello\nworld"
         );
+    }
+
+    #[test]
+    fn get_file_mtime_for_file_and_missing() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("a.md");
+        fs::write(&path, "x").unwrap();
+        assert!(get_file_mtime(path.to_string_lossy().into_owned()).unwrap() > 0);
+        assert!(get_file_mtime(
+            dir.path().join("missing.md").to_string_lossy().into_owned()
+        )
+        .is_err());
+        assert!(get_file_mtime(dir.path().to_string_lossy().into_owned()).is_err());
     }
 
     #[test]

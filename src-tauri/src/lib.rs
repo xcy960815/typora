@@ -6,7 +6,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
-        .menu(|app| menu::build_menu(app, "zh-CN"))
+        .menu(|app| menu::build_menu(app, "zh-CN", &[], &[]))
         .on_menu_event(menu::handle_menu_event)
         .invoke_handler(tauri::generate_handler![
             commands::read_text_file,
@@ -19,7 +19,9 @@ pub fn run() {
             commands::search_workspace,
             commands::save_image_asset,
             commands::copy_image_asset,
-            menu::set_menu_locale,
+            commands::get_file_mtime,
+            commands::create_new_window,
+            menu::sync_menu,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -431,6 +431,34 @@ input {
   text-align: center;
 }
 
+.recent-section {
+  margin-top: 16px;
+  text-align: left;
+}
+
+.recent-label {
+  margin: 10px 0 4px;
+  font-size: 11px;
+  color: var(--muted-text-color);
+}
+
+.recent-item {
+  display: block;
+  width: 100%;
+  padding: 3px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  text-align: left;
+  color: var(--text-color);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-item:hover {
+  background: var(--hover-bg-color);
+}
+
 .workspace-search-panel {
   display: flex;
   flex-direction: column;
@@ -502,10 +530,113 @@ input {
   color: var(--text-color);
 }
 
+.editor-column {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+#ty-tab-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  height: 32px;
+  padding: 4px 6px 0;
+  background: var(--side-bar-bg-color);
+  border-bottom: 1px solid var(--border-color);
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+.ty-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 180px;
+  padding: 0 8px;
+  border-radius: 6px 6px 0 0;
+  font-size: 12px;
+  color: var(--muted-text-color);
+  cursor: pointer;
+}
+
+.ty-tab.active {
+  background: var(--bg-color);
+  color: var(--text-color);
+}
+
+.ty-tab-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ty-tab-dirty {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-color);
+  flex-shrink: 0;
+}
+
+.ty-tab-close,
+.ty-tab-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted-text-color);
+  flex-shrink: 0;
+}
+
+.ty-tab-close {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+
+.ty-tab-add {
+  width: 28px;
+  border-radius: 6px;
+}
+
+.ty-tab-close:hover,
+.ty-tab-add:hover,
+.ty-tab:hover {
+  color: var(--text-color);
+}
+
+.ty-tab-close:hover,
+.ty-tab-add:hover {
+  background: var(--hover-bg-color);
+}
+
+.ty-external-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 28px;
+  padding: 0 12px;
+  font-size: 12px;
+  background: var(--highlight-bg);
+  color: var(--text-color);
+  flex-shrink: 0;
+}
+
+.ty-external-banner button {
+  color: var(--accent-color);
+  font-size: 12px;
+}
+
+.ty-external-banner button:hover {
+  text-decoration: underline;
+}
+
 #editor-pane {
   flex: 1;
   min-width: 0;
-  height: 100%;
+  min-height: 0;
   overflow-y: auto;
   position: relative;
   background: var(--bg-color);
@@ -898,4 +1029,37 @@ input {
 
 ::-webkit-scrollbar-track {
   background: transparent;
+}
+
+@media print {
+  #typora-sidebar,
+  #typora-sidebar-resizer,
+  #ty-tab-bar,
+  #ty-status-bar,
+  .ty-external-banner,
+  .ty-table-toolbar,
+  .ty-code-lang-input,
+  .ty-toast,
+  #searchpanel-search-group,
+  #typora-quick-open-backdrop,
+  #typora-prefs-backdrop,
+  .word-count-popover {
+    display: none !important;
+  }
+
+  .app-shell,
+  .app-workspace,
+  .editor-column,
+  #editor-pane {
+    display: block;
+    height: auto;
+    overflow: visible;
+    background: #fff;
+  }
+
+  #editor-pane #write,
+  #editor-pane #write .ProseMirror {
+    max-width: none;
+    min-height: 0;
+  }
 }

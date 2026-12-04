@@ -6,9 +6,12 @@ import { PreferencesModal } from './components/PreferencesModal';
 import { QuickOpenModal } from './components/QuickOpenModal';
 import { Sidebar } from './components/Sidebar';
 import { StatusBar } from './components/StatusBar';
+import { TabBar } from './components/TabBar';
 import { SourceEditor } from './editor/SourceEditor';
 import { WysiwygEditor } from './editor/WysiwygEditor';
+import { useFileWatcher } from './hooks/useFileWatcher';
 import { useMenuBridge } from './hooks/useMenuBridge';
+import { getMessages } from './i18n';
 import { fsBridge } from './services/fsBridge';
 import { useAppStore } from './store/appStore';
 import type { EditorHandle } from './types';
@@ -22,10 +25,15 @@ export function App() {
   const zoom = useAppStore((state) => state.zoom);
   const toast = useAppStore((state) => state.toast);
   const preferences = useAppStore((state) => state.preferences);
+  const externalChangePending = useAppStore((state) => state.externalChangePending);
+  const reloadCurrentFile = useAppStore((state) => state.reloadCurrentFile);
+  const dismissExternalChange = useAppStore((state) => state.dismissExternalChange);
   const editorRef = useRef<EditorHandle>(null);
   const paneRef = useRef<HTMLDivElement>(null);
+  const m = getMessages(locale);
 
   useMenuBridge(editorRef);
+  useFileWatcher();
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -41,9 +49,9 @@ export function App() {
   }, [fileName, isDirty]);
 
   useEffect(() => {
-    if (fsBridge.isTauri() && useAppStore.getState().locale !== 'zh-CN') {
-      void invoke('set_menu_locale', { locale: useAppStore.getState().locale });
-    }
+    if (!fsBridge.isTauri()) return;
+    const { locale: initialLocale, recentFiles, recentFolders } = useAppStore.getState();
+    void invoke('sync_menu', { locale: initialLocale, recentFiles, recentFolders });
   }, []);
 
   useEffect(() => {
@@ -58,18 +66,32 @@ export function App() {
     <div className="app-shell">
       <div className="app-workspace">
         <Sidebar onSelectHeading={(heading) => editorRef.current?.scrollToHeading(heading)} />
-        <main
-          id="editor-pane"
-          ref={paneRef}
-          style={zoom === 100 ? undefined : { zoom: zoom / 100 }}
-        >
-          <FindReplaceBar editorRef={editorRef} />
-          {editorMode === 'wysiwyg' ? (
-            <WysiwygEditor ref={editorRef} paneRef={paneRef} />
-          ) : (
-            <SourceEditor ref={editorRef} />
-          )}
-        </main>
+        <div className="editor-column">
+          <TabBar />
+          {externalChangePending ? (
+            <div className="ty-external-banner">
+              <span>{m.externalChangeNotice}</span>
+              <button type="button" onClick={() => void reloadCurrentFile()}>
+                {m.reloadFile}
+              </button>
+              <button type="button" onClick={() => void dismissExternalChange()}>
+                {m.dismiss}
+              </button>
+            </div>
+          ) : null}
+          <main
+            id="editor-pane"
+            ref={paneRef}
+            style={zoom === 100 ? undefined : { zoom: zoom / 100 }}
+          >
+            <FindReplaceBar editorRef={editorRef} />
+            {editorMode === 'wysiwyg' ? (
+              <WysiwygEditor ref={editorRef} paneRef={paneRef} />
+            ) : (
+              <SourceEditor ref={editorRef} />
+            )}
+          </main>
+        </div>
       </div>
       <StatusBar />
       <QuickOpenModal />
