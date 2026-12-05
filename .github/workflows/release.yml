@@ -30,6 +30,11 @@ jobs:
     runs-on: ${{ matrix.platform }}
 
     steps:
+      - name: Force LF line endings on Windows
+        if: runner.os == 'Windows'
+        shell: bash
+        run: git config --global core.autocrlf false
+
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0

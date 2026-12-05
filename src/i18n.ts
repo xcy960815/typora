@@ -218,6 +218,7 @@ const zhCN = {
   checkForUpdates: '检查更新',
   checkingUpdates: '检查中…',
   checkUpdatesOnStartup: '启动时自动检查更新',
+  githubUpdateToken: 'GitHub Token（私有仓库可选）',
   updateAvailableBanner: (latest: string, current: string) =>
     `发现新版本 v${latest}（当前 v${current}）`,
   updateTitle: '发现新版本',
@@ -417,6 +418,7 @@ const en: Messages = {
   checkForUpdates: 'Check for Updates',
   checkingUpdates: 'Checking…',
   checkUpdatesOnStartup: 'Check for updates on startup',
+  githubUpdateToken: 'GitHub Token (optional, private repo)',
   updateAvailableBanner: (latest: string, current: string) =>
     `Update available: v${latest} (current v${current})`,
   updateTitle: 'Update Available',

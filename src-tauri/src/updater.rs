@@ -112,19 +112,23 @@ fn pick_download_url(assets: &[GitHubAsset], html_url: &str, os: &str, arch: &st
 }
 
 #[tauri::command]
-pub async fn check_github_update(app: tauri::AppHandle) -> Result<UpdateCheckResult, String> {
+pub async fn check_github_update(
+    app: tauri::AppHandle,
+    token: Option<String>,
+) -> Result<UpdateCheckResult, String> {
     let current_version = app.package_info().version.to_string();
     let client = reqwest::Client::builder()
         .timeout(Duration::from_secs(12))
         .user_agent(format!("Typora/{current_version}"))
         .build()
         .map_err(|e| e.to_string())?;
-    let resp = client
+    let mut req = client
         .get(GITHUB_LATEST_RELEASE_URL)
-        .header("Accept", "application/vnd.github+json")
-        .send()
-        .await
-        .map_err(|e| e.to_string())?;
+        .header("Accept", "application/vnd.github+json");
+    if let Some(tok) = token.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        req = req.bearer_auth(tok);
+    }
+    let resp = req.send().await.map_err(|e| e.to_string())?;
     if resp.status() == reqwest::StatusCode::NOT_FOUND {
         return Ok(UpdateCheckResult {
             current_version: current_version.clone(),

@@ -141,9 +141,9 @@ export const syncWebdavFolder = (
     ? invoke<WebDavSyncSummary>('webdav_sync_folder', { config, localRoot })
     : Promise.reject(new Error(WEBDAV_DESKTOP_ONLY));
 
-export const checkGithubUpdate = (): Promise<UpdateInfo> =>
+export const checkGithubUpdate = (token?: string): Promise<UpdateInfo> =>
   isTauri()
-    ? invoke<UpdateInfo>('check_github_update')
+    ? invoke<UpdateInfo>('check_github_update', { token: token ?? '' })
     : Promise.reject(new Error('Update checks are only available in the desktop app'));
 
 export const resolveImageSrc = (src: string, docPath: string | null): string => {

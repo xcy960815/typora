@@ -64,6 +64,7 @@ const DEFAULT_PREFS: StoredPrefs = {
     autoSave: false,
     autoReload: true,
     checkUpdatesOnStartup: true,
+    githubToken: '',
     imageInsertAction: 'copy-assets',
     imageCustomFolder: './${filename}.assets',
     imageUseRelativePath: true,
@@ -150,6 +151,7 @@ function loadPrefs(): StoredPrefs {
       autoReload: typeof p.autoReload === 'boolean' ? p.autoReload : true,
       checkUpdatesOnStartup:
         typeof p.checkUpdatesOnStartup === 'boolean' ? p.checkUpdatesOnStartup : true,
+      githubToken: typeof p.githubToken === 'string' ? p.githubToken : '',
       imageInsertAction:
         p.imageInsertAction === 'none' ||
         p.imageInsertAction === 'copy-current' ||
@@ -970,7 +972,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     }
     set({ updateChecking: true });
     try {
-      const info = await fsBridge.checkGithubUpdate();
+      const info = await fsBridge.checkGithubUpdate(get().preferences.githubToken);
       if (info.hasUpdate) {
         if (silent && get().ignoredUpdateVersion === info.latestVersion) {
           set({ updateChecking: false });
