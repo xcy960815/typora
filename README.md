@@ -30,7 +30,7 @@
   - 支持配置 WebDAV 服务进行手动同步，以及按时间间隔或每日固定时间的后台静默定时同步。
 - **导出与更新**
   - 支持导出 HTML 与打印导出 PDF。
-  - 内置 GitHub Releases 更新检查，支持为私有仓库配置可选的访问 Token。
+  - 内置签名校验的应用内在线自动更新（`tauri-plugin-updater` + `tauri-plugin-process`），支持下载进度显示与一键重启更新。
 
 ## 下载安装
 
@@ -47,7 +47,7 @@
 
 ## 技术栈
 
-- **桌面外壳**：Tauri 2 (Rust)、`tauri-plugin-dialog`、`tauri-plugin-opener`
+- **桌面外壳**：Tauri 2 (Rust)、`tauri-plugin-dialog`、`tauri-plugin-opener`、`tauri-plugin-updater`、`tauri-plugin-process`
 - **前端框架**：React 19、TypeScript（严格模式）、Vite 6、Zustand
 - **界面样式**：Tailwind CSS v4 (`@tailwindcss/vite`)、Radix UI Primitives (`dialog` / `select` / `switch` / `slider`)、`lucide-react`
 - **编辑引擎**：ProseMirror、CodeMirror 6、`markdown-it`
@@ -116,7 +116,7 @@ git push origin v0.1.2
 │   ├── store/        # Zustand 全局状态管理
 │   └── styles/       # Tailwind v4 基础样式与 6 套内置主题样式
 └── src-tauri/
-    └── src/          # Rust 后端：commands.rs、menu.rs、updater.rs、webdav.rs
+    └── src/          # Rust 后端：commands.rs、menu.rs、webdav.rs
 ```
 
 ## 声明

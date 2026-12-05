@@ -34,6 +34,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "createUpdaterArtifacts": true,
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -41,5 +42,11 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDQ1N0Y2QTM2NTk5NDkxOUIKUldTYmtaUlpObXAvUmJ1RVZDaUhCTmpLSTJndVZQWXpmL3U1R3Q3eTdzZ05hUHdwNnhVc09wd2wK",
+      "endpoints": ["https://github.com/xcy960815/typora/releases/latest/download/latest.json"]
+    }
   }
 }

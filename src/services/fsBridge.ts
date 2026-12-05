@@ -1,6 +1,9 @@
+import { getVersion } from '@tauri-apps/api/app';
 import { convertFileSrc, invoke } from '@tauri-apps/api/core';
 import { open, save } from '@tauri-apps/plugin-dialog';
 import { openUrl } from '@tauri-apps/plugin-opener';
+import { relaunch } from '@tauri-apps/plugin-process';
+import { check, type Update } from '@tauri-apps/plugin-updater';
 import type {
   FileEntry,
   ImageAssetOptions,
@@ -141,10 +144,62 @@ export const syncWebdavFolder = (
     ? invoke<WebDavSyncSummary>('webdav_sync_folder', { config, localRoot })
     : Promise.reject(new Error(WEBDAV_DESKTOP_ONLY));
 
-export const checkGithubUpdate = (token?: string): Promise<UpdateInfo> =>
-  isTauri()
-    ? invoke<UpdateInfo>('check_github_update', { token: token ?? '' })
-    : Promise.reject(new Error('Update checks are only available in the desktop app'));
+let pendingUpdate: Update | null = null;
+
+export const checkForAppUpdate = async (): Promise<UpdateInfo> => {
+  if (!isTauri()) throw new Error('Update checks are only available in the desktop app');
+  if (pendingUpdate !== null) {
+    await pendingUpdate.close().catch(() => undefined);
+    pendingUpdate = null;
+  }
+  const update = await check();
+  if (update === null) {
+    const currentVersion = await getVersion();
+    return {
+      currentVersion,
+      latestVersion: currentVersion,
+      hasUpdate: false,
+      releaseUrl: 'https://github.com/xcy960815/typora/releases',
+      notes: '',
+      publishedAt: '',
+    };
+  }
+  pendingUpdate = update;
+  const latestVersion = update.version.replace(/^v/i, '');
+  return {
+    currentVersion: update.currentVersion,
+    latestVersion,
+    hasUpdate: true,
+    releaseUrl: `https://github.com/xcy960815/typora/releases/tag/v${latestVersion}`,
+    notes: update.body ?? '',
+    publishedAt: update.date ?? '',
+  };
+};
+
+export const installPendingUpdate = async (
+  onProgress: (downloaded: number, total: number | null) => void,
+): Promise<void> => {
+  if (!isTauri() || pendingUpdate === null) throw new Error('No pending update available');
+  let downloaded = 0;
+  let total: number | null = null;
+  await pendingUpdate.downloadAndInstall((event) => {
+    switch (event.event) {
+      case 'Started':
+        total = event.data.contentLength ?? null;
+        onProgress(0, total);
+        break;
+      case 'Progress':
+        downloaded += event.data.chunkLength;
+        onProgress(downloaded, total);
+        break;
+      case 'Finished':
+        onProgress(total ?? downloaded, total);
+        break;
+    }
+  });
+  pendingUpdate = null;
+  await relaunch();
+};
 
 export const resolveImageSrc = (src: string, docPath: string | null): string => {
   if (/^(?:https?:|data:|blob:|asset:)/i.test(src)) return src;
@@ -195,7 +250,8 @@ export const fsBridge = {
   copyImageAsset,
   testWebdavConnection,
   syncWebdavFolder,
-  checkGithubUpdate,
+  checkForAppUpdate,
+  installPendingUpdate,
   resolveImageSrc,
 };
 

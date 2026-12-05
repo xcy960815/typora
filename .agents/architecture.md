@@ -20,9 +20,9 @@
 │   │   ├── FindReplaceBar.tsx      # Pinned in-document find/replace bar
 │   │   ├── QuickOpenModal.tsx      # Keyboard workspace file switcher
 │   │   ├── WorkspaceSearch.tsx     # Cross-file workspace search modal/panel
-│   │   ├── PreferencesModal.tsx    # Editor, theme, language, update & token preferences
+│   │   ├── PreferencesModal.tsx    # Editor, theme, language & update preferences
 │   │   ├── WebDavModal.tsx         # WebDAV server & interval/daily schedule configuration
-│   │   ├── UpdateModal.tsx         # Release notes & download prompt modal
+│   │   ├── UpdateModal.tsx         # Release notes, progress bar & in-app update trigger
 │   │   └── StatusBar.tsx           # Mode toggle, word/char stats, outline/sidebar toggles
 │   ├── editor/
 │   │   ├── WysiwygEditor.tsx       # ProseMirror view lifecycle & transaction sync
@@ -48,7 +48,7 @@
 │   │   ├── useMenuBridge.ts        # Rust native menu event listener & menu state sync
 │   │   └── useWebdavScheduler.ts   # Interval & daily HH:mm silent WebDAV sync timer
 │   ├── services/
-│   │   ├── fsBridge.ts             # Typed Tauri invoke / dialog / opener boundary
+│   │   ├── fsBridge.ts             # Typed Tauri invoke / dialog / opener / updater boundary
 │   │   └── exporter.ts             # Standalone HTML export generator & print/PDF bridge
 │   └── styles/
 │       ├── base.css                # Tailwind v4 entrypoint + @theme inline token mapping
@@ -61,14 +61,13 @@
         ├── lib.rs                  # Plugin setup, menu init, invoke_handler registry
         ├── commands.rs             # File I/O, tree walk, workspace search, asset copy, mtime, windows
         ├── menu.rs                 # Native desktop menu bar & zh-CN/en-US dynamic sync
-        ├── webdav.rs               # WebDAV connection test & bidirectional folder sync
-        └── updater.rs              # GitHub Releases semver checker & OS/arch asset selector
+        └── webdav.rs               # WebDAV connection test & bidirectional folder sync
 ```
 
 ## Core Data Flows
 
 1. **Document Editing**: `WysiwygEditor.tsx` (ProseMirror) and `SourceEditor.tsx` (CodeMirror 6) both read and update the active tab's Markdown source through `useAppStore` (`src/store/appStore.ts`), preventing drift between modes.
-2. **Filesystem & Network IPC**: Components and hooks call typed helpers in `src/services/fsBridge.ts`, which invoke Tauri commands registered in `src-tauri/src/lib.rs` (`commands.rs`, `menu.rs`, `webdav.rs`, `updater.rs`).
+2. **Filesystem & Network IPC**: Components and hooks call typed helpers in `src/services/fsBridge.ts`, which invoke Tauri commands registered in `src-tauri/src/lib.rs` (`commands.rs`, `menu.rs`, `webdav.rs`) and native plugins (`dialog`, `opener`, `updater`, `process`).
 3. **Styling & Themes**: `src/styles/base.css` maps theme CSS variables (`--bg-color`, `--text-color`, `--border-color`, etc.) into Tailwind v4 `@theme inline` tokens (`bg-bg`, `text-fg`, `border-border`, etc.). Switching themes dynamically updates CSS variables for all 6 themes without rebuilding styles.
 
 ## Automated Test Map
@@ -78,4 +77,4 @@
 - **Word/character stats**: `src/markdown/__tests__/stats.test.ts`
 - **WebDAV scheduler**: `src/hooks/__tests__/useWebdavScheduler.test.ts`
 - **HTML exporter**: `src/services/__tests__/exporter.test.ts`
-- **Rust unit tests**: inline `#[cfg(test)]` suites inside `src-tauri/src/commands.rs`, `src-tauri/src/webdav.rs`, and `src-tauri/src/updater.rs`
+- **Rust unit tests**: inline `#[cfg(test)]` suites inside `src-tauri/src/commands.rs` and `src-tauri/src/webdav.rs`

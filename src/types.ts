@@ -92,7 +92,6 @@ export interface UpdateInfo {
   latestVersion: string;
   hasUpdate: boolean;
   releaseUrl: string;
-  downloadUrl: string;
   notes: string;
   publishedAt: string;
 }
@@ -103,7 +102,6 @@ export interface AppPreferences {
   autoSave: boolean;
   autoReload: boolean;
   checkUpdatesOnStartup: boolean;
-  githubToken: string;
   imageInsertAction: ImageInsertAction;
   imageCustomFolder: string;
   imageUseRelativePath: boolean;

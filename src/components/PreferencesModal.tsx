@@ -129,16 +129,6 @@ export function PreferencesModal() {
                 {updateChecking ? m.checkingUpdates : m.checkForUpdates}
               </button>
             </div>
-            <label className="flex items-center justify-between gap-4 text-[13px]">
-              <span>{m.githubUpdateToken}</span>
-              <input
-                type="password"
-                placeholder="ghp_..."
-                className="flex-1 min-w-0 text-[13px] text-fg bg-bg border border-border rounded-md py-1.25 px-2 outline-none focus:border-accent"
-                value={preferences.githubToken}
-                onChange={(e) => updatePreferences({ githubToken: e.target.value })}
-              />
-            </label>
           </>
         ) : null}
         {section === 'appearance' ? (

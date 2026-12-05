@@ -30,7 +30,7 @@ This project is a 100% clean-room original implementation of a cross-platform Ma
   - Supports manual WebDAV sync as well as silent background scheduled sync by interval or daily fixed time.
 - **Export & Updates**
   - HTML export and PDF printing support.
-  - Built-in GitHub Releases update checker with optional access token support for private repositories.
+  - Built-in signed in-app auto-updater (`tauri-plugin-updater` + `tauri-plugin-process`) with download progress and one-click relaunch.
 
 ## Download & Installation
 
@@ -47,7 +47,7 @@ Download the latest installers for your platform from [GitHub Releases](https://
 
 ## Tech Stack
 
-- **Desktop Shell**: Tauri 2 (Rust), `tauri-plugin-dialog`, `tauri-plugin-opener`
+- **Desktop Shell**: Tauri 2 (Rust), `tauri-plugin-dialog`, `tauri-plugin-opener`, `tauri-plugin-updater`, `tauri-plugin-process`
 - **Frontend**: React 19, TypeScript (strict), Vite 6, Zustand
 - **UI & Styling**: Tailwind CSS v4 (`@tailwindcss/vite`), Radix UI Primitives (`dialog` / `select` / `switch` / `slider`), `lucide-react`
 - **Editors**: ProseMirror, CodeMirror 6, `markdown-it`
@@ -116,7 +116,7 @@ The workflow runs formatting, typecheck, lint, and unit tests, synchronizes the 
 │   ├── store/        # Zustand application store
 │   └── styles/       # Tailwind v4 base styles and 6 built-in themes
 └── src-tauri/
-    └── src/          # Rust backend: commands.rs, menu.rs, updater.rs, webdav.rs
+    └── src/          # Rust backend: commands.rs, menu.rs, webdav.rs
 ```
 
 ## Disclaimer

@@ -218,11 +218,15 @@ const zhCN = {
   checkForUpdates: '检查更新',
   checkingUpdates: '检查中…',
   checkUpdatesOnStartup: '启动时自动检查更新',
-  githubUpdateToken: 'GitHub Token（私有仓库可选）',
   updateAvailableBanner: (latest: string, current: string) =>
     `发现新版本 v${latest}（当前 v${current}）`,
   updateTitle: '发现新版本',
-  updateDownload: '下载安装包',
+  updateInstallNow: '立即更新',
+  updateDownloading: (percent: number | null) =>
+    percent === null ? '正在下载更新…' : `正在下载更新（${percent}%）…`,
+  updateRestarting: '下载完成，正在重启应用…',
+  updateInstallFailed: (message: string) => `在线更新失败：${message}`,
+  updateUnsavedConfirm: '当前有未保存的更改，更新后将重启应用并丢失未保存内容。是否继续更新？',
   updateViewRelease: '查看发布页',
   updateDetails: '查看详情',
   updateIgnore: '忽略此版本',
@@ -418,11 +422,16 @@ const en: Messages = {
   checkForUpdates: 'Check for Updates',
   checkingUpdates: 'Checking…',
   checkUpdatesOnStartup: 'Check for updates on startup',
-  githubUpdateToken: 'GitHub Token (optional, private repo)',
   updateAvailableBanner: (latest: string, current: string) =>
     `Update available: v${latest} (current v${current})`,
   updateTitle: 'Update Available',
-  updateDownload: 'Download Installer',
+  updateInstallNow: 'Update Now',
+  updateDownloading: (percent: number | null) =>
+    percent === null ? 'Downloading update…' : `Downloading update (${percent}%)…`,
+  updateRestarting: 'Update downloaded, restarting…',
+  updateInstallFailed: (message: string) => `Update failed: ${message}`,
+  updateUnsavedConfirm:
+    'You have unsaved changes. Updating will restart the app and discard unsaved edits. Continue?',
   updateViewRelease: 'View Release',
   updateDetails: 'Details',
   updateIgnore: 'Ignore This Version',

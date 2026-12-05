@@ -10,11 +10,11 @@ Apply these rules whenever modifying `src-tauri/` or `src/services/fsBridge.ts`.
 
 ## 2. Input Validation & Security
 
-- Validate external inputs once at the Rust command entry (`commands.rs`, `webdav.rs`, `updater.rs`):
+- Validate external inputs once at the Rust command entry (`commands.rs`, `webdav.rs`):
   - Normalize and verify filesystem paths before disk I/O or asset copying.
-  - Validate remote URLs, HTTP schemes, and GitHub `owner/repo` / tag strings before issuing network requests.
+  - Validate remote URLs and HTTP schemes before issuing network requests.
   - Guard user regex patterns cleanly and propagate readable errors via `Result<T, String>`.
-- Never log, persist in plain error strings, or echo user credentials (WebDAV passwords, optional GitHub access tokens) back in error messages.
+- Never log, persist in plain error strings, or echo user credentials (WebDAV passwords) back in error messages.
 - Any new Tauri plugin permissions or protocol scopes must be declared explicitly in `src-tauri/capabilities/default.json` and `src-tauri/tauri.conf.json`.
 
 ## 3. Native Menu & Event Bridge
@@ -22,8 +22,8 @@ Apply these rules whenever modifying `src-tauri/` or `src/services/fsBridge.ts`.
 - `src-tauri/src/menu.rs` builds native desktop menus for both `"zh-CN"` and `"en-US"`.
 - Keep menu item IDs synchronized between `menu.rs` (Rust) and `src/hooks/useMenuBridge.ts` (TypeScript), and ensure `sync_menu` updates recent files/workspaces and localized labels accurately.
 
-## 4. Network Modules (`webdav.rs` & `updater.rs`)
+## 4. WebDAV & Updater Plugins
 
-- Set explicit request timeouts on HTTP clients (`reqwest`) so offline or unreachable endpoints fail predictably without hanging background tasks.
-- `updater.rs`: validate GitHub Release tags as semantic versions (`v?X.Y.Z...`), support optional Bearer token authentication for private repositories, and select platform-matching installer assets (`aarch64`/`x64` macOS, `x64` Windows, `x64` Linux).
-- Run `cd src-tauri && cargo test && cargo check` after every Rust edit, and add unit tests (`#[cfg(test)]`) for parsing, path handling, sync logic, and semver/asset selection.
+- In `webdav.rs`, set explicit request timeouts on HTTP clients (`reqwest`) so offline or unreachable endpoints fail predictably without hanging background tasks.
+- App updates use `tauri-plugin-updater` + `tauri-plugin-process` configured via `src-tauri/tauri.conf.json` (`pubkey` + GitHub Releases `latest.json` endpoint) and wrapped cleanly in `src/services/fsBridge.ts`. Never store signing private keys in the repo.
+- Run `cd src-tauri && cargo test && cargo check` after every Rust edit, and add unit tests (`#[cfg(test)]`) for parsing, path handling, and sync logic.

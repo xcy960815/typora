@@ -45,7 +45,11 @@ export function App() {
   const reloadCurrentFile = useAppStore((state) => state.reloadCurrentFile);
   const dismissExternalChange = useAppStore((state) => state.dismissExternalChange);
   const updateInfo = useAppStore((state) => state.updateInfo);
+  const updateInstalling = useAppStore((state) => state.updateInstalling);
+  const updateStage = useAppStore((state) => state.updateStage);
+  const updateProgress = useAppStore((state) => state.updateProgress);
   const updateBannerDismissed = useAppStore((state) => state.updateBannerDismissed);
+  const installUpdate = useAppStore((state) => state.installUpdate);
   const dismissUpdateBanner = useAppStore((state) => state.dismissUpdateBanner);
   const setUpdateModalOpen = useAppStore((state) => state.setUpdateModalOpen);
   const ignoreUpdateVersion = useAppStore((state) => state.ignoreUpdateVersion);
@@ -162,36 +166,44 @@ export function App() {
               <span>
                 {m.updateAvailableBanner(updateInfo.latestVersion, updateInfo.currentVersion)}
               </span>
-              <span className="flex items-center gap-2.5 shrink-0">
-                <button
-                  type="button"
-                  className="text-accent text-xs hover:underline"
-                  onClick={() => void fsBridge.openExternalUrl(updateInfo.downloadUrl)}
-                >
-                  {m.updateDownload}
-                </button>
-                <button
-                  type="button"
-                  className="text-accent text-xs hover:underline"
-                  onClick={() => setUpdateModalOpen(true)}
-                >
-                  {m.updateDetails}
-                </button>
-                <button
-                  type="button"
-                  className="text-accent text-xs hover:underline"
-                  onClick={() => ignoreUpdateVersion(updateInfo.latestVersion)}
-                >
-                  {m.updateIgnore}
-                </button>
-                <button
-                  type="button"
-                  className="text-accent text-xs hover:underline"
-                  onClick={dismissUpdateBanner}
-                >
-                  {m.dismiss}
-                </button>
-              </span>
+              {updateInstalling ? (
+                <span className="text-accent text-xs shrink-0">
+                  {updateStage === 'restarting'
+                    ? m.updateRestarting
+                    : m.updateDownloading(updateProgress)}
+                </span>
+              ) : (
+                <span className="flex items-center gap-2.5 shrink-0">
+                  <button
+                    type="button"
+                    className="text-accent text-xs font-medium hover:underline"
+                    onClick={() => void installUpdate()}
+                  >
+                    {m.updateInstallNow}
+                  </button>
+                  <button
+                    type="button"
+                    className="text-accent text-xs hover:underline"
+                    onClick={() => setUpdateModalOpen(true)}
+                  >
+                    {m.updateDetails}
+                  </button>
+                  <button
+                    type="button"
+                    className="text-accent text-xs hover:underline"
+                    onClick={() => ignoreUpdateVersion(updateInfo.latestVersion)}
+                  >
+                    {m.updateIgnore}
+                  </button>
+                  <button
+                    type="button"
+                    className="text-accent text-xs hover:underline"
+                    onClick={dismissUpdateBanner}
+                  >
+                    {m.dismiss}
+                  </button>
+                </span>
+              )}
             </div>
           ) : null}
           {externalChangePending ? (

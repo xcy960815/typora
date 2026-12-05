@@ -64,7 +64,6 @@ const DEFAULT_PREFS: StoredPrefs = {
     autoSave: false,
     autoReload: true,
     checkUpdatesOnStartup: true,
-    githubToken: '',
     imageInsertAction: 'copy-assets',
     imageCustomFolder: './${filename}.assets',
     imageUseRelativePath: true,
@@ -151,7 +150,6 @@ function loadPrefs(): StoredPrefs {
       autoReload: typeof p.autoReload === 'boolean' ? p.autoReload : true,
       checkUpdatesOnStartup:
         typeof p.checkUpdatesOnStartup === 'boolean' ? p.checkUpdatesOnStartup : true,
-      githubToken: typeof p.githubToken === 'string' ? p.githubToken : '',
       imageInsertAction:
         p.imageInsertAction === 'none' ||
         p.imageInsertAction === 'copy-current' ||
@@ -374,8 +372,12 @@ interface AppState {
   updateInfo: UpdateInfo | null;
   updateModalOpen: boolean;
   updateChecking: boolean;
+  updateInstalling: boolean;
+  updateStage: 'idle' | 'downloading' | 'restarting';
+  updateProgress: number | null;
   updateBannerDismissed: boolean;
   checkForUpdates: (opts?: { silent?: boolean }) => Promise<void>;
+  installUpdate: () => Promise<void>;
   setUpdateModalOpen: (open: boolean) => void;
   dismissUpdateBanner: () => void;
   ignoreUpdateVersion: (version: string) => void;
@@ -429,6 +431,9 @@ export const useAppStore = create<AppState>((set, get) => ({
   updateInfo: null,
   updateModalOpen: false,
   updateChecking: false,
+  updateInstalling: false,
+  updateStage: 'idle',
+  updateProgress: null,
   updateBannerDismissed: false,
   lastFolderPath: prefs.lastFolderPath,
   lastFilePath: prefs.lastFilePath,
@@ -972,7 +977,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     }
     set({ updateChecking: true });
     try {
-      const info = await fsBridge.checkGithubUpdate(get().preferences.githubToken);
+      const info = await fsBridge.checkForAppUpdate();
       if (info.hasUpdate) {
         if (silent && get().ignoredUpdateVersion === info.latestVersion) {
           set({ updateChecking: false });
@@ -999,6 +1004,39 @@ export const useAppStore = create<AppState>((set, get) => ({
               : String(error);
         get().showToast(getMessages(get().locale).updateCheckFailed(message));
       }
+    }
+  },
+  installUpdate: async () => {
+    if (get().updateInstalling || !get().updateInfo?.hasUpdate) return;
+    if (
+      get().tabs.some((tab) => tab.isDirty) &&
+      !(await openConfirmDialog(getMessages(get().locale).updateUnsavedConfirm))
+    ) {
+      return;
+    }
+    set({
+      updateInstalling: true,
+      updateStage: 'downloading',
+      updateProgress: 0,
+      updateModalOpen: true,
+    });
+    try {
+      await fsBridge.installPendingUpdate((downloaded, total) => {
+        if (total !== null && total > 0) {
+          const percent = Math.min(100, Math.round((downloaded / total) * 100));
+          set({
+            updateProgress: percent,
+            updateStage: downloaded >= total ? 'restarting' : 'downloading',
+          });
+        } else {
+          set({ updateProgress: null });
+        }
+      });
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : typeof error === 'string' ? error : String(error);
+      set({ updateInstalling: false, updateStage: 'idle', updateProgress: null });
+      get().showToast(getMessages(get().locale).updateInstallFailed(message));
     }
   },
   setUpdateModalOpen: (open) => set({ updateModalOpen: open }),
