@@ -122,3 +122,7 @@ The workflow runs formatting, typecheck, lint, and unit tests, synchronizes the 
 ## Disclaimer
 
 All code, styles, and UI components in this repository are 100% clean-room original implementations. This project contains no proprietary Typora source code, assets, or licensing mechanisms.
+
+## License
+
+This project is licensed under the [MIT License](./LICENSE).

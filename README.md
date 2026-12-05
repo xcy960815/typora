@@ -122,3 +122,7 @@ git push origin v0.1.2
 ## 声明
 
 本项目中的所有代码、样式与界面均为 100% 净室（Clean-Room）原创实现，不包含任何 Typora 官方闭源专有代码、资源文件或授权验证机制。
+
+## 开源协议
+
+本项目基于 [MIT License](./LICENSE) 开源。
