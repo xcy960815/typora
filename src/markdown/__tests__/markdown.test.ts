@@ -134,4 +134,46 @@ describe('extractOutlineFromMarkdown', () => {
     expect(outline).toHaveLength(1);
     expect(outline[0]!.text).toBe('After');
   });
+
+  it('supports setext headings, indented hashes, and optional closing hashes', () => {
+    const md = 'Title\n===\n\nSub\n---\n\n  ## Indented\n\n### Closed ###\n';
+    const outline = extractOutlineFromMarkdown(md);
+    expect(outline.map((h) => [h.level, h.text, h.line])).toEqual([
+      [1, 'Title', 1],
+      [2, 'Sub', 4],
+      [2, 'Indented', 7],
+      [3, 'Closed', 9],
+    ]);
+  });
+
+  it('collects headings nested inside blockquotes and lists', () => {
+    const md = '> ## Quoted\n\n- ### Listed\n';
+    const outline = extractOutlineFromMarkdown(md);
+    expect(outline.map((h) => [h.level, h.text])).toEqual([
+      [2, 'Quoted'],
+      [3, 'Listed'],
+    ]);
+  });
+
+  it('does not swallow headings after inline triple backticks or 4-backtick fences', () => {
+    const md = '```inline code```\n\n# First\n\n````\n```\n# Fake\n```\n````\n\n# Second\n';
+    const outline = extractOutlineFromMarkdown(md);
+    expect(outline.map((h) => h.text)).toEqual(['First', 'Second']);
+  });
+
+  it('ignores headings inside 4-space indented code blocks', () => {
+    const md = '    # Indented code\n\n# Real\n';
+    const outline = extractOutlineFromMarkdown(md);
+    expect(outline.map((h) => h.text)).toEqual(['Real']);
+  });
+
+  it('strips inline formatting to plain text matching ProseMirror doc outline', () => {
+    const md = '## **Bold** `code` [link](https://x.com) ==hi==\n';
+    const mdOutline = extractOutlineFromMarkdown(md);
+    const docOutline = extractOutlineFromDoc(parseMarkdown(md));
+    expect(mdOutline.map((h) => h.text)).toEqual(['Bold code link hi']);
+    expect(mdOutline.map((h) => [h.level, h.text])).toEqual(
+      docOutline.map((h) => [h.level, h.text]),
+    );
+  });
 });

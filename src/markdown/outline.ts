@@ -1,8 +1,7 @@
+import type Token from 'markdown-it/lib/token.mjs';
 import type { Node as ProseMirrorNode } from 'prosemirror-model';
 import type { OutlineHeading } from '../types';
-
-const ATX_HEADING = /^(#{1,6})\s+(.+?)(?:\s+#+)?$/;
-const FENCE_OPEN = /^ {0,3}(`{3,}|~{3,})/;
+import { markdownIt } from './parser';
 
 const toHeadingLevel = (n: number): OutlineHeading['level'] | null => {
   switch (n) {
@@ -17,6 +16,19 @@ const toHeadingLevel = (n: number): OutlineHeading['level'] | null => {
       return null;
   }
 };
+
+function extractInlineText(token: Token | undefined): string {
+  if (token?.type !== 'inline' || token.children === null) return '';
+  let out = '';
+  for (const child of token.children) {
+    if (child.type === 'text' || child.type === 'code_inline') {
+      out += child.content;
+    } else if (child.type === 'softbreak' || child.type === 'hardbreak') {
+      out += ' ';
+    }
+  }
+  return out.trim();
+}
 
 export function extractOutlineFromDoc(doc: ProseMirrorNode): OutlineHeading[] {
   const headings: OutlineHeading[] = [];
@@ -37,33 +49,20 @@ export function extractOutlineFromDoc(doc: ProseMirrorNode): OutlineHeading[] {
 
 export function extractOutlineFromMarkdown(md: string): OutlineHeading[] {
   const headings: OutlineHeading[] = [];
-  let fence: string | null = null;
-  md.split('\n').forEach((raw, i) => {
-    const line = raw.replace(/\r$/, '');
-    const fenceMatch = FENCE_OPEN.exec(line);
-    if (fenceMatch) {
-      const marker = fenceMatch[1]!;
-      const kind = marker[0]!;
-      if (fence === null) {
-        fence = kind.repeat(3);
-      } else if (kind === fence[0] && marker.length >= fence.length) {
-        fence = null;
-      }
-      return;
-    }
-    if (fence !== null) return;
-    const headingMatch = ATX_HEADING.exec(line);
-    if (headingMatch) {
-      const level = toHeadingLevel(headingMatch[1]!.length);
-      if (level === null) return;
-      headings.push({
-        id: `heading-line-${i + 1}`,
-        level,
-        text: headingMatch[2]!.trim(),
-        pos: 0,
-        line: i + 1,
-      });
-    }
-  });
+  const tokens = markdownIt.parse(md, {});
+  for (let i = 0; i < tokens.length; i += 1) {
+    const token = tokens[i]!;
+    if (token.type !== 'heading_open') continue;
+    const level = toHeadingLevel(Number(token.tag.slice(1)));
+    if (level === null) continue;
+    const line = (token.map?.[0] ?? 0) + 1;
+    headings.push({
+      id: `heading-line-${line}`,
+      level,
+      text: extractInlineText(tokens[i + 1]),
+      pos: 0,
+      line,
+    });
+  }
   return headings;
 }

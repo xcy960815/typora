@@ -3,10 +3,10 @@ import type Token from 'markdown-it/lib/token.mjs';
 import { Node as ProseMirrorNode, NodeType, Mark, MarkType } from 'prosemirror-model';
 import { markdownSchema } from './schema';
 
-const md = new MarkdownIt({ html: true }).enable(['table', 'strikethrough']);
+export const markdownIt = new MarkdownIt({ html: true }).enable(['table', 'strikethrough']);
 
 // ==highlight==：内容为空时不算标记，避免吞掉单独出现的 "=="
-md.inline.ruler.before('emphasis', 'highlight', (state, silent) => {
+markdownIt.inline.ruler.before('emphasis', 'highlight', (state, silent) => {
   const src = state.src;
   if (src[state.pos] !== '=' || src[state.pos + 1] !== '=') return false;
   const end = src.indexOf('==', state.pos + 2);
@@ -380,7 +380,7 @@ class MarkdownTreeBuilder {
 }
 
 export function parseMarkdown(mdText: string): ProseMirrorNode {
-  const doc = new MarkdownTreeBuilder(md.parse(mdText, {})).doc();
+  const doc = new MarkdownTreeBuilder(markdownIt.parse(mdText, {})).doc();
   if (doc.content.size > 0) return doc;
   return nodeType('doc').create(null, [nodeType('paragraph').create()]);
 }
