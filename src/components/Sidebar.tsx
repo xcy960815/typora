@@ -77,7 +77,7 @@ export function Sidebar({
 
   const tabBtn = 'flex-1 flex items-center justify-center gap-1.25 py-1.25 px-2 rounded-md text-xs';
   const footerIconBtn =
-    'inline-flex items-center justify-center w-6 h-6 rounded-[5px] text-muted hover:bg-hover hover:text-fg';
+    'inline-flex items-center justify-center size-6 rounded-[5px] text-muted hover:bg-hover hover:text-fg';
   const contextItem =
     'flex items-center justify-between gap-4 w-full py-1.25 px-2 rounded-[5px] text-[13px] text-left text-fg hover:bg-hover';
 

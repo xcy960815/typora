@@ -35,7 +35,7 @@ export function Slider({
       <SliderPrimitive.Track className="relative grow h-1 rounded-full bg-border overflow-hidden">
         <SliderPrimitive.Range className="absolute h-full bg-accent" />
       </SliderPrimitive.Track>
-      <SliderPrimitive.Thumb className="block w-3.5 h-3.5 rounded-full bg-panel border-2 border-accent shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-accent/40" />
+      <SliderPrimitive.Thumb className="block size-3.5 rounded-full bg-panel border-2 border-accent shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-accent/40" />
     </SliderPrimitive.Root>
   );
 }

@@ -18,7 +18,7 @@ export function Switch({ checked, onCheckedChange, disabled, ariaLabel, id }: Sw
       id={id}
       className="inline-flex items-center w-8.5 h-4.75 p-0.5 rounded-full bg-border transition-colors shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-accent/40 data-[state=checked]:bg-accent disabled:opacity-50 disabled:cursor-default"
     >
-      <SwitchPrimitive.Thumb className="block w-3.75 h-3.75 rounded-full bg-white shadow-xs transition-transform data-[state=checked]:translate-x-3.75" />
+      <SwitchPrimitive.Thumb className="block size-3.75 rounded-full bg-white shadow-xs transition-transform data-[state=checked]:translate-x-3.75" />
     </SwitchPrimitive.Root>
   );
 }

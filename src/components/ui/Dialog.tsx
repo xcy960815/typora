@@ -29,7 +29,7 @@ export function Modal({
           className={`${
             align === 'top'
               ? 'fixed top-[12vh] left-1/2 -translate-x-1/2 z-61'
-              : 'fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-61'
+              : 'fixed top-1/2 left-1/2 -translate-1/2 z-61'
           } bg-panel border border-border rounded-[10px] shadow-panel outline-none print:hidden ${contentClassName ?? ''}`}
         >
           <Dialog.Title

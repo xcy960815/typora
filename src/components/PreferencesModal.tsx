@@ -271,7 +271,7 @@ export function PreferencesModal() {
                     onChange={(e) => updatePreferences({ imageCustomFolder: e.target.value })}
                   />
                 </label>
-                <p className="m-0 text-xs text-muted leading-normal">{m.imageCustomFolderHint}</p>
+                <p className="m-0 text-xs/normal text-muted">{m.imageCustomFolderHint}</p>
               </>
             ) : null}
             <div className="flex items-center justify-between gap-4 text-[13px]">

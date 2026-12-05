@@ -26,7 +26,7 @@ export function UpdateModal() {
               ? ` · ${new Date(updateInfo.publishedAt).toLocaleString(locale === 'en' ? 'en' : 'zh-CN')}`
               : ''}
           </p>
-          <div className="max-h-55 overflow-y-auto p-2.5 bg-bg border border-border rounded-md text-xs leading-relaxed whitespace-pre-wrap wrap-break-word">
+          <div className="max-h-55 overflow-y-auto p-2.5 bg-bg border border-border rounded-md text-xs/relaxed whitespace-pre-wrap wrap-break-word">
             {updateInfo.notes.trim() !== '' ? updateInfo.notes : m.updateNoNotes}
           </div>
           <div className="flex items-center gap-2">

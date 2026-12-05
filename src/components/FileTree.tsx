@@ -198,7 +198,7 @@ export function FileTree() {
   const renameInput =
     'w-full min-w-0 text-[13px] bg-panel border border-accent rounded py-px px-1 outline-none';
   const rowIconBtn =
-    'inline-flex items-center justify-center w-5 h-5 rounded hover:text-fg hover:bg-hover';
+    'inline-flex items-center justify-center size-5 rounded hover:text-fg hover:bg-hover';
 
   const startRename = (entry: FileEntry) => {
     setRenamingPath(entry.path);

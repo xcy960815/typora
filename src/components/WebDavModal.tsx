@@ -95,7 +95,7 @@ export function WebDavModal() {
           />
           <button
             type="button"
-            className="inline-flex items-center justify-center w-7 h-7 shrink-0 border border-border rounded-md text-muted hover:bg-hover hover:text-fg"
+            className="inline-flex items-center justify-center size-7 shrink-0 border border-border rounded-md text-muted hover:bg-hover hover:text-fg"
             title={showPassword ? m.webdavHidePassword : m.webdavShowPassword}
             onClick={() => setShowPassword((visible) => !visible)}
           >
@@ -173,16 +173,16 @@ export function WebDavModal() {
           />
         </div>
       </div>
-      <p className="m-0 text-xs text-muted leading-normal break-all">
+      <p className="m-0 text-xs/normal text-muted break-all">
         {m.webdavWorkspace}
         {' · '}
         {folderPath ?? m.noFolderOpened}
       </p>
       {lastError !== null ? (
-        <p className="m-0 text-xs leading-normal break-all text-[#c2410c]">{lastError}</p>
+        <p className="m-0 text-xs/normal break-all text-[#c2410c]">{lastError}</p>
       ) : null}
       {lastSummary !== null ? (
-        <div className="m-0 text-xs text-muted leading-normal break-all">
+        <div className="m-0 text-xs/normal text-muted break-all">
           <div>
             {m.webdavLastSummary}
             {lastAt !== null
