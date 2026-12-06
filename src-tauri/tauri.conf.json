@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Typora",
+  "productName": "Xingwen",
   "version": "0.1.0",
   "identifier": "com.xcy960815.typora",
   "build": {
@@ -46,7 +46,7 @@
   "plugins": {
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDQ1N0Y2QTM2NTk5NDkxOUIKUldTYmtaUlpObXAvUmJ1RVZDaUhCTmpLSTJndVZQWXpmL3U1R3Q3eTdzZ05hUHdwNnhVc09wd2wK",
-      "endpoints": ["https://github.com/xcy960815/typora/releases/latest/download/latest.json"]
+      "endpoints": ["https://github.com/xcy960815/xingwen/releases/latest/download/latest.json"]
     }
   }
 }

@@ -1,6 +1,6 @@
 <div align="center">
 
-# Typora
+# Xingwen
 
 **简体中文** | [English](./README.en.md)
 
@@ -34,7 +34,7 @@
 
 ## 下载安装
 
-前往 [GitHub Releases](https://github.com/xcy960815/typora/releases) 页面下载对应平台的最新版本安装包：
+前往 [GitHub Releases](https://github.com/xcy960815/xingwen/releases) 页面下载对应平台的最新版本安装包：
 
 | 平台    | 架构                      | 安装包格式                                          |
 | ------- | ------------------------- | --------------------------------------------------- |
@@ -43,7 +43,7 @@
 | Windows | `x64`                     | `*_x64-setup.exe` / `*_x64_en-US.msi`               |
 | Linux   | `x64`                     | `*_amd64.AppImage` / `*_amd64.deb` / `*.x86_64.rpm` |
 
-> **macOS 提示**：当前发布的构建尚未进行 Apple 公证签名。首次打开如遇到系统安全拦截，可在「系统设置 -> 隐私与安全性」中点击“仍要打开”，或在终端执行 `xattr -cr /Applications/Typora.app` 清除隔离属性后再打开。
+> **macOS 提示**：当前发布的构建尚未进行 Apple 公证签名。首次打开如遇到系统安全拦截，可在「系统设置 -> 隐私与安全性」中点击“仍要打开”，或在终端执行 `xattr -cr /Applications/Xingwen.app` 清除隔离属性后再打开。
 
 ## 技术栈
 

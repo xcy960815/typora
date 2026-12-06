@@ -24,7 +24,7 @@ Zero ESLint warnings (`--max-warnings 0`), zero Prettier diffs, zero TypeScript 
 
 - **Pre-commit** (`.husky/pre-commit`): runs `pnpm exec lint-staged` and `pnpm typecheck`.
 - **Commit message** (`.husky/commit-msg`): enforces Conventional Commits (`feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`).
-- Remote `origin` is `https://github.com/xcy960815/typora.git` (`main`). Push only after full verification passes.
+- Remote `origin` is `https://github.com/xcy960815/xingwen.git` (`main`). Push only after full verification passes.
 - Never stage or commit scratch files, temporary directories, or local build artifacts.
 
 ## 4. CI & Multi-Platform Releases (`.github/workflows/release.yml`)
@@ -44,4 +44,4 @@ Zero ESLint warnings (`--max-warnings 0`), zero Prettier diffs, zero TypeScript 
 ## 5. Local macOS Installation Safety
 
 - **Never overwrite `/Applications/Typora.app`** if a genuine licensed Typora installation (`abnerworks.Typora`) exists on the machine.
-- Install local development/testing builds to `/Applications/Typora-Local.app`.
+- Install local development/testing builds to `/Applications/Xingwen.app` (product name `Xingwen`, identifier `com.xcy960815.typora`).

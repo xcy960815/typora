@@ -1,7 +1,7 @@
 import type { Locale, WebDavSyncSummary } from './types';
 
 export const WELCOME_MARKDOWN: Record<Locale, string> = {
-  'zh-CN': `# 欢迎使用 Typora
+  'zh-CN': `# 欢迎使用 Xingwen
 
 输入 **Markdown** 即可实时渲染。
 
@@ -9,7 +9,7 @@ export const WELCOME_MARKDOWN: Record<Locale, string> = {
 - [ ] 待办任务
 
 \`\`\`js
-console.log('你好，Typora');
+console.log('你好，Xingwen');
 \`\`\`
 
 | 列 A | 列 B |
@@ -18,7 +18,7 @@ console.log('你好，Typora');
 
 这是 ==高亮== 与 <u>下划线</u> 文本。
 `,
-  en: `# Welcome to Typora
+  en: `# Welcome to Xingwen
 
 Write **Markdown** and see it rendered.
 

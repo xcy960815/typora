@@ -159,7 +159,7 @@ export const checkForAppUpdate = async (): Promise<UpdateInfo> => {
       currentVersion,
       latestVersion: currentVersion,
       hasUpdate: false,
-      releaseUrl: 'https://github.com/xcy960815/typora/releases',
+      releaseUrl: 'https://github.com/xcy960815/xingwen/releases',
       notes: '',
       publishedAt: '',
     };
@@ -170,7 +170,7 @@ export const checkForAppUpdate = async (): Promise<UpdateInfo> => {
     currentVersion: update.currentVersion,
     latestVersion,
     hasUpdate: true,
-    releaseUrl: `https://github.com/xcy960815/typora/releases/tag/v${latestVersion}`,
+    releaseUrl: `https://github.com/xcy960815/xingwen/releases/tag/v${latestVersion}`,
     notes: update.body ?? '',
     publishedAt: update.date ?? '',
   };

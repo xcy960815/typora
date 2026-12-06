@@ -75,7 +75,7 @@ export function App() {
   }, [locale]);
 
   useEffect(() => {
-    document.title = `${fileName}${isDirty ? ' •' : ''} — Typora`;
+    document.title = `${fileName}${isDirty ? ' •' : ''} — Xingwen`;
     if (fsBridge.isTauri()) void getCurrentWindow().setTitle(`${fileName}${isDirty ? ' •' : ''}`);
   }, [fileName, isDirty]);
 

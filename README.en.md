@@ -1,6 +1,6 @@
 <div align="center">
 
-# Typora
+# Xingwen
 
 [简体中文](./README.md) | **English**
 
@@ -34,7 +34,7 @@ This project is a 100% clean-room original implementation of a cross-platform Ma
 
 ## Download & Installation
 
-Download the latest installers for your platform from [GitHub Releases](https://github.com/xcy960815/typora/releases):
+Download the latest installers for your platform from [GitHub Releases](https://github.com/xcy960815/xingwen/releases):
 
 | Platform | Architecture              | Installer Formats                                   |
 | -------- | ------------------------- | --------------------------------------------------- |
@@ -43,7 +43,7 @@ Download the latest installers for your platform from [GitHub Releases](https://
 | Windows  | `x64`                     | `*_x64-setup.exe` / `*_x64_en-US.msi`               |
 | Linux    | `x64`                     | `*_amd64.AppImage` / `*_amd64.deb` / `*.x86_64.rpm` |
 
-> **macOS Note**: Release builds are currently unsigned/unnotarized. If macOS Gatekeeper blocks the app on first launch, allow it under **System Settings -> Privacy & Security** or run `xattr -cr /Applications/Typora.app` in Terminal.
+> **macOS Note**: Release builds are currently unsigned/unnotarized. If macOS Gatekeeper blocks the app on first launch, allow it under **System Settings -> Privacy & Security** or run `xattr -cr /Applications/Xingwen.app` in Terminal.
 
 ## Tech Stack
 
