@@ -504,6 +504,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         activeHeadingId: null,
         lastFilePath: path,
         lastScrollTop: 0,
+        pendingScrollTop: 0,
       }));
     } else {
       set((state) => ({
@@ -513,6 +514,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         activeHeadingId: null,
         lastFilePath: path,
         lastScrollTop: 0,
+        pendingScrollTop: 0,
       }));
     }
     persistPrefs(get());
@@ -558,6 +560,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       activeHeadingId: null,
       lastFilePath: null,
       lastScrollTop: 0,
+      pendingScrollTop: 0,
       ...syncActiveTab(state, {
         filePath: null,
         fileName,
@@ -591,6 +594,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       activeHeadingId: null,
       lastFilePath: tab.filePath,
       lastScrollTop: 0,
+      pendingScrollTop: 0,
     }));
     persistPrefs(get());
   },
@@ -613,6 +617,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       activeHeadingId: null,
       lastFilePath: tab.filePath,
       lastScrollTop: 0,
+      pendingScrollTop: 0,
     }));
     persistPrefs(get());
   },
@@ -631,6 +636,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         activeHeadingId: null,
         lastFilePath: null,
         lastScrollTop: 0,
+        pendingScrollTop: 0,
         ...syncActiveTab(current, {
           filePath: null,
           fileName,
@@ -667,7 +673,9 @@ export const useAppStore = create<AppState>((set, get) => ({
       externalChangePending: next.externalChangePending,
       docVersion: current.docVersion + 1,
       activeHeadingId: null,
-      ...(activeChanged ? { lastFilePath: next.filePath, lastScrollTop: 0 } : {}),
+      ...(activeChanged
+        ? { lastFilePath: next.filePath, lastScrollTop: 0, pendingScrollTop: 0 }
+        : {}),
     }));
     if (activeChanged) persistPrefs(get());
   },
@@ -1100,7 +1108,7 @@ export const useAppStore = create<AppState>((set, get) => ({
           activeHeadingId: null,
           lastFilePath,
           lastScrollTop,
-          pendingScrollTop: lastScrollTop > 0 ? lastScrollTop : null,
+          pendingScrollTop: lastScrollTop,
         }));
         persistPrefs(get());
         syncMenu(get().locale, get().recentFiles, get().recentFolders);

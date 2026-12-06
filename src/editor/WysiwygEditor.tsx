@@ -165,15 +165,23 @@ export const WysiwygEditor = forwardRef<
     }
     const view = viewRef.current;
     if (!view) return;
+    const pane = paneRef.current;
+    const pending = useAppStore.getState().pendingScrollTop;
+    // Reset before shrinking the DOM so macOS WKWebView never strands the viewport past the new content height.
+    if (pane && pending === 0) pane.scrollTop = 0;
     view.updateState(
       EditorState.create({
         doc: parseMarkdown(useAppStore.getState().content),
         plugins: createPlugins(useAppStore.getState().focusMode),
       }),
     );
+    if (pane && pending === null) {
+      const maxScroll = Math.max(0, pane.scrollHeight - pane.clientHeight);
+      if (pane.scrollTop > maxScroll) pane.scrollTop = maxScroll;
+    }
     setActiveTable(null);
     setSelectionTick((tick) => tick + 1);
-  }, [docVersion]);
+  }, [docVersion, paneRef]);
 
   useEffect(() => {
     const view = viewRef.current;

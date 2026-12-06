@@ -140,12 +140,17 @@ export function App() {
     if (pendingScrollTop === null) return;
     const pane = paneRef.current;
     if (pane === null) return;
+    const apply = () => {
+      const scroller =
+        editorMode === 'source' ? (pane.querySelector('.cm-scroller') ?? pane) : pane;
+      const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+      scroller.scrollTop = Math.min(pendingScrollTop, maxScroll);
+    };
+    if (pendingScrollTop === 0) apply();
     let inner = 0;
     const outer = requestAnimationFrame(() => {
       inner = requestAnimationFrame(() => {
-        const scroller =
-          editorMode === 'source' ? (pane.querySelector('.cm-scroller') ?? pane) : pane;
-        scroller.scrollTop = pendingScrollTop;
+        apply();
         clearPendingScrollTop();
       });
     });
