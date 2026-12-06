@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Cloud, PanelLeft, Settings } from 'lucide-react';
 import { getMessages } from '../i18n';
+import { fsBridge } from '../services/fsBridge';
 import { useAppStore } from '../store/appStore';
 import type { ThemeName } from '../types';
 
@@ -21,8 +22,23 @@ export function StatusBar() {
   const setPreferencesOpen = useAppStore((state) => state.setPreferencesOpen);
   const webdavSyncing = useAppStore((state) => state.webdavSyncing);
   const setWebdavModalOpen = useAppStore((state) => state.setWebdavModalOpen);
+  const updateInfo = useAppStore((state) => state.updateInfo);
+  const updateChecking = useAppStore((state) => state.updateChecking);
+  const checkForUpdates = useAppStore((state) => state.checkForUpdates);
+  const setUpdateModalOpen = useAppStore((state) => state.setUpdateModalOpen);
   const m = getMessages(locale);
   const [statsOpen, setStatsOpen] = useState(false);
+  const [appVersion, setAppVersion] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fsBridge.getAppVersion().then((version) => {
+      if (!cancelled) setAppVersion(version);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const themeNames: Record<ThemeName, string> = {
     github: m.themeGithub,
     night: m.themeNight,
@@ -126,6 +142,28 @@ export function StatusBar() {
         >
           {m.wordCountBadge(stats.words)}
         </button>
+        {appVersion !== null ? (
+          <button
+            type="button"
+            className="flex items-center gap-1 py-0.5 px-1.5 rounded tabular-nums hover:bg-hover hover:text-fg"
+            title={
+              updateChecking
+                ? m.checkingUpdates
+                : updateInfo?.hasUpdate
+                  ? m.updateAvailableBanner(updateInfo.latestVersion, updateInfo.currentVersion)
+                  : m.checkForUpdates
+            }
+            onClick={() => {
+              if (updateInfo?.hasUpdate) setUpdateModalOpen(true);
+              else void checkForUpdates({ silent: false });
+            }}
+          >
+            {`v${appVersion}`}
+            {updateInfo?.hasUpdate ? (
+              <span className="size-1.5 rounded-full bg-accent shrink-0" />
+            ) : null}
+          </button>
+        ) : null}
       </div>
       {statsOpen ? (
         <div className="absolute bottom-8 right-2.5 z-50 flex flex-col gap-1 min-w-45 py-2.5 px-3 bg-panel border border-border rounded-lg shadow-panel text-xs text-fg [&_span:last-child]:text-accent">

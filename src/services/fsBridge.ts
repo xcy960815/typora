@@ -19,6 +19,9 @@ const MARKDOWN_FILTER = { name: 'Markdown', extensions: ['md', 'markdown', 'txt'
 export const isTauri = (): boolean =>
   typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 
+export const getAppVersion = (): Promise<string | null> =>
+  isTauri() ? getVersion() : Promise.resolve(null);
+
 export const openFileDialog = (): Promise<string | null> =>
   isTauri() ? open({ multiple: false, filters: [MARKDOWN_FILTER] }) : Promise.resolve(null);
 
@@ -230,6 +233,7 @@ export const resolveImageSrc = (src: string, docPath: string | null): string => 
 
 export const fsBridge = {
   isTauri,
+  getAppVersion,
   openFileDialog,
   openFolderDialog,
   saveFileDialog,
