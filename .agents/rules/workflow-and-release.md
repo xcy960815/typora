@@ -36,7 +36,7 @@ Zero ESLint warnings (`--max-warnings 0`), zero Prettier diffs, zero TypeScript 
   3. `ubuntu-22.04` (`x86_64-unknown-linux-gnu`)
   4. `windows-latest` (`x86_64-pc-windows-msvc`)
 - **Critical CI Invariants**:
-  - Keep `git config --global core.autocrlf false` before `actions/checkout@v4` on Windows runners so LF-enforced files pass `pnpm format:check`.
+  - Keep `git config --global core.autocrlf false` before `actions/checkout@v7` on Windows runners so LF-enforced files pass `pnpm format:check`.
   - Keep `pnpm format:check && pnpm typecheck && pnpm lint && pnpm test` **before** the tag version sync step (which edits `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml`).
   - Keep `releaseDraft: true` with `includeUpdaterJson: true` during matrix builds and publish via the dependent `publish-release` job so parallel targets do not race on `latest.json`.
   - Local `pnpm tauri build` requires `TAURI_SIGNING_PRIVATE_KEY` in the shell environment because `createUpdaterArtifacts` is enabled.
